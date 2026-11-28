@@ -1095,9 +1095,11 @@
 .ch-rows i + i + i { background: var(--rule); }
 .ch-rows[data-you="true"] i:first-child { background: var(--form-data); }
 .ch-guess { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.ch-guess button {
-  min-height: 40px; padding: 0 16px; border: 1px solid var(--ink-2); border-radius: 99px; background: none; cursor: pointer;
-  color: var(--ink); font: 500 13px / 1 var(--font-mono); transition: background-color 150ms ease, color 150ms ease;
+/* one button for every choice the story asks of the reader (owner, 28 Nov: smaller, the
+   same everywhere): Resign / Play on, Let's see., Try again, the names' Worse / Better */
+.ch-guess button, .ch-story .ch-nameQuiz .ch-nameButton {
+  min-height: 34px; padding: 0 16px; border: 1px solid var(--ink-3); border-radius: 99px; background: none; cursor: pointer; pointer-events: auto;
+  color: var(--ink); font: 500 12.5px / 1 var(--font-mono); transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 .ch-guess button:hover { border-color: var(--ink); }
 .ch-guess button[aria-pressed="true"] { background: var(--form-data); border-color: var(--form-data); color: var(--void); }
@@ -1728,10 +1730,19 @@
 .ch-ratingChip[data-tone="ivory"] { background: var(--them); color: #0d1219; }
 .ch-ratingChip[data-tone="faint"] { background: var(--them-mid); color: #eef2f8; }
 /* keys that are a mark, not a colour: a dot for the lit, a ring for the rest */
-.ch-ratingChip:is([data-tone="filled"], [data-tone="ring"], [data-tone="dim"], [data-tone="meDim"]) { display: inline-flex; align-items: center; gap: 6px; padding-left: 0; background: none; box-shadow: none; color: var(--ink-2); }
-.ch-ratingChip:is([data-tone="filled"], [data-tone="ring"], [data-tone="dim"], [data-tone="meDim"])::before { content: ""; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; }
-.ch-ratingChip[data-tone="filled"]::before { background: var(--ink-2); }
-.ch-ratingChip:is([data-tone="ring"], [data-tone="dim"], [data-tone="meDim"])::before { border: 1px solid var(--ink-3); }
+/* every key is a rectangular label (owner, 28 Nov): the unlit, the ring of their dots */
+.ch-ratingChip[data-tone="filled"] { background: var(--ink-2); color: var(--void); }
+.ch-ratingChip:is([data-tone="ring"], [data-tone="dim"], [data-tone="meDim"]) { background: none; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink-2); }
+/* Q2: her opponents who gave up later (dark, with a ring, as the owner's mock-up); the
+   reader's guess (a green ring); the boards, lit by the reader's guess or not */
+.ch-ratingChip[data-tone="later"] { background: #3b4355; box-shadow: inset 0 0 0 1px #6e7c9d; color: var(--ink); }
+.ch-ratingChip[data-tone="youHollow"] { background: none; box-shadow: inset 0 0 0 1.4px var(--form-data); color: var(--ink); }
+.ch-ratingChip[data-tone="youBoard"] { background: color-mix(in srgb, var(--form-data) 14%, #2b2927); box-shadow: inset 0 0 0 1.4px var(--form-data); color: var(--ink); }
+.ch-ratingChip[data-tone="board"] { background: #3a3734; color: var(--ink); }
+.ch-ratingChip[data-tone="boardDim"] { background: #1f1d1b; box-shadow: inset 0 0 0 1px #3a3734; color: var(--ink-2); }
+.ch-atomDot rect[data-role="later"] { fill: #3b4355; stroke: #6e7c9d; stroke-width: 1px; }
+/* the boards the reader's guess lights: a green frame over the real board */
+.ch-atomDot rect[data-role="youBoard"] { fill: color-mix(in srgb, var(--form-data) 10%, transparent); stroke: var(--form-data); stroke-width: 1.5px; }
 .ch-ratingChip[data-tone="meHollow"] { background: none; box-shadow: inset 0 0 0 1.4px var(--thread); color: var(--ink); }
 /* the marks */
 .ch-atom, .ch-atomDot, .ch-atomBoard { transition: transform 1s cubic-bezier(0.65, 0, 0.25, 1), opacity 700ms ease; }
@@ -1789,6 +1800,77 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ch-atom, .ch-atomDot, .ch-atomBoard, .ch-atomDot rect, .ch-bigBoard, .ch-stageLabels, .ch-stageLabels[data-on="true"], .ch-stageNum { transition: none; }
+}
+
+/* Q2's opening charts as the owner's mock-up (28 Nov): a subtitle under the title; the
+   numbers beside the dots and the keys under them in the page's own type (wrong-stage.js
+   `notes`); the marks of "How a game can end" (endings.js) on the thirteen not lost. */
+.ch-story .ch-stageSub { margin: 8px 0 16px; color: var(--ink-2); font: 400 13px / 1.4 var(--font-sans, ui-sans-serif); }
+.ch-stageNote { position: absolute; pointer-events: none; }
+/* a key under a chart: the story's rectangular labels (ch-ratingChip), on as many rows as it needs */
+.ch-story .ch-ratingChips.ch-stageKey { flex-wrap: wrap; height: auto; row-gap: 6px; margin: 0; overflow: visible; }
+.ch-story .ch-stageFine { margin: 8px 0 0; color: var(--ink-3); font: 400 12px / 1.4 var(--font-sans, ui-sans-serif); }
+/* her opponents' numbers, beside the dots: large, in their dots' colour */
+.ch-obsNums { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; justify-content: space-around; padding-left: 6px; }
+.ch-obsNums > div { display: grid; gap: 6px; justify-items: start; }
+.ch-obsNums b { color: var(--ink); font: 300 clamp(32px, 3.4vw, 46px) / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ch-obsNums [data-tone="crowd"] b { color: var(--them); }
+.ch-obsNums [data-tone="later"] b { color: #97a3c0; }
+.ch-obsNums span { color: var(--ink-2); font: 400 12.5px / 1.2 var(--font-sans, ui-sans-serif); }
+@media (max-width: 40rem) {
+  .ch-obsNums b { font-size: 28px; }
+  .ch-obsNums > div { gap: 3px; }
+  .ch-obsNums span { font-size: 11px; }
+}
+/* the guess, at the right: the number large in the reader's green, the slider, the button;
+   then the guess beside the real number */
+.ch-guessAsk, .ch-guessDone { margin-top: 4px; }
+/* "Move 9. Playing White. …": the position, small and quiet, between "Now it's you." and the question */
+.ch-story .ch-text.ch-decideFacts { margin: 6px auto 14px; color: var(--ink-2); font: 400 14px / 1.55 var(--font-mono); }
+.ch-guessBig { display: grid; gap: 12px; max-width: 22rem; margin: 14px auto 0; }
+.ch-guessBig span { color: var(--ink-2); font: 400 20px / 1 var(--font-title); }
+.ch-guessBig b { color: var(--form-data); font: 400 clamp(54px, 5.6vw, 80px) / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ch-guessBig input { width: 100%; accent-color: var(--form-data); pointer-events: auto; }
+.ch-guessVs { display: flex; justify-content: center; gap: 28px; margin: 14px 0 10px; }
+.ch-guessVs span { display: grid; gap: 4px; justify-items: start; }
+.ch-guessVs small { color: var(--ink-2); font: 400 12px / 1 var(--font-sans, ui-sans-serif); }
+.ch-guessVs b { font: 400 clamp(54px, 5.6vw, 80px) / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ch-guessVs [data-tone="you"] b { color: var(--form-data); }
+.ch-guessVs [data-tone="them"] b { color: var(--them); transition: opacity 400ms ease; }
+.ch-guessVs [data-tone="them"][data-on="false"] b { opacity: 0; }
+.ch-story .ch-text.ch-guessNote { margin-top: 10px; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+@media (max-width: 60rem) {
+  .ch-guessBig b, .ch-guessVs b { font-size: 46px; }
+}
+
+/* "And that's me." / "And that's you." (owner's mock-up, 28 Nov): per case, three numbers
+   and a bar (didn't lose, then played on, then gave up), in whose colour; at the right,
+   the saves against what was expected. Colours sampled from the mock-up. */
+.ch-ledger { --who: var(--thread); --whoOn: #6c473b; padding-top: 22px; color: var(--ink); }
+.ch-ledger[data-who="you"] { --who: var(--form-data); --whoOn: color-mix(in srgb, var(--form-data) 36%, var(--void)); }
+.ch-ledger section { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid #403a34; }
+.ch-story .ch-ledger h3 { margin: 0 0 12px; color: var(--ink); font: 400 clamp(20px, 1.9vw, 26px) / 1.1 var(--font-title); }
+.ch-ledgerNums { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; }
+.ch-ledgerNums span { display: grid; gap: 5px; justify-items: start; color: var(--ink-2); font: 400 12px / 1.2 var(--font-sans, ui-sans-serif); }
+.ch-ledgerNums b { color: var(--ink); font: 300 clamp(26px, 2.6vw, 34px) / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ch-ledgerNums [data-tone="on"] b { color: var(--who); }
+.ch-ledgerBar { display: flex; height: 12px; background: #36312c; }
+.ch-ledgerBar i { display: block; height: 100%; }
+.ch-ledgerBar [data-tone="saved"] { background: var(--who); }
+.ch-ledgerBar [data-tone="on"] { background: var(--whoOn); }
+.ch-story .ch-ledgerNote { margin: 10px 0 0; color: var(--ink-2); font: 400 12.5px / 1.4 var(--font-sans, ui-sans-serif); }
+.ch-story .ch-ledgerChoice { margin: 6px 0 0; color: var(--form-data); font: 300 clamp(44px, 5vw, 64px) / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; }
+.ch-ratingChip[data-tone="meOn"] { background: #6c473b; color: var(--ink); }
+.ch-ratingChip[data-tone="youOn"] { background: color-mix(in srgb, var(--form-data) 36%, var(--void)); color: var(--ink); }
+.ch-guessVs [data-tone="me"] b { color: var(--thread); }
+.ch-guessVs [data-tone="ink"] b { color: var(--ink); }
+.ch-story .ch-text.ch-mineNote { margin-bottom: 22px; font: 400 12.5px / 1.45 var(--font-sans, ui-sans-serif); color: var(--ink-3); }
+.ch-story .ch-yoursSaid mark { color: #0c1a0e; }
+@media (max-width: 40rem) {
+  .ch-ledger section { margin-bottom: 12px; padding-bottom: 12px; }
+  .ch-ledgerNums b { font-size: 24px; }
+  .ch-ledgerNums span { font-size: 11px; }
+  .ch-ledgerBar { height: 9px; }
 }
 
 /* ── Each question's opening, at the right as in the prototype (27 Nov, owner): the
@@ -1948,7 +2030,7 @@
 .ch-story .ch-nameQuizExamples { margin-top: 4px !important; color: var(--ink-3); font: 400 12px / 1.4 var(--font-mono); }
 .ch-story .ch-nameQuizButtons { display: flex; gap: 10px; margin-top: 16px; }
 /* (relative, so the enlarged touch area of phones stays around its own button) */
-.ch-story .ch-nameQuiz .ch-nameButton { position: relative; min-height: 40px; padding: 8px 22px; font-size: 15px; }
+.ch-story .ch-nameQuiz .ch-nameButton { position: relative; }
 .ch-story .ch-nameQuizAnswer { margin-top: 16px; }
 .ch-story .ch-nameQuizVerdict { color: var(--ink); font: 400 18px / 1.3 var(--font-title); }
 .ch-story .ch-nameQuizAnswer[data-right="true"] .ch-nameQuizVerdict { color: var(--form-data); }
@@ -1991,8 +2073,9 @@
   .ch-ratings .ch-crowdMarks text.ch-lostBig { font-size: 28px; }
   .ch-ratings .ch-crowdMarks text.ch-lostCount { font-size: 13px; }
 }
-.ch-story .ch-ratingChip[data-tone="resignedKey"], .ch-story .ch-ratingChip[data-tone="ring"] { display: inline-flex; align-items: center; gap: 6px; padding-left: 0; background: none; box-shadow: none; color: var(--ink-2); }
-.ch-story .ch-ratingChip[data-tone="resignedKey"]::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--them); }
+/* (rectangular, as every key: 28 Nov) */
+.ch-story .ch-ratingChip[data-tone="resignedKey"] { background: var(--them); color: #0d1219; }
+.ch-story .ch-ratingChip[data-tone="ring"] { background: none; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink-2); }
 
 /* "How a game can end" as a tree (endings.js, 28 Nov, second pass): lines that
    draw themselves in, the results in large serif, a mark and a name per ending;

@@ -20,7 +20,7 @@ import data from "./choose.json"
 //             professor behind them
 //   dials     the hundred go to the first line, then on to the next, leaving
 //             their shadow behind; her dot hops along (travellers.js)
-//   all       the four lines, the middle half shaded, her dots joined
+//   all       the four lines, her dots joined (the middle-half bands removed: owner, 28 Nov)
 //   games     one player's sixty games; split into two piles: thirty known,
 //             thirty hidden
 //   lineup    the known pile flies into its card among ten, the hidden into the
@@ -89,12 +89,6 @@ const SWARM = DY.map((_, d) => {
   }
   return out
 })
-// the middle half, from all 1,635
-const quantile = (k, q) => {
-  const v = data.strips.map(p => p[k]).filter(x => x != null).sort((a, b) => a - b)
-  return v[Math.floor(q * (v.length - 1))]
-}
-const MIDDLE = DIALS.map((_, k) => [quantile(k, 0.25), quantile(k, 0.75)])
 
 // the games, and the lineup
 const grid = (x0, y0, cols, cell) => i => [x0 + ((i % cols) + 0.5) * cell, y0 + (Math.floor(i / cols) + 0.5) * cell]
@@ -143,7 +137,6 @@ const DialLines = ({ upto, all, you, narrow }) => (
       return (
         <g key={d.name}>
           <Lab on={on}>
-            <rect x={dx(MIDDLE[k][0])} y={y - 26} width={dx(MIDDLE[k][1]) - dx(MIDDLE[k][0])} height={52} rx={4} className={c("ch-rvBand")} />
             <line x1={140} x2={660} y1={y} y2={y} className={c("ch-stageGrid")} />
             <T x={140} y={y - 34} kind="name">
               {d.name}
@@ -383,19 +376,10 @@ const tally = (game, playOnly = false) => {
 const number = n => (n === 1 ? "one" : n === 10 ? "ten" : n === 30 ? "thirty" : String(n))
 const youSay = (name, you, curve) => {
   if (!you) return null
-  const level = `players at your level (rated ${you.band[0].toLocaleString("en-GB")}–${you.band[1].toLocaleString("en-GB")})`
-  const above = k => (you.above[k] == null ? (k === 2 ? "no lost games to tell yet" : "not enough to tell yet") : `above ${you.above[k]} in 100`)
   switch (name) {
-    case "choose-contact":
-      return `You, in green: ${above(0)} ${you.above[0] == null ? "" : level}. The green tick is what’s typical there.`
-    case "choose-pace":
-      return `You: ${above(1)}.`
-    case "choose-persistence":
-      return `You: ${above(2)}.`
-    case "choose-habit":
-      return `You: ${above(3)}.`
+    // (no words under the four dimensions: owner, 28 Nov; the green marks say it)
     case "choose-all":
-      return `At your level, you’re outside the middle half on ${["none", "one", "two", "three", "all four"][you.outside]}${you.outside === 4 ? "" : " of the four"}: further from typical than ${you.distAbove} in 100 players.`
+      return `You: further from typical than ${you.distAbove} in 100 players at your level.`
     case "choose-you": {
       if (!curve || curve.every(v => v == null)) return "Working out your line…"
       const at = [1, 10, 30].map(n => [n, curve[C.ns.indexOf(n)]]).filter(([, v]) => v != null)
@@ -419,7 +403,7 @@ const found = v => (v == null ? "–" : pct(v))
 // ── What the stage shows at each step.
 const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
   const head = (title, ...chips) => ({ title, chips })
-  const dialHead = head("How we play · 4 dimensions", ["crowd", "A player"], ["band", "The middle half"], ["me", "Me"], ...(you ? [["you", "You"]] : []))
+  const dialHead = head("How we play · 4 dimensions", ["crowd", "A player"], ["me", "Me"], ...(you ? [["you", "You"]] : []))
   switch (v.view) {
     case "cloud":
       return {

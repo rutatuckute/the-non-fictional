@@ -249,13 +249,18 @@ What happens when you don't give up?
 
 While playing, I kept noticing the same thing: an opponent loses their queen and they resign, instantly.
 
-Of 100 opponents who lost their queen against me, 60 resigned. Most straight away.
+The queen is the most powerful piece on the board. Once it was gone, almost half of my opponents gave up straight away.
 
 <!--step:wrong-decide-->
 
-Now it's you.\
-Move 9, playing White.\
-Your queen is gone, and the engine agrees: you are lost.
+Now it's you.
+
+<!--step:wrong-decide-facts-->
+
+Move 9. Playing White.\
+Your queen is gone. The engine thinks you are lost.
+
+<!--step:wrong-decide-ask-->
 
 Would you resign?
 
@@ -267,19 +272,21 @@ Later on, it was my opponent who resigned.
 
 <!--step:wrong-guess-->
 
-Here are 100 real games. In each, a player at my level lost their queen in an even position, and played on.
+One game, though.
 
-How many of them do you think did not lose?
+What happens if we look at 100?
+
+<!--step:wrong-guess-ask-->
+
+How many do you think avoided defeat?
 
 <!--step:wrong-play-->
 
-13 did not lose.
+13 games that could have ended differently.
 
-<!--step:wrong-saved-->
+<!--step:wrong-play-note-->
 
-Not one of them came back alone. Every time, the other player went wrong somewhere: a careless move, a clock running down, a stalemate.
-
-And every time, someone was still there to take it. About half won their way back on the board; the others were still far behind when the other player slipped.
+Every one needed a mistake by the other player.
 
 <!--step:wrong-payoff-->
 
@@ -305,9 +312,17 @@ Yet those strong players who stay are the most likely to be saved: 28%, against 
 
 <!--step:wrong-mine-->
 
-I lost my queen like this 108 times and stayed 102 times. I saved 14 games; players in exactly my situations would have saved 15.
+But am I any better at coming back?
 
-So I am not better at coming back. I just almost always stay.
+<!--step:wrong-mine-note-->
+
+Queen-down games where I played on, compared with players in the same situations: the same rating, stage of the game, clocks and material.
+
+<!--step:wrong-mine-end-->
+
+I'm not particularly good at coming back. I just almost always stay.
+
+<!--step:wrong-bridge-->
 
 But it can get worse than losing the queen.
 
@@ -321,41 +336,21 @@ Another time, I was left with only my king, and three pawns were walking towards
 
 <!--step:wrong-outcome-king-->
 
-I didn't.
-
 All three pawns became queens. Eighteen moves later, my king had nowhere left to go: stalemate.
 
-<!--step:wrong-guess-king-->
+<!--step:wrong-king-ask-->
 
-Here are 100 real games. In each, a player at my level (rated 600–799) was left with only their king, and the other side could still checkmate. They played on.
+With only the king left, do more or fewer players save the game than the 13 in 100 who were a queen down?
 
-How many of them do you think did not lose?
+<!--step:wrong-king-crowd-->
 
-<!--step:wrong-play-king-->
+More: 27 in 100 did not lose. None of them won; a king alone cannot. Every one was the other player not finishing: a stalemate, a clock, the last piece taken.
 
-27 did not lose. None won: a king alone cannot. 14 were stalemates; the others were draws when the other clock ran out, or when the king took the last pieces.
-
-Every 100 games played on cost 549 rating points. Resigning them all would have cost 766.
-
-<!--step:wrong-payoff-king-->
-
-The same price as before: resigning costs 8 points, staying costs at most the same 8. But a king alone cannot win, so the only upside is a draw. 27 in 100 still found one, for about 8 more moves.
-
-<!--step:wrong-mine-king-->
-
-In rapid, only my king was left 260 times. I gave up 5 times. 62 times I did not lose, 43 of them by stalemate.
-
-<!--step:wrong-meet-->
-
-A queen down, 15 in 100 players who stayed did not lose. A king alone, 27 in 100.
-
-The worse it looked, the more often staying saved the game.
+A queen down, half the saves are yours; a king alone, all are theirs.
 
 <!--step:wrong-you-->
 
-I never resign. Not out of overconfidence (if anything, I'm the opposite), but because I believe in uncertainty, and in the beauty of it.
-
-A queen down, I played on 102 times out of 108. I saved 14.
+I almost never resign. Not out of overconfidence (if anything, I'm the opposite), but because I believe in uncertainty, and in the beauty of it.
 
 <!--step:choose-question-->
 
@@ -363,43 +358,31 @@ A queen down, I played on 102 times out of 108. I saved 14.
 
 I was playing the safest opening I knew, and against my own nature.
 
-He still saw it.
-
-Can you hide who you are at the board? First I needed a way to describe how someone plays.
+Does the way we play have recognisable patterns? Let's try a simple model.
 
 <!--step:choose-contact-->
 
 **Contact.**\
 How often a move forces something: a check, a capture, a threat. Builders rarely; attackers often.
 
-Each grey dot is a player rated 600–900. I'm more forcing than 93 in 100.
-
 <!--step:choose-pace-->
 
 **Pace.**\
 How often a move is made in under two seconds. Deep thinkers rarely; blitz thinkers often.
-
-Whatever I say about fast chess, I play fast: quicker than 85 in 100.
 
 <!--step:choose-persistence-->
 
 **Persistence.**\
 Of the games lost, how many are played to the end instead of resigned.
 
-I keep going, more than 99 in 100.
-
 <!--step:choose-habit-->
 
 **Habit.**\
 How often the same first three moves come back. Explorers vary; creatures of habit repeat.
 
-I repeat myself more than 87 in 100.
-
 <!--step:choose-all-->
 
-The shaded bands hold the middle half of players at my level.
-
-I'm outside them on all four: further from typical than 96 in 100.
+I'm further from typical than 96 in 100 players at my level.
 
 <!--step:choose-games-->
 

@@ -38,28 +38,21 @@ const HIGHLIGHTS = {
   "say-guess": [["better or worse", "you"]],
   "say-giveup": [["a little more likely to give up", "crowd"]],
 
-  "wrong-observation": [["Most straight away", "crowd"]],
+  "wrong-observation": [["gave up straight away", "crowd"]],
   "wrong-decide": [["it’s you", "you"]],
+  "wrong-decide-ask": [["Would you resign?", "you"]],
   "wrong-outcome": [["I didn’t", "me"]],
-  "wrong-guess": [["you think", "you"]],
-  "wrong-play": [["13 did not lose", "crowd"]],
-  "wrong-saved": [["won their way back", "crowd"], ["the others were still far behind", "faint"]],
+  "wrong-guess-ask": [["you think", "you"]],
+  "wrong-play": [["13 games", "crowd"]],
   "wrong-payoff": [["Resigning costs about 8 rating points", "faint"]],
   "wrong-taleb": [["Everything above that line is a chance", "crowd"]],
   "wrong-clock": [["From 16 in 100 to 51 in 100", "crowd"]],
   "wrong-levels": [["the more often they resign", "faint"], ["the most likely to be saved", "crowd"]],
-  "wrong-mine": [["I saved 14 games", "me"]],
-  "wrong-mine-king": [["62 times I did not lose", "me"]],
-  "wrong-guess-king": [["you think", "you"]],
-  "wrong-play-king": [["27 did not lose", "crowd"]],
-  "wrong-meet": [["staying saved the game", "crowd"]],
-  "wrong-you": [["I never resign", "me"]],
+  "wrong-mine-end": [["I just almost always stay", "me"]],
+  "wrong-king-ask": [["more or fewer", "you"]],
+  "wrong-king-crowd": [["27 in 100", "crowd"]],
+  "wrong-you": [["I almost never resign", "me"]],
 
-  "choose-contact": [["Each grey dot", "crowd"], ["I’m more forcing than 93 in 100", "me"]],
-  "choose-pace": [["I play fast", "me"]],
-  "choose-persistence": [["I keep going", "me"]],
-  "choose-habit": [["I repeat myself", "me"]],
-  "choose-all": [["The shaded bands", "band"]],
   "choose-split": [["Thirty are what we know about them", "crowd"], ["The other thirty are hidden", "hollow"]],
   "choose-round-1": [["which card is theirs?", "you"]],
   "choose-curve": [["19 times in 100", "other"]],
@@ -81,9 +74,8 @@ const HIGHLIGHTS = {
 // Terms explained where they first come up, long before "How a game can end"
 // explains them all (owner, 28 Nov): a dotted underline, and on hover, focus or
 // tap the same definition the endings use. By step name: [phrase, ending key].
-const TERMS = {
-  "chess-com": [["resigned", "resigned"]],
-}
+// (none at present: the owner removed "resigned" at "Then came Chess.com", 28 Nov)
+const TERMS = {}
 const tipOf = key => {
   const e = ENDINGS.find(x => x.key === key)
   return e ? `${e.name}: ${e.line}` : ""

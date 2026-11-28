@@ -276,7 +276,8 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   const title = stage === "mine" ? "How my lost games end" : stage === "us" ? "How our lost games end" : mode === "giveup" ? "How their lost games end" : mode === "endings" ? "How a game can end" : mode === "names" ? "What their names say" : mode === "crowd" ? "\u00a0"
     : mode === "pace" ? "How fast do I actually play" : mode === "scatter" ? "Normal chess vs fast chess" : "My chess ratings"
   // a small line under the title; its place is kept under every title so no chart moves
-  const subtitle = mode === "scatter" ? "Comparing ratings across the two time controls" : "\u00a0"
+  // (owner, 28 Nov: no subtitle under the scatter either)
+  const subtitle = "\u00a0"
   const youChip = ["you", "You"]
   // the squares of lost games: a filled dot resigned, a ring ended otherwise (owner's reference, 28 Nov)
   const chips = stage === "mine" ? [] : mode === "giveup" ? [["resignedKey", "Resigned"], ["ring", "Ended otherwise"]]

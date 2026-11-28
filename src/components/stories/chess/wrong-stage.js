@@ -115,8 +115,16 @@ const BigBoard = ({ fen, flip, at, cell, caption }) => {
 }
 
 // The stage's own words above the drawing: a title, its colours as chips, a big number,
-// and (only where a scene gives one, as Q3 does) a caption under the number.
-const Head = ({ head, num, cap }) => (
+// and (only where a scene gives one, as Q3 does) a caption under the number. A scene
+// with a subtitle (`head.sub`, "" for none: Q2's opening charts and its ledgers, as the owner's mock-up of 28 Nov)
+// has the subtitle under its title instead of chips and a big number: its keys and
+// numbers sit beside and under the drawing (`notes`).
+const Head = ({ head, num, cap }) => head?.sub !== undefined ? (
+  <div className={c("ch-stageHead")}>
+    <p className={c("ch-ratingTitle", "ch-stageTitle")}>{head.title}</p>
+    {head.sub ? <p className={c("ch-stageSub")}>{head.sub}</p> : null}
+  </div>
+) : (
   <div className={c("ch-stageHead")}>
     <p className={c("ch-ratingTitle", "ch-stageTitle")}>
       {/* (a mark for the travelling dot, travellers.js, beside the title of her own games) */}
@@ -158,11 +166,15 @@ const FULL = [0, 0, VIEW, VIEW]
 const MOST = 0.66
 const useRoom = () => {
   const ref = React.useRef(null)
-  const [room, setRoom] = React.useState({ w: VIEW, h: VIEW })
+  const [room, setRoom] = React.useState({ w: VIEW, h: VIEW, top: 0 })
   React.useLayoutEffect(() => {
     const svg = ref.current
     if (!svg) return
-    const set = (w, h) => w > 0 && h > 0 && setRoom(r => (Math.abs(r.w - w) < 1 && Math.abs(r.h - h) < 1 ? r : { w, h }))
+    // (top: where the drawing starts in the figure, for the words placed on it, `notes`)
+    const set = (w, h) => {
+      const top = svg.getBoundingClientRect().top - svg.parentNode.getBoundingClientRect().top
+      if (w > 0 && h > 0) setRoom(r => (Math.abs(r.w - w) < 1 && Math.abs(r.h - h) < 1 && Math.abs(r.top - top) < 1 ? r : { w, h, top }))
+    }
     const observer = new ResizeObserver(([entry]) => set(entry.contentRect.width, entry.contentRect.height))
     observer.observe(svg)
     set(svg.clientWidth, svg.clientHeight)
@@ -171,15 +183,19 @@ const useRoom = () => {
   return [ref, room]
 }
 
-// One scene: { head, num, board: { fen, flip, at, caption }, atoms: i => spec | null, labels, label, most }
+// One scene: { head, num, board: { fen, flip, at, caption }, atoms: i => spec | null, labels,
+// over (drawn above the marks), notes: [{ key, at: [x, y], w, h, kind, children }] (words
+// in the page's own type, placed at the drawing's x, y: keys under a chart, numbers beside
+// it), label, most }
 export const Stage = ({ scene, cell, label }) => {
-  const [room, { w, h }] = useRoom()
+  const [room, { w, h, top }] = useRoom()
   const [x0, y0, x1, y1] = scene.box || FULL
   // (on a wide screen a little air before the words' column)
   const room_ = w - (w > 500 ? 28 : 0)
   // (the charts with axes and words, the price and the ratings, may take more: scene.most)
   const k = Math.min(room_ / (x1 - x0), h / (y1 - y0), scene.most ?? MOST)
-  const dx = Math.max(0, (room_ - (x1 - x0) * k) / 2)
+  // (centred, unless the scene's words should line up with its title: `align: "start"`)
+  const dx = scene.align === "start" ? 0 : Math.max(0, (room_ - (x1 - x0) * k) / 2)
   const camera = { transform: `translate(${(dx - x0 * k).toFixed(1)}px, ${(-y0 * k).toFixed(1)}px) scale(${k.toFixed(4)})` }
   const labelScale = { "--u": (1 / k).toFixed(4) }
   const pattern = `ch-stage-check-${React.useId().replace(/:/g, "")}`
@@ -214,8 +230,19 @@ export const Stage = ({ scene, cell, label }) => {
               <Atom key={i} {...a} pattern={pattern} />
             ))}
           </g>
+          {scene.over ? <g style={labelScale}>{scene.over}</g> : null}
         </g>
       </svg>
+      {(scene.notes || []).map(n => {
+        // (placed by the drawing's units, sized by the screen's: words that wrap and keep their size)
+        const left = dx + (n.at[0] - x0) * k
+        const wide = n.w ? Math.min(n.w * k, w - left) : w - left
+        return (
+          <div key={n.key} className={c("ch-stageNote")} data-kind={n.kind} style={{ left: `${left.toFixed(1)}px`, top: `${(top + (n.at[1] - y0) * k).toFixed(1)}px`, width: `${Math.max(0, wide).toFixed(1)}px`, ...(n.h ? { height: `${(n.h * k).toFixed(1)}px` } : {}) }}>
+            {n.children}
+          </div>
+        )
+      })}
     </figure>
   )
 }

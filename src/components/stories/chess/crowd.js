@@ -344,9 +344,7 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
                 {/* from the typical line to the row's middle: lower or higher, at a glance */}
                 <path className={c("ch-crowdShift")} d={`M${typicalX} ${middle} H${median}`} />
               </g>
-              <text x={right} y={b.top + 18} textAnchor="end" className={c("ch-crowdDiff")} style={{ opacity: open ? 1 : 0 }}>
-                {narrow ? `${g.diff > 0 ? "+" : "−"}${Math.abs(g.diff)} pts` : diffWords(g)}
-              </text>
+              {/* (no "N rating points below typical" on the rows: owner, 28 Nov; the shift line shows it) */}
             </g>
           )
         })}
