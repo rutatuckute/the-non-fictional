@@ -235,16 +235,17 @@ export const Say = () => {
           // 03 how a game can end (endings.js), then the same narrowed to the loss (no words)
           { text: <Text name="say-endings" look="lead" />, rest: 0.4 },
           { rest: 0.4 },
-          // 04 how their lost games end: two steps on the same squares
-          { text: <Text name="say-giveup-count" look="lead" />, rest: 0.3 },
+          // 04 how their lost games end
           { text: <Text name="say-giveup" look="lead" />, rest: 0.3 },
           // the hundred lost games become hers, and the reader's when a username is in
           { text: <Text name={withYou ? "say-giveup-us-you" : "say-giveup-us"} look="lead" />, rest: 0.35 },
+          // mine alone, and the question that the next one ("When things go wrong") takes up
+          { text: <Text name="say-next" look="lead" />, rest: 0.5 },
         ]}
       >
         {step => {
           // A row opens when its guess is made, and every row once the result is read.
-          const all = ["ratings", "endings", "focus", "giveup", "us"].includes(crowdStage(step))
+          const all = ["ratings", "endings", "focus", "giveup", "us", "mine"].includes(crowdStage(step))
           const revealed = Object.fromEntries(GROUPS.map(g => [g.key, all || Boolean(guesses[g.key])]))
           return <SayGraphics step={step} revealed={revealed} guesses={guesses} />
         }}

@@ -271,15 +271,15 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   if (stage === "crowd") { meX = (left + right) / 2; meY = (top + bottom) / 2 + 10 }
   else if (stage) { meX = layout.rx(MY_RAPID); meY = top + 20; meOpacity = 0 }
 
-  const mode = LOST_STAGES.includes(stage) ? "giveup" : stage === "endings" || stage === "focus" ? "endings" : stage && stage !== "crowd" ? "names" : stage ? "crowd" : step >= 7 ? "pace" : step >= 4 ? "scatter" : "timeline"
+  const mode = LOST_STAGES.includes(stage) || stage === "mine" ? "giveup" : stage === "endings" || stage === "focus" ? "endings" : stage && stage !== "crowd" ? "names" : stage ? "crowd" : step >= 7 ? "pace" : step >= 4 ? "scatter" : "timeline"
   // one title per chart, kept while the chart changes (the crowd has none)
-  const title = stage === "us" ? "How our lost games end" : mode === "giveup" ? "How their lost games end" : mode === "endings" ? "How a game can end" : mode === "names" ? "What their names say" : mode === "crowd" ? "\u00a0"
+  const title = stage === "mine" ? "How my lost games end" : stage === "us" ? "How our lost games end" : mode === "giveup" ? "How their lost games end" : mode === "endings" ? "How a game can end" : mode === "names" ? "What their names say" : mode === "crowd" ? "\u00a0"
     : mode === "pace" ? "How fast do I actually play" : mode === "scatter" ? "Normal chess vs fast chess" : "My chess ratings"
   // a small line under the title; its place is kept under every title so no chart moves
-  const subtitle = mode === "scatter" ? "Comparing ratings across the two time controls" : mode === "giveup" ? "Out of every 100 lost games" : "\u00a0"
+  const subtitle = mode === "scatter" ? "Comparing ratings across the two time controls" : "\u00a0"
   const youChip = ["you", "You"]
   // the squares of lost games: a filled dot resigned, a ring ended otherwise (owner's reference, 28 Nov)
-  const chips = mode === "giveup" ? [["resignedKey", "Resigned"], ["ring", "Ended otherwise"]]
+  const chips = stage === "mine" ? [] : mode === "giveup" ? [["resignedKey", "Resigned"], ["ring", "Ended otherwise"]]
     : mode === "names" || mode === "endings" ? []
       : mode === "crowd" ? []
         : mode === "pace" ? [["me", "Me"], ["crowd", atYours ? "Players at your level" : "Players at my level"], ...(yourPace !== null ? [youChip] : [])]

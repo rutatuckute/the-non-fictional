@@ -227,13 +227,9 @@ And what about the way they lose?
 
 A game ends in a win, a loss or a draw. But there is more than one way to get there.
 
-<!--step:say-giveup-count-->
-
-Not all lost games end the same way. Here, the filled dots are the ones players chose to give up on.
-
 <!--step:say-giveup-->
 
-Calling yourself bad doesn’t make you that much worse. It does make you quicker to give up, though.
+Calling yourself bad doesn’t make you that much worse. Just a little more likely to give up.
 
 <!--step:say-giveup-us-->
 
@@ -242,6 +238,10 @@ And that's me.
 <!--step:say-giveup-us-you-->
 
 And that's me and you.
+
+<!--step:say-next-->
+
+What happens when you don't give up?
 
 <!--step:wrong-observation-->
 

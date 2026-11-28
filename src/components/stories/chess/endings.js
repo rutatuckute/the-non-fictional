@@ -51,97 +51,84 @@ export const EndingMark = ({ kind, x = 0, y = 0, size = 32 }) => {
   )
 }
 
-// (a line that may not fit wraps by words, and its row grows)
-const wrap = (text, chars) => text.split(" ").reduce((lines, word) => {
-  const last = lines.at(-1)
-  if (last && (last + " " + word).length <= chars) lines[lines.length - 1] = last + " " + word
-  else lines.push(word)
-  return lines
-}, [])
-
-// The three results a game can have, with chess's own scores. A win and a loss
-// are one game seen from both sides: a bracket joins them.
+// The three results a game can have. A win and a loss are one game seen from
+// both sides: a bracket joins them, and the ways of losing hang from it.
 export const RESULTS = [
-  { key: "win", name: "Win", score: "1–0", group: "lose" },
-  { key: "loss", name: "Loss", score: "0–1", group: "lose" },
-  { key: "draw", name: "Draw", score: "½–½", group: "draw" },
+  { key: "win", name: "Win" },
+  { key: "loss", name: "Loss" },
+  { key: "draw", name: "Draw" },
 ]
 
-// "How a game can end" (owner's brief, 28 Nov): the result first, then how it ends.
-// Two tiers under thin section rules; the endings sit under the result they give.
-// stage "endings": everything; "focus": only the loss and its four ways stay lit;
-// lost-game stages: the map fades and the squares of lost games come in (crowd.js).
-export const EndingsMap = ({ left, right, top, narrow, stage }) => {
-  const tight = right - left < 300
-  const lost = ["giveup", "us"].includes(stage)
+// "How a game can end" as a tree (owner, 28 Nov, "more visual, less text"):
+// A game of chess → win · loss · draw → the ways it ends, a mark and a name each.
+// Its lines draw themselves in. Then ("focus") only the loss stays lit; then the
+// four marks of losing fly to where the squares of lost games use them (crowd.js
+// passes `targets`), and hand over to them: the words become the data.
+export const EndingsMap = ({ left, right, top, narrow, stage, targets }) => {
+  const lost = ["giveup", "us", "mine"].includes(stage)
   const shown = stage === "endings" || stage === "focus" || lost
-  const focus = stage !== "endings"
-  const dim = key => (focus && key !== "loss" && key !== "lose" ? 0.14 : 1)
+  const drawn = stage === "endings" || stage === "focus"
+  const focus = stage === "focus"
   const width = right - left
-  // two columns on a wide frame (draws beside), one on a phone (draws under)
-  const colL = left, colR = narrow ? left : left + width * 0.62
-  const icon = narrow ? (tight ? 24 : 26) : 30
-  const rowH = narrow ? (tight ? 42 : 46) : 54
-  const y0 = top + (narrow ? (tight ? -56 : -44) : 4)
+  const tight = width < 300
+  const dimIf = yes => (focus && yes ? 0.12 : 1)
 
-  const rule = (label, y, key) => (
-    <g key={key} className={c("ch-endingRule")}>
-      <text x={left} y={y}>{label}</text>
-      <line x1={left + label.length * 7.4 + 12} x2={right} y1={y - 4} y2={y - 4} />
-    </g>
+  // the tree, top down
+  const y0 = top + (narrow ? (tight ? -56 : -44) : 0)
+  const rootY = y0 + 16, barY = y0 + (narrow ? 34 : 40), wordsY = y0 + (narrow ? 76 : 96)
+  const at = { win: left + width * 0.17, loss: left + width * (narrow ? 0.47 : 0.5), draw: left + width * 0.83 }
+  const mid = (at.win + at.loss) / 2
+  const underY = wordsY + (narrow ? 14 : 20), bracketY = underY + (narrow ? 12 : 16), listTop = bracketY + (narrow ? 22 : 30)
+  const icon = narrow ? (tight ? 22 : 24) : 30
+  const rowH = narrow ? (tight ? 34 : 38) : 48
+  const loseX = narrow ? left : Math.max(left, mid - 110)
+  const drawX = narrow ? left + width * 0.6 : at.draw - 92
+
+  // a line that draws itself in (pathLength 1: the dash is the whole line)
+  const line = (key, d, opacity = 1, delay = 0) => (
+    <path key={key} d={d} pathLength={1} className={c("ch-endingTree")}
+      style={{ strokeDashoffset: drawn ? 0 : 1, opacity: lost ? 0 : opacity, transitionDelay: drawn ? `${delay}ms` : "0ms" }} />
   )
 
-  // tier one: the result
-  const wordsY = y0 + (narrow ? 46 : 60), scoreY = wordsY + (narrow ? 20 : 24)
-  const wordX = { win: colL, loss: colL + (narrow ? width * 0.3 : width * 0.28), draw: narrow ? left + width * 0.68 : colR }
-  const wordW = narrow ? 54 : 84
-  const bracketY = scoreY + (narrow ? 10 : 14)
-  // tier two: how it ends
-  const endsRuleY = bracketY + (narrow ? 30 : 40)
-  const blocks = []
-  let yL = endsRuleY + (narrow ? 26 : 32), yR = yL
-  for (const group of ENDING_GROUPS) {
-    const draw = group.key === "draw"
-    const x = draw ? colR : colL
-    if (draw && narrow) yR = yL + 18
-    let y = draw ? yR : yL
-    const colW = narrow ? width : draw ? width * 0.38 : width * 0.58
-    const nameX = x + icon + (narrow ? 14 : 16)
-    const chars = Math.floor((x + colW - nameX) / (narrow ? 6.6 : 7.2))
-    blocks.push(<text key={`head-${group.key}`} x={x} y={y} className={c("ch-endingHead")} style={{ opacity: lost ? 0 : dim(group.key) }}>{group.name}</text>)
-    y += narrow ? 12 : 16
-    ENDINGS.filter(e => e.group === group.key).forEach((e, k) => {
-      const lines = wrap(e.line, chars)
-      blocks.push(
-        <g key={e.key} className={c("ch-endingRow")} style={{ opacity: lost ? 0 : dim(group.key) }}>
-          <EndingMark kind={e.key} x={x} y={y} size={icon} />
-          <text x={nameX} y={y + (narrow ? 14 : 15)} className={c("ch-crowdRowName", "ch-endingName")}>{e.name}</text>
-          <text x={nameX} y={y + (narrow ? 32 : 35)} className={c("ch-endingLine")}>
-            {lines.map((line, i) => <tspan key={i} x={nameX} dy={i ? "1.3em" : undefined}>{line}</tspan>)}
-          </text>
+  const rows = []
+  for (const group of ["lose", "draw"]) {
+    const x = group === "lose" ? loseX : drawX
+    ENDINGS.filter(e => e.group === group).forEach((e, k) => {
+      const y = listTop + k * rowH
+      const nameX = x + icon + (narrow ? 10 : 16)
+      // where its mark goes in the squares of lost games, if it is a way of losing
+      const to = lost && group === "lose" ? targets?.[e.key] : null
+      const s = to ? to.size / icon : 1
+      // (a mark that flew stays until it has landed, then hands over to the squares' own)
+      const move = to ? `translate(${to.x - x * s}px, ${to.y - y * s}px) scale(${s})` : "translate(0px, 0px) scale(1)"
+      rows.push(
+        <g key={e.key} className={c("ch-endingRow")} data-arrived={to ? "true" : "false"}
+          style={{ opacity: lost ? 0 : dimIf(group === "draw"), transitionDelay: to ? "850ms" : drawn ? `${500 + (group === "draw" ? 4 + k : k) * 110}ms` : "0ms" }}>
+          <g className={c("ch-endingFly")} style={{ transform: move }}>
+            <EndingMark kind={e.key} x={x} y={y} size={icon} />
+          </g>
+          <text x={nameX} y={y + icon / 2 + (narrow ? 5 : 7)} className={c("ch-crowdRowName", "ch-endingName")} style={{ opacity: lost ? 0 : 1 }}>{e.name}</text>
         </g>
       )
-      y += rowH + (lines.length - 1) * 16
     })
-    if (draw) yR = y; else yL = y
   }
 
   return (
     <g className={c("ch-endings")} style={{ opacity: shown ? 1 : 0 }} aria-hidden="true" data-stage={stage}>
-      <g style={{ opacity: lost ? 0 : 1 }} className={c("ch-endingTiers")}>
-        {rule("The result", y0 + 10, "rule-result")}
-        {RESULTS.map(r => (
-          <g key={r.key} style={{ opacity: dim(r.key) }} className={c("ch-endingResult")}>
-            <text x={wordX[r.key]} y={wordsY} className={c("ch-endingWord")}>{r.name}</text>
-            <text x={wordX[r.key]} y={scoreY} className={c("ch-endingScore")}>{r.score}</text>
-          </g>
-        ))}
-        {/* a win and a loss are one game: the bracket joins them */}
-        <path className={c("ch-endingBracket")} style={{ opacity: focus ? 0.35 : 1 }}
-          d={`M${wordX.win + wordW / 2} ${bracketY - 6}V${bracketY}H${wordX.loss + wordW / 2}V${bracketY - 6}`} />
-        {rule("How it ends", endsRuleY, "rule-ends")}
-      </g>
-      {blocks}
+      <text x={(at.win + at.draw) / 2} y={rootY} textAnchor="middle" className={c("ch-endingRoot")} style={{ opacity: lost ? 0 : 1 }}>A game of chess</text>
+      {line("root", `M${(at.win + at.draw) / 2} ${rootY + 8}V${barY}`, 1, 0)}
+      {line("bar-win", `M${(at.win + at.draw) / 2} ${barY}H${at.win}V${barY + 16}`, dimIf(true), 120)}
+      {line("bar-loss", `M${at.loss} ${barY}V${barY + 16}`, 1, 120)}
+      {line("bar-draw", `M${(at.win + at.draw) / 2} ${barY}H${at.draw}V${barY + 16}`, dimIf(true), 120)}
+      {RESULTS.map(r => (
+        <text key={r.key} x={at[r.key]} y={wordsY} textAnchor="middle" className={c("ch-endingWord")}
+          style={{ opacity: lost ? 0 : dimIf(r.key !== "loss") }}>{r.name}</text>
+      ))}
+      {/* a win and a loss, one game: the bracket under both, and the ways of losing under it */}
+      {line("bracket-win", `M${at.win} ${underY}V${bracketY}H${mid}`, dimIf(true), 300)}
+      {line("bracket-loss", `M${at.loss} ${underY}V${bracketY}H${mid}V${listTop - 10}`, 1, 300)}
+      {line("draw-stem", `M${at.draw} ${underY}V${listTop - 10}`, dimIf(true), 300)}
+      {rows}
     </g>
   )
 }

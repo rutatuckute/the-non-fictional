@@ -36,7 +36,7 @@ const HIGHLIGHTS = {
   "say-hurry": [["9 in 10", "crowd"]],
   "say-others": [["Other people", "crowd"]],
   "say-guess": [["better or worse", "you"]],
-  "say-giveup": [["quicker to give up", "crowd"]],
+  "say-giveup": [["a little more likely to give up", "crowd"]],
 
   "wrong-observation": [["Most straight away", "crowd"]],
   "wrong-decide": [["it’s you", "you"]],

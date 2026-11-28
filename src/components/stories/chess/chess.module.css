@@ -1993,3 +1993,24 @@
 }
 .ch-story .ch-ratingChip[data-tone="resignedKey"], .ch-story .ch-ratingChip[data-tone="ring"] { display: inline-flex; align-items: center; gap: 6px; padding-left: 0; background: none; box-shadow: none; color: var(--ink-2); }
 .ch-story .ch-ratingChip[data-tone="resignedKey"]::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--them); }
+
+/* "How a game can end" as a tree (endings.js, 28 Nov, second pass): lines that
+   draw themselves in, the results in large serif, a mark and a name per ending;
+   the four marks of losing then fly to the squares and hand over. */
+.ch-ratings .ch-endingTree { fill: none; stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 1; transition: stroke-dashoffset 700ms cubic-bezier(0.4, 0, 0.2, 1), opacity 450ms ease; }
+.ch-ratings .ch-crowdMarks text.ch-endingRoot { fill: var(--ink-2); font: 400 19px / 1 var(--font-title); transition: opacity 450ms ease; }
+.ch-ratings .ch-crowdMarks text.ch-endingWord { transition: opacity 450ms ease; }
+.ch-ratings .ch-crowdMarks text.ch-endingName { fill: var(--ink); font-size: 22px; transition: opacity 300ms ease; }
+.ch-ratings .ch-endingFly { transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1); }
+.ch-ratings .ch-endingRow .ch-endingMark { color: var(--ink); }
+@media (max-width: 40rem) {
+  .ch-ratings .ch-crowdMarks text.ch-endingRoot { font-size: 15px; }
+  .ch-ratings .ch-crowdMarks text.ch-endingName { font-size: 16px; }
+}
+/* the first squares come in as the marks land (and leave at once when scrolling back) */
+.ch-ratings .ch-lostSquare[data-first="true"][style*="opacity: 1"] { transition-delay: 650ms; }
+/* my square alone, the bridge to "When things go wrong" */
+.ch-ratings .ch-crowdMarks .ch-lostMine text.ch-lostBig { font-size: 40px; }
+.ch-ratings .ch-crowdMarks .ch-lostMine .ch-lostMineUnit { font-size: 0.75em; }
+.ch-ratings .ch-crowdMarks text.ch-lostMineCaption { fill: var(--ink-2); font: 400 13px / 1 var(--font-sans, ui-sans-serif); }
+@media (prefers-reduced-motion: reduce) { .ch-ratings .ch-endingTree, .ch-ratings .ch-endingFly { transition: none !important; } }
