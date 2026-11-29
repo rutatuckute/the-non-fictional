@@ -425,6 +425,8 @@ These aren't chosen to work: sometimes even 30 games aren't enough.
 
 <!--step:choose-curve-->
 
+The computer played this game 41280 times.
+
 From 1 game, it barely beats random guessing. From 30, it finds the right player more often than not.
 
 <!--step:choose-me-->

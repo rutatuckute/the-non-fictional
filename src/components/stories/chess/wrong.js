@@ -442,7 +442,6 @@ export const Wrong = () => {
       </button>
     </div>
   ) : null
-  const atLevel = line => (atYours ? <p className={c("ch-rvSaid")}>At your level ({LVL.band}): {line}</p> : null)
   const choose = (key, options, label) => (
     <Guess label={label} options={options} value={decision[key]} onChange={v => setDecision(all => ({ ...all, [key]: v }))} />
   )
@@ -541,7 +540,6 @@ export const Wrong = () => {
     choice: (
       <>
         <Text name="wrong-payoff" look="lead" />
-        {atLevel(`${mins(LVL.minutes).replace(" min", Math.round(LVL.minutes) <= 1 ? " minute" : " minutes")} for ${LVL.lit} in 100.`)}
         {levelSwitch}
       </>
     ),
@@ -599,7 +597,6 @@ export const Wrong = () => {
     kingCrowd: (
       <>
         <Text name="wrong-king-crowd" look="lead" />
-        {atLevel(`${LVL.king.saved} in 100 saved with a lone king, against ${LVL.lit} a queen down.`)}
         {levelSwitch}
       </>
     ),
