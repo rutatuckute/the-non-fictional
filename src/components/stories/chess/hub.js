@@ -29,7 +29,13 @@ const yours = (id, said) => {
   if (id === "what-we-say") {
     const you = readerGap(said.chesscom)
     if (!you) return null
-    return you.gap < 0 ? "Worse at fast chess too: ordinary." : you.gap > 0 ? `Better at fast chess: like ${HIGHER} in 100.` : "The same in both: rare."
+    // "ordinary" only where their gap is close to the typical line at their level (owner, 29 Nov)
+    if (you.gap < 0)
+      return you.fromTypical === "near" ? "Worse at fast chess too: ordinary."
+        : you.fromTypical === "below" ? "Worse at fast chess too, by more than most."
+          : you.fromTypical === "above" ? "Worse at fast chess too, but by less than most."
+            : "Worse at fast chess too."
+    return you.gap > 0 ? `Better at fast chess: like ${HIGHER} in 100.` : "The same in both: rare."
   }
   if (id === "when-things-go-wrong") {
     const q = said.queens && said.chesscom && said.queens.username === said.chesscom.username ? said.queens : null
@@ -44,7 +50,8 @@ const yours = (id, said) => {
 
 // Each question opens with its first line under its name (opening.js); where its
 // first step says more, the rest stays in the step.
-const FIRST = { "when-things-go-wrong": "wrong-observation", "what-we-choose": "choose-question" }
+// (Q2's first step is its one line: it comes in under the name in the step itself, opening.js)
+const FIRST = { "what-we-choose": "choose-question" }
 // A recap between two questions holds the screen for GATE - 1 screens: about one to
 // read it, then the next question opens, ending as the hold does.
 // (review, 29 Nov: no empty screen between a recap and the next question; was 3.6, and

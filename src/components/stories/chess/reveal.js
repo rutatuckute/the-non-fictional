@@ -262,7 +262,7 @@ const Cards = ({ g, intro, open, mine, onPick }) => {
 const SERIES = {
   typical: { v: C.typical, kind: "other", label: "a typical player", short: "typical" },
   her: { v: C.her, kind: "me", label: "me" },
-  disguise: { v: C.disguise, kind: "me", label: "me, in London", short: "London", dash: true },
+  disguise: { v: C.disguise, kind: "me", label: "me, playing the London System", short: "London System", dash: true },
 }
 const lastOf = v => v.reduce((at, x, i) => (x == null ? at : i), -1)
 const CurveLines = ({ lines, drawn, mine, narrow }) => {
@@ -287,7 +287,7 @@ const CurveLines = ({ lines, drawn, mine, narrow }) => {
       <T x={700} y={736} anchor="end" kind="note">games seen →</T>
       <T x={140} y={186} kind="note">found, in 100 tries</T>
       <line x1={140} x2={700} y1={cy(0.1)} y2={cy(0.1)} className={c("ch-stageLine")} />
-      <T x={700} y={cy(0.1) - 8} anchor="end">blind pick</T>
+      <T x={700} y={cy(0.1) - 8} anchor="end">random guess</T>
       {shown.map(id => {
         const s = S[id]
         const pts = C.ns.slice(0, lastOf(s.v) + 1).map((n, i) => `${cx(n).toFixed(1)},${cy(s.v[i] ?? 0).toFixed(1)}`)
@@ -478,7 +478,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
       return {
         head: head("The lineup", ["ring", "The mystery games"]),
         num: { n: 1, unit: "in 10" },
-        cap: "right by blind pick",
+        cap: "right by random guessing",
         tight: CARDS_BOX,
         cards: { g, intro: true, open: false, mine: null },
         atoms: i => {
@@ -497,7 +497,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
       const mine = game.picks[g.key]
       const open = Boolean(game.shown[g.key]) || mine != null
       const right = (a, b) => (a === b ? "right" : "wrong")
-      const said = open ? `you: ${mine == null ? "no pick" : right(mine, g.truth)} · computer: ${right(g.pick, g.truth)}` : g.who === "her" ? "tap the card you think is mine" : g.who === "you" ? "tap the card you think is yours" : "tap the card you think is the mystery player’s"
+      const said = open ? `you: ${mine == null ? "no pick" : right(mine, g.truth)} · computer: ${right(g.pick, g.truth)}` : g.who === "her" ? "select the card you think is mine" : g.who === "you" ? "select the card you think is yours" : "select the card you think is the mystery player’s"
       const score = v.view === "play" ? tally(game, true) : null
       const truthChip = g.who === "her" ? ["me", "Me"] : g.who === "you" ? ["you", "You"] : ["ring", "The player"]
       return {
@@ -526,7 +526,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
         typical: { n: `${found(C.typical[0])} → ${found(C.typical.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30, for a typical player" },
         her: { n: `${found(C.her[0])} → ${found(C.her.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30: me" },
         you: { n: `${found(mine?.[0])} → ${found(lastMine >= 0 ? mine[lastMine] : null)}`, unit: "in 100", cap: `found from 1 game → from ${lastMine >= 0 ? C.ns[lastMine] : 30}: you` },
-        disguise: { n: `${found(C.disguise[0])} → ${found(C.disguise.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30: me, in my London games" },
+        disguise: { n: `${found(C.disguise[0])} → ${found(C.disguise.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30: me, playing the London System" },
       }[latest]
       return {
         head: head(
@@ -534,7 +534,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
           ["crowd", "A typical player"],
           ...(has("her") ? [["me", "Me"]] : []),
           ...(has("you") ? [["you", "You"]] : []),
-          ...(has("disguise") ? [["meHollow", "Me, in London"]] : []),
+          ...(has("disguise") ? [["meHollow", "Me, playing the London System"]] : []),
         ),
         num: club ? null : { n: num.n, unit: num.unit },
         cap: club ? "" : num.cap,

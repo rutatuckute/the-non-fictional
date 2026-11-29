@@ -276,8 +276,12 @@ const ChessStory = ({ steps = [], names = [], title, date, dateLabel, form, minu
           <div className={c("ch-row", "ch-close")}>
             <div className={c("ch-col")}>
               <Text name="continuing" look="lead" />
-              <Text name="last-question" look="large" />
-              <Text name="yours" look="quiet" />
+              {/* (owner, 29 Nov) "What's your thread?" on one row, what it means quietly
+                  under it, then "What is your chess?" and "Is yours still there?", large */}
+              <Text name="last-question" look="large" className={c("ch-closeThread")} />
+              <Text name="last-question-aside" look="quiet" className={c("ch-closeAside")} />
+              <Text name="last-chess" look="large" />
+              <Text name="yours" look="large" />
             </div>
             <Knots of={LINES.close} />
           </div>

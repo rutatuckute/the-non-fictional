@@ -2113,3 +2113,114 @@
 .ch-ratings .ch-crowdMarks .ch-lostMine .ch-lostMineUnit { font-size: 0.75em; }
 .ch-ratings .ch-crowdMarks text.ch-lostMineCaption { fill: var(--ink-2); font: 400 13px / 1 var(--font-sans, ui-sans-serif); }
 @media (prefers-reduced-motion: reduce) { .ch-ratings .ch-endingTree, .ch-ratings .ch-endingFly { transition: none !important; } }
+
+/* ── 29 November, the owner's production pass ─────────────────────────────── */
+/* The line under the title now reads as a sentence, on two balanced lines. */
+.ch-story .ch-text.ch-intro { white-space: normal; max-width: 17em; text-align: center; text-wrap: balance; }
+.ch-story .ch-intro p { text-align: center; }
+
+/* One scale key for every chart of dots, after its colours: "● = 10 players". */
+.ch-scaleKey { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; color: var(--ink-2); font: 400 11px / 1 var(--font-mono); white-space: nowrap; transition: opacity 500ms ease; }
+.ch-scaleKey i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-2); }
+.ch-scaleKey[data-shown="false"] { opacity: 0; }
+
+
+/* Me and players at my level: two columns (a queen down, a lone king), a square of 100
+   for each player, read as Q1's squares (owner, 29 Nov). */
+.ch-story .ch-ledger { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); column-gap: clamp(28px, 4vw, 56px); padding-top: 6px; }
+.ch-story .ch-ledger section { margin: 0; padding: 0; border: 0; }
+.ch-story .ch-ledger h3 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.ch-ledgerCell { --ring: var(--rule-strong); --savedC: var(--them); --lostC: var(--them-faint); display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0 0 18px; transition: opacity 500ms ease; }
+.ch-ledgerCell[data-who="me"] { --savedC: var(--thread); --lostC: #6c473b; }
+.ch-ledgerCell[data-who="you"] { --savedC: var(--form-data); --lostC: color-mix(in srgb, var(--form-data) 36%, var(--void)); }
+.ch-ledgerCell[data-quiet="true"] { opacity: 0.2; }
+.ch-ledgerCell .ch-ledgerWho { color: var(--savedC); font: 400 14px / 1.2 var(--font-sans, ui-sans-serif); }
+.ch-ledgerSquare { display: block; width: min(100%, 150px); height: auto; overflow: visible; }
+.ch-ledgerSquare circle[data-kind="saved"] { fill: var(--savedC); }
+.ch-ledgerSquare circle[data-kind="lost"] { fill: var(--lostC); }
+.ch-ledgerSquare circle[data-kind="gave"] { fill: none; stroke: var(--ring); stroke-width: 1px; }
+.ch-ratingChip[data-tone="dimFill"] { background: color-mix(in srgb, var(--ink) 18%, var(--void)); color: var(--ink); }
+.ch-ledgerCell .ch-ledgerCount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--ink-2); font: 400 13px / 1.2 var(--font-sans, ui-sans-serif); }
+.ch-ledgerCell .ch-ledgerCount b { color: var(--savedC); font: 400 28px / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) {
+  .ch-ledgerCell { margin-bottom: 10px; gap: 4px; }
+  .ch-ledgerSquare { width: min(100%, 118px); }
+  .ch-ledgerCell .ch-ledgerCount b { font-size: 22px; }
+  .ch-ledgerCell .ch-ledgerCount { font-size: 11.5px; gap: 2px 10px; }
+  .ch-story .ch-ledger h3 { font-size: 18px; margin-bottom: 8px; }
+}
+
+/* The price of staying, large over the choice, which goes quiet behind it. */
+.ch-wrongScene { transition: opacity 500ms ease; }
+.ch-wrongScene[data-quiet="true"] { opacity: 0.08; }
+@media (min-width: 60.01rem) {
+  .ch-part3 .ch-wrong[data-reading="true"] .ch-layer.ch-big { right: calc(-100% * 34 / 66); }
+  .ch-part3 .ch-wrong[data-reading="true"] .ch-big .ch-text { max-width: 18em; }
+}
+
+/* Q2's first line: no copy under the name. Its step's words come in just under the
+   name (--opened-top, --opened: opening.js) and stay there while the chart comes up. */
+@media (min-width: 60.01rem) {
+  /* (starts 170svh sooner and is 170svh longer than the others' first step, so every
+     later step keeps its place: the card is under the name as the name comes) */
+  .ch-story .ch-part3 .ch-next > .ch-wrong[data-reading="true"] > .ch-steps > .ch-step:first-child { align-items: flex-start; margin-top: 90svh; min-height: calc(58vh + 190svh); }
+  /* it is in its place under the name before it fades in; as the name goes up and the
+     chart comes up (--under), it glides down to the middle of the screen, where the
+     words beside a chart are read (owner, 29 Nov) */
+  .ch-part3 .ch-next > .ch-wrong[data-reading="true"] > .ch-steps > .ch-step:first-child > .ch-card {
+    position: sticky; top: var(--opened-top, 56svh);
+    transform: translateY(calc(max(0, (var(--under, 1) - 0.16) / 0.84) * (50svh - 50% - var(--opened-top, 56svh))));
+  }
+  .ch-part3 .ch-next > .ch-wrong[data-reading="true"] > .ch-steps > .ch-step:first-child[data-on="true"] > .ch-card { opacity: var(--opened, 1); transition: none; }
+}
+
+/* One look for the reader's controls under the words (owner, 29 Nov): pills of the same
+   height and type as Resign / Play on, centred with the words; a choice of several is one
+   segmented pill, the one chosen green. */
+.ch-story .ch-rvControls { justify-content: center; gap: 10px; }
+.ch-story :is(.ch-rvSeg, .ch-levelSwitch) { display: inline-flex; overflow: hidden; height: 34px; border: 1px solid var(--ink-3); border-radius: 99px; }
+.ch-story :is(.ch-rvSeg, .ch-levelSwitch) button { min-height: 0; padding: 0 14px; border: 0; background: none; color: var(--ink); font: 500 12.5px / 1 var(--font-mono); cursor: pointer; pointer-events: auto; }
+.ch-story :is(.ch-rvSeg, .ch-levelSwitch) button + button { border-left: 1px solid var(--rule-strong); }
+.ch-story :is(.ch-rvSeg, .ch-levelSwitch) button[aria-pressed="true"] { background: var(--form-data); color: var(--void); }
+.ch-story .ch-rvControls :is(.ch-ask, .ch-rvShow) {
+  display: inline-flex; align-items: center; gap: 0; min-height: 34px; padding: 0 16px; border: 1px solid var(--ink-3); border-radius: 99px; background: none;
+  color: var(--ink); font: 500 12.5px / 1 var(--font-mono); text-decoration: none; cursor: pointer; pointer-events: auto;
+}
+.ch-story .ch-rvControls .ch-ask i { display: none; }
+.ch-story .ch-rvControls :is(.ch-ask, .ch-rvShow):hover { border-color: var(--ink); color: var(--ink); }
+@media (min-width: 60.01rem) {
+  .ch-story .ch-part3 .ch-pin[data-reading="true"] .ch-card :is(.ch-levelSwitch) { margin-inline: auto; }
+}
+
+/* The reader's games being read: the month on its own line. */
+.ch-story .ch-youMonth { display: block; margin-top: 2px; color: var(--ink-3); }
+
+/* The ending: "What's your thread?" on one row, what it means quietly under it, then
+   the two questions large. */
+.ch-story .ch-close .ch-col { gap: 0; }
+.ch-story .ch-close .ch-col > .ch-text + .ch-text { margin-top: 9vh; }
+.ch-story .ch-close .ch-col > .ch-text.ch-closeAside { margin-top: 1.2em; max-width: 26em; margin-inline: auto; }
+@media (min-width: 60.01rem) { .ch-story .ch-close .ch-text.ch-closeThread { white-space: nowrap; max-width: none; } }
+
+/* Method and data: two columns on a wide screen, the notes balanced between them. */
+@media (min-width: 60.01rem) {
+  .ch-method .ch-text { max-width: none; }
+  .ch-method .ch-text ul { columns: 2; column-gap: clamp(32px, 4vw, 64px); }
+  .ch-method .ch-text li { break-inside: avoid; }
+}
+.ch-priceBig .ch-text { color: var(--ink); }
+/* (the stage's own drawing takes the room; the ledger's squares keep their size) */
+.ch-stage2 svg.ch-ledgerSquare { flex: none; width: min(100%, 150px); margin: 0; }
+@media (max-width: 40rem) { .ch-stage2 svg.ch-ledgerSquare { width: min(100%, 118px); } }
+
+/* A chart's scale under it, at its left: "● = 10 players" (owner, 29 Nov) */
+.ch-ratings .ch-crowdMarks .ch-scaleMark text { fill: var(--ink-2); font: 400 11px / 1 var(--font-mono); }
+.ch-scaleMark circle { fill: var(--ink-2); }
+.ch-story .ch-scaleFoot { position: absolute; margin: 0; pointer-events: none; }
+.ch-story .ch-ledger .ch-scaleFoot { position: static; grid-column: 1 / -1; margin-top: 2px; }
+
+/* Q2's first line, under the name: set as the other questions' first lines (left, in the
+   words' column); centred like the words beside a chart once it glides there */
+@media (min-width: 60.01rem) {
+  .ch-story .ch-part3 .ch-next > .ch-wrong[data-reading="true"]:not([data-beside="true"]) > .ch-steps > .ch-step:first-child > .ch-card .ch-text :is(p, h3) { text-align: left; }
+}

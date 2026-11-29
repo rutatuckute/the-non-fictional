@@ -195,7 +195,7 @@ export const YouOnChessCom = ({ where }) => {
   const gamesLabel =
     reading.kind === "done"
       ? reading.games == null ? "Couldn’t read your games just now" : "Games analysed"
-      : reading.month ? `Reading your games… ${MONTH.format(reading.month)}` : "Reading your games…"
+      : reading.month ? <>Reading your games…<span className={c("ch-youMonth")}>{MONTH.format(reading.month)}</span></> : "Reading your games…"
   // Laid out as the owner's mock-ups (28 Nov): a title and one line, the field and
   // its button; once found, the rating and the games read, and how to be removed.
   return (
@@ -366,7 +366,7 @@ export const useYourDials = () => {
 const sayDials = (state, month) => {
   switch (state.kind) {
     case "asking":
-      return month ? `Reading your games on Chess.com… ${MONTH.format(month)}` : "Asking Chess.com…"
+      return month ? <>Reading your games on Chess.com…<span className={c("ch-youMonth")}>{MONTH.format(month)}</span></> : "Asking Chess.com…"
     case "read":
       return ""
     case "few":

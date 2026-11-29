@@ -28,13 +28,23 @@ const typicalAt = r => {
   return S.curve.at(-1).bullet
 }
 const EXPECTED = Math.round(typicalAt(S.me[0]))
+// How far players usually sit from the typical line: the middle half of the
+// sample's gaps to it (about −112 to +130 points). Inside it, a gap is ordinary.
+const AROUND = (() => {
+  const lo = S.curve[0].rapid, hi = S.curve.at(-1).rapid
+  const off = S.points.filter(([r]) => r >= lo && r <= hi).map(([r, b]) => b - typicalAt(r)).sort((a, b) => a - b)
+  return [off[Math.floor(off.length * 0.25)], off[Math.floor(off.length * 0.75)]]
+})()
 // The reader's own ratings (you.js), and where they stand against the curve:
 // a typical bullet rating is given only inside the curve's range of rapid.
 export const readerGap = you => {
   if (!you) return null
   const rapid = you.rapid.rating, bullet = you.bullet.rating
   const inside = rapid >= S.curve[0].rapid && rapid <= S.curve.at(-1).rapid
-  return { rapid, bullet, gap: bullet - rapid, typical: inside ? Math.round(typicalAt(rapid)) : null }
+  const typical = inside ? Math.round(typicalAt(rapid)) : null
+  // against the typical line at their rapid rating: "near" (the middle half of players), "below" or "above" it
+  const fromTypical = typical == null ? null : bullet - typical < AROUND[0] ? "below" : bullet - typical > AROUND[1] ? "above" : "near"
+  return { rapid, bullet, gap: bullet - rapid, typical, fromTypical }
 }
 const points = n => `${Math.abs(n)} ${Math.abs(n) === 1 ? "point" : "points"}`
 const gapWords = g => (g.gap === 0 ? "the same in both" : `${points(g.gap)} ${g.gap < 0 ? "lower" : "higher"} in fast chess`)
@@ -177,9 +187,14 @@ const PaceCloud = React.memo(function PaceCloud({ swarm, targets, compact, highl
 // The chart's legend: coloured tags under its title, one look for every chart.
 // A tag may carry a small note under it (the ratings chart: what "normal" and
 // "fast" chess are, 28 Nov, owner's mock-up); the note takes no height of its own.
+// A tag of tone "scale" is the chart's scale, as a mark and a number: "● = 10 players"
+// (owner, 29 Nov: the same in every chart, after the colours).
+export const ScaleKey = ({ text, shown = true }) => (
+  <span className={c("ch-scaleKey")} data-shown={shown ? "true" : "false"}><i aria-hidden="true" />= {text}</span>
+)
 const Chips = ({ chips, extra }) => (
   <div className={c("ch-ratingChips")} aria-hidden="true">
-    {chips.map(([tone, text, shown = true, note]) => note ? (
+    {chips.map(([tone, text, shown = true, note]) => tone === "scale" ? <ScaleKey key={tone + text} text={text} shown={shown} /> : note ? (
       <span key={tone + text} className={c("ch-ratingChipBox")} data-shown={shown ? "true" : "false"}>
         <span className={c("ch-ratingChip")} data-tone={tone}>{text}</span>
         <span className={c("ch-ratingChipNote")}>{note}</span>
@@ -318,8 +333,11 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   const subtitle = "\u00a0"
   const youChip = ["you", "You"]
   // the squares of lost games: a filled dot gave up (resigned or left), a ring played to the end (review, 29 Nov)
-  const chips = stage === "mine" ? [] : mode === "giveup" ? [["resignedKey", "Gave up"], ["ring", "Played to the end"]]
-    : mode === "names" || mode === "endings" ? []
+  // (the scale of the dots, "● = 10 players", stands under the chart: crowd.js)
+  const chips = stage === "mine" ? [["me", "Gave up"], ["ring", "Played to the end"]]
+    : mode === "giveup" ? [["resignedKey", "Gave up"], ["ring", "Played to the end"]]
+    : mode === "names" ? []
+    : mode === "endings" ? []
       : mode === "crowd" ? []
         : mode === "pace" ? [["me", "Me"], ["crowd", atYours ? "Players at your level" : "Players at my level"], ...(yourPace !== null ? [youChip] : [])]
           : step >= 5 ? [["me", "Me"], ["crowd", "Other players"], ...(you ? [youChip] : [])]

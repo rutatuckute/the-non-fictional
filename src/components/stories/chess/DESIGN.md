@@ -2,6 +2,20 @@
 
 A personal data story in the site's dark editorial palette: Newsreader, muted ivory, the clay red narrative thread, and data green for later investigation charts and navigation. Preserve real source data, anonymous comparisons, responsive reading order and chapter navigation. No decorative cards or new app chrome.
 
+## 29 November — the owner's production pass
+
+**One legend, above every chart.** Title, then the keys as rectangular chips, then (for any chart of dots) the scale as a mark and a number: "● = 10 players", "● = 1 in 100 lost games", "● = 1 player" (`ScaleKey` in ratings.js, tone `scale` in wrong-stage.js's head). No keys under charts and no subtitles in "When things go wrong" any more; its titles say who · what (`100 players at my level · resign now or play on?`, `Players at my level · queen down, by the other player's clock`, `· lone king`).
+
+**Marks, one vocabulary per question.** Q1 and Q2's first chart count giving up: gave up lit, the rest a ring. The rest of Q2 counts saving: saved lit, played on and lost a dim dot, gave up (resigned) a ring. The lone-king crowd is saved / lost only (no stalemate split). "Me and players at my level" is now two columns (a queen down, a lone king) of 10 × 10 squares, the rows' names in whose colour, the keys neutral.
+
+**Give-up squares.** The first two (usernames that say they're bad, everyone else) are drawn larger, numbers under them; with mine (and the reader's) all shrink to the 2 × 2 grid, numbers beside. "How my lost games end" is the same square as the others, alone and centred.
+
+**New beats.** `wrong-price`, a statement over the quietened choice: "Staying costs about 3 minutes. For a 13 in 100 chance to save the game." (the reader's level's numbers when switched). `wrong-play-note` is now the engine line: "The engine assumes a perfect opponent…". Q2's first line is no longer under its name: the step's own card comes in just under the name (`--opened`, `--opened-top` from opening.js) and stays there beside the chart.
+
+**Controls.** Under the words, every control is a 34 px pill in the mono (Resign / Play on, Show me, Another player); a choice of several is one segmented pill, the chosen one green; centred with the words.
+
+**The ending.** "What's your thread?" on one row, its meaning quietly under it, then "What is your chess?" and "Is yours still there?" large. Method and data in two columns on a wide screen.
+
 ## 27 November — colour roles: me, them, you, from the first screen to the last
 
 Owner's direction after a whole-story colour audit: the strangers had no colour (grey threads, ivory or grey dots, then electric blue only in Q3), so the charts read as plain. Now three roles, everywhere: **clay = me**, **green = you (the reader), and only the reader**, **slate `#7f9bcc` = them** (everyone else). The owner picked this slate (B) over a greyer `#8a9fc0` from a side-by-side mockup. Tokens on `.ch-story`: `--them` (lit marks), `--them-mid` `#5b6b8c` (the next step: resigned later, bars, the rest of a highlight), `--them-dim` `#465470` and `--them-faint` `#2a3140` (the unlit rest). Greys and ivory are for words and structure only (axes, reference lines, boards, his message bubble, the social-media estimate).

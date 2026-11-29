@@ -3,11 +3,13 @@
 import * as React from "react"
 
 import { useStill } from "./follow"
-import { c, Guess, Pinned, Text } from "./parts"
+import { c, Guess, Pinned, Show, Text, Words } from "./parts"
+import { highlight } from "./highlights"
+import prose from "../../../styles/blog-post.module.css"
 import { useReader, useTell } from "./reader"
 import { bandOf } from "./queens"
 import { YourQueens } from "./you"
-import { BOARD, Labels, Stage, VIEW } from "./wrong-stage"
+import { BOARD, Labels, ScaleKey, Stage, VIEW } from "./wrong-stage"
 import engine from "./wrong-engine.json"
 import data from "./wrong.json"
 import paths from "./wrong-paths.json"
@@ -61,7 +63,7 @@ const GAMES = {
     fens: D.fens,
     date: D.date,
     flip: D.colour === "b",
-    first: `Move ${D.move} · I play ${side(D.colour)} · Stockfish ${signed(D.eval)}: lost`,
+    first: `Move ${D.move} · playing ${side(D.colour)} · Stockfish ${signed(D.eval)}: lost`,
     label: at => {
       const ply = at - 1
       return at ? `${D.move + Math.floor(ply / 2)}${ply % 2 ? "…" : "."} ${D.sans[ply]}` : `Move ${D.move}`
@@ -72,7 +74,7 @@ const GAMES = {
     fens: KG.fens,
     date: KG.date,
     flip: KG.colour === "b",
-    first: `I play ${side(KG.colour)} · only my king is left`,
+    first: `I play ${side(KG.colour)} · a lone king`,
     label: at => KG.labels[at],
     end: "stalemate",
   },
@@ -187,7 +189,7 @@ const StepSpy = ({ at, onStep }) => {
 // The steps, in reading order: the queen, the lone king, then the people (her, the
 // reader) and her last words. (The queen's guess and its hundred played out are one step.)
 const namesOf = yours => [
-  "observation", "decide", "outcome", "guess", "clock", "choice",
+  "observation", "decide", "outcome", "guess", "engine", "clock", "choice", "price",
   "bridge", "king", "kingCrowd",
   "mine", ...(yours ? ["yours"] : []), "you",
 ]
@@ -257,16 +259,6 @@ const Ghost = React.memo(function Ghost({ n }) {
 const ChoiceLabels = React.memo(ChoiceLabelsDrawn)
 const ClockLabels = React.memo(ClockLabelsDrawn)
 
-// a key under a chart, as in the owner's mock-up, in the story's own rectangular labels
-const Key = ({ items }) => (
-  <p className={c("ch-ratingChips", "ch-stageKey")}>
-    {items.map(([tone, text]) => (
-      <span key={tone + text} className={c("ch-ratingChip")} data-tone={tone}>
-        {text}
-      </span>
-    ))}
-  </p>
-)
 // her opponents: how many gave up at once, later, or played to the end (owner's mock-up)
 const OB_ROWS = [
   { tone: "crowd", n: OG.atOnce, name: "Gave up at once" },
@@ -284,8 +276,8 @@ const ObservationNumbers = () => (
   </div>
 )
 
-// "Every 100 times": a strip of 100 per row (gave up, played on and lost, saved), hers
-// beside players at her level, a queen down and a king alone (review, 29 Nov)
+// "Every 100 times": a square of 100 for each (saved, played on and lost, gave up), hers
+// beside players at her level, a queen down and a lone king (review and owner, 29 Nov)
 const L = E.ledger
 const per100 = parts => {
   const total = Object.values(parts).reduce((a, b) => a + b, 0) || 1
@@ -295,41 +287,60 @@ const per100 = parts => {
   Object.keys(raw).sort((a, b) => raw[b] - out[b] - (raw[a] - out[a])).slice(0, left).forEach(k => (out[k] += 1))
   return out
 }
-const Strip = ({ v }) => (
-  <svg viewBox="0 0 300 46" className={c("ch-strip")} aria-hidden="true">
-    {Array.from({ length: 100 }, (_, i) => (
-      <circle key={i} cx={6 + (i % 25) * 12} cy={6 + Math.floor(i / 25) * 11.4} r={4.4} data-kind={i < v.gave ? "gave" : i < v.gave + v.lost ? "lost" : "saved"} />
-    ))}
+// Two columns, a queen down and a lone king; in each, a square of 100 for each player,
+// read as Q1's squares (owner, 29 Nov): saved filled in whose colour, played on and lost
+// a dim dot, gave up a ring (as the choice); under each, how many were saved and gave up.
+const LedgerSquare = ({ v }) => (
+  <svg viewBox="0 0 100 100" className={c("ch-ledgerSquare")} aria-hidden="true">
+    {Array.from({ length: 100 }, (_, i) => {
+      const kind = i < v.saved ? "saved" : i < v.saved + v.lost ? "lost" : "gave"
+      return <circle key={i} cx={(i % 10) * 10 + 5} cy={Math.floor(i / 10) * 10 + 5} r={3.5} data-kind={kind} vectorEffect="non-scaling-stroke" />
+    })}
   </svg>
 )
-const Ledger = ({ sections, quiet, keyItems }) => (
-  <div className={c("ch-ledger")}>
+const Ledger = ({ sections, quiet }) => (
+  <div className={c("ch-ledger")} style={{ "--cols": sections.length }}>
     {sections.map(s => (
       <section key={s.name}>
         <h3>{s.name}</h3>
         {s.rows.map(r => (
-          <div key={r.label} className={c("ch-ledgerRow")} data-who={r.who} data-quiet={quiet && r.who !== "me" ? "true" : "false"} aria-label={`${r.label}: gave up ${r.v.gave}, played on and lost ${r.v.lost}, saved ${r.v.saved}, in 100`}>
+          <div key={r.label} className={c("ch-ledgerCell")} data-who={r.who} data-quiet={quiet && r.who !== "me" ? "true" : "false"} aria-label={`${s.name}, ${r.label}: saved ${r.v.saved}, played on and lost ${r.v.lost}, gave up ${r.v.gave}, in 100`}>
             <span className={c("ch-ledgerWho")}>{r.label}</span>
-            <Strip v={r.v} />
+            <LedgerSquare v={r.v} />
             <span className={c("ch-ledgerCount")}>
-              <span>gave up <b>{r.v.gave}</b></span>
-              <span data-tone="saved">saved <b>{r.v.saved}</b></span>
+              <span data-tone="saved"><b>{r.v.saved}</b> saved</span>
+              <span>{r.v.gave} gave up</span>
             </span>
           </div>
         ))}
       </section>
     ))}
-    <Key items={keyItems} />
+    {/* the scale, under the squares (owner, 29 Nov) */}
+    <ScaleKey text="1 in 100" />
   </div>
 )
 const LEDGER_ME = [
   { name: "A queen down", rows: [{ who: "me", label: "Me", v: L.me.queen }, { who: "them", label: "Players at my level", v: L.level.queen }] },
-  { name: "A king alone", rows: [{ who: "me", label: "Me", v: L.me.king }, { who: "them", label: "Players at my level", v: L.level.king }] },
+  { name: "A lone king", rows: [{ who: "me", label: "Me", v: L.me.king }, { who: "them", label: "Players at my level", v: L.level.king }] },
 ]
-const KEY_ME = [["ring", "Gave up"], ["meOn", "Played on, lost"], ["me", "Saved (me)"], ["ivory", "Saved (players at my level)"]]
+// (the same marks as the choice: saved lit, played on and lost a dim dot, gave up a ring;
+// the keys neutral, the rows' names in whose colour)
+const LEDGER_KEY = [["filled", "Saved"], ["dimFill", "Played on, lost"], ["ring", "Gave up"]]
 // (fewer lone kings than this in the reader's games: said in words, not drawn)
 const MIN_KINGS = 10
-const KEY_YOU = [["ring", "Gave up"], ["youOn", "Played on, lost"], ["you", "Saved (you)"], ["me", "Saved (me)"]]
+// The price of staying, said large over the choice (owner, 29 Nov): what playing on
+// costs, and the chance it buys. Her words (wrong-price); at the reader's level, the
+// same words with their level's numbers.
+const Price = ({ minutes, lit }) => {
+  const words = React.useContext(Words)
+  const m = Math.max(1, Math.round(minutes))
+  const html = highlight("wrong-price", words["wrong-price"], role => c("ch-hl", `ch-hl-${role}`))
+  if (!html) return null
+  const said = html
+    .replace(/about 3 minutes/, `about ${m} ${m === 1 ? "minute" : "minutes"}`)
+    .replace(/\b13 in 100\b/, `${lit} in 100`)
+  return <div className={`${c("ch-text", "ch-statement")} ${prose.prose}`} data-text="wrong-price" dangerouslySetInnerHTML={{ __html: said }} />
+}
 // the "who" of a heading, in its colour (owner, 29 Nov: "My opponents", "Me" highlighted)
 const Who = ({ tone, children }) => <mark className={c("ch-hl", `ch-hl-${tone}`)}>{children}</mark>
 // the reader: what they chose at move 9, and what they do in their own games
@@ -508,8 +519,6 @@ export const Wrong = () => {
             </div>
             <div className={c("ch-afterPlay")} data-on={played || yoursData ? "true" : "false"} aria-hidden={played || yoursData ? undefined : "true"}>
               <Text name="wrong-play" look="lead" />
-              <Text name="wrong-play-note" className={c("ch-guessNote")} />
-              {atLevel(`${LVL.lit} in 100.`)}
               {levelSwitch}
               <div className={c("ch-guess")}>
                 <button
@@ -536,10 +545,12 @@ export const Wrong = () => {
         {levelSwitch}
       </>
     ),
+    // (the engine's line and the price are said large, over the chart: no words beside them)
+    engine: null,
+    price: null,
     clock: (
       <>
         <Text name="wrong-clock" look="lead" />
-        {atLevel(`${LVL.clock[0]} in 100 when their clock is under a minute${LVL.few ? " (few games)" : ""}, ${LVL.clock[1]} otherwise.`)}
         {levelSwitch}
       </>
     ),
@@ -588,7 +599,7 @@ export const Wrong = () => {
     kingCrowd: (
       <>
         <Text name="wrong-king-crowd" look="lead" />
-        {atLevel(`${LVL.king.saved} in 100 saved with only the king, against ${LVL.lit} a queen down.`)}
+        {atLevel(`${LVL.king.saved} in 100 saved with a lone king, against ${LVL.lit} a queen down.`)}
         {levelSwitch}
       </>
     ),
@@ -597,7 +608,7 @@ export const Wrong = () => {
 
   // ── What the stage shows at each step.
   const scene = React.useMemo(() => {
-    const kind = name
+    const kind = name === "engine" ? "guess" : name
     const { boards, rank, lit } = QUEEN
     const chose = decision.queen ? [["you", decision.queen === "Resign" ? "You: resign" : "You: play on"]] : []
     const hidden = () => ({ x: VIEW / 2, y: 240, s: 4, o: 0 })
@@ -608,11 +619,10 @@ export const Wrong = () => {
       </>
     )
     const lvlWho = atYours ? "your level" : "my level"
-    const rated = `rated ${LVL.band}`
     const gameScene = (game, at, playing) => ({
       // (owner, 29 Nov: "Me · queen down", no move or colour in the heading; the caption has them)
-      head: { title: title("Me", "me", game === GAMES.queen ? "queen down" : "king alone"), chips: game === GAMES.queen ? chose : [] },
-      label: game === GAMES.queen ? "Me, queen down" : "Me, king alone",
+      head: { title: title("Me", "me", game === GAMES.queen ? "queen down" : "lone king"), chips: game === GAMES.queen ? chose : [] },
+      label: game === GAMES.queen ? "Me, queen down" : "Me, lone king",
       board: {
         fen: game.fens[at],
         flip: game.flip,
@@ -631,9 +641,10 @@ export const Wrong = () => {
           const grid = OB.cell * 10
           return {
             // (per 100: her opponents' queens since the refresh are more than 100, owner 29 Nov)
-            head: { title: title("My opponents", "crowd", "queen down"), sub: "Every 100 times" },
+            head: { title: title("My opponents", "crowd", "queen down"), chips: [["crowd", "Gave up at once"], ["later", "Gave up later"], ["dim", "Played to the end"], ["scale", "1 in 100 lost queens"]], noNum: true },
             label: "My opponents, queen down",
             box: [0, 0, VIEW, grid + 60],
+            scaleAt: grid,
             most: 0.95,
             atoms: i => {
               if (i >= o.cases) return null
@@ -642,7 +653,6 @@ export const Wrong = () => {
             },
             notes: [
               { key: "obs-nums", at: [OB.numX, 0], w: VIEW - OB.numX, h: grid, children: <ObservationNumbers /> },
-              { key: "obs-key", at: [0, grid + 6], children: <Key items={[["crowd", "At once"], ["later", "Later"], ["dim", "To the end"]]} /> },
             ],
           }
         }
@@ -651,43 +661,42 @@ export const Wrong = () => {
         case "outcome":
           return gameScene(GAMES.queen, queenAt, true)
         case "king":
-          return { ...gameScene(GAMES.king, kingAt, true), head: { title: title("Me", "me", "king alone"), chips: [] } }
+          return { ...gameScene(GAMES.king, kingAt, true), head: { title: title("Me", "me", "lone king"), chips: [] } }
         case "bridge":
-          return { ...gameScene(GAMES.king, 0, false), head: { title: title("Me", "me", "king alone"), chips: [] } }
-        // 100 players at her level, only the king left, who played on; the queen's 13 dashed
+          return { ...gameScene(GAMES.king, 0, false), head: { title: title("Me", "me", "lone king"), chips: [] } }
+        // 100 players at her level with a lone king, who played on: saved or lost, however
+        // it was saved (owner, 29 Nov); the queen's 13 dashed over them
         case "kingCrowd":
           return {
-            head: { title: title(`100 players at ${lvlWho}`, "crowd", "king alone"), sub: `Played on · ${rated}` },
-            label: `100 players at ${lvlWho}, king alone, played on`,
-            box: [0, 0, VIEW, VIEW + 60],
+            head: {
+              title: title(`100 players at ${lvlWho}`, "crowd", "lone king"),
+              chips: [["ivory", "Saved"], ["lost", "Lost"], ["ghost", `${LVL.lit} in 100, a queen down`], ...(decision.king ? [["you", `You: ${decision.king.toLowerCase()}`]] : []), ["scale", "1 player"]],
+              noNum: true,
+            },
+            label: `100 players at ${lvlWho}, lone king, played on`,
+            box: [0, 0, VIEW, VIEW + 30],
+            scaleAt: VIEW,
             atoms: i => {
               if (i >= 100) return null
               const [x, y] = G(i)
-              const k = yoursData ? LVL.king : { stalemate: KING.stalemate, saved: KING_SAVED }
-              return { x, y, s: 32, role: i < k.stalemate ? "crowd" : i < k.saved ? "faint" : "lost", delay: i * 4 }
+              const saved = yoursData ? LVL.king.saved : KING_SAVED
+              return { x, y, s: 32, role: i < saved ? "crowd" : "lost", delay: i * 4 }
             },
-            notes: [
-              {
-                key: "king-key",
-                at: [0, VIEW + 6],
-                children: <Key items={[["ivory", "Saved: stalemate"], ["faint", "Saved: another draw"], ["lost", "Lost"], ["ghost", `${LVL.lit} in 100, a queen down`], ...(decision.king ? [["you", `You: ${decision.king.toLowerCase()}`]] : [])]} />,
-              },
-            ],
           }
         case "guess": {
           // (before the reveal the boards are real games at her level, whatever the switch says)
           const here = atYours && asked ? lvlWho : "my level"
-          const head = { title: title(`100 players at ${here}`, "crowd", "queen down"), sub: `Played on · rated ${atYours && asked ? LVL.band : E.level.band}` }
+          const head = { title: title(`100 players at ${here}`, "crowd", "queen down"), noNum: true }
           const label = `100 players at ${here}, queen down, played on`
           const fine = <p className={c("ch-stageFine")}>Each board is a real game, just after the queen was lost.</p>
           if (!asked) {
             // the reader's guess lights that many boards (in reading order)
             const n = guess
             return {
-              head,
+              head: { ...head, chips: [["youBoard", "Your guess"], ["boardDim", "The other games"]] },
               label,
-              // (room under the boards for the key and the note: on a phone they keep their size)
-              box: [0, 0, VIEW, VIEW + 130],
+              // (room under the boards for the note: on a phone it keeps its size)
+              box: [0, 0, VIEW, VIEW + 70],
               board: { fen: GAMES.queen.fens[0], flip: false, at: "cell" },
               atoms: i => {
                 if (i >= 100) return null
@@ -695,15 +704,19 @@ export const Wrong = () => {
                 const lit = i < n
                 return { x, y, s: lit ? 54 : 0, r: 0.06, role: "youBoard", b: lit ? 1 : 0.32, bs: 50, fen: boards[i].fen, flip: boards[i].flip, delay: guessed ? 0 : fromMiddle(x, y) * 1.2 }
               },
-              notes: [{ key: "guess-key", at: [0, VIEW + 6], children: <><Key items={[["youBoard", "Your guess"], ["boardDim", "The other games"]]} />{fine}</> }],
+              notes: [{ key: "guess-key", at: [0, VIEW + 6], children: fine }],
             }
           }
           // (the hundred real games are hers; at the reader's level, their numbers as dots)
           const fold = settled || yoursData
           return {
-            head,
+            head: {
+              ...head,
+              chips: fold ? [["crowd", "Saved"], ["lost", "Lost"], ...(guessed ? [["youHollow", "Your guess"]] : []), ["scale", "1 player"]] : [["board", "Saved"], ["boardDim", "Lost"]],
+            },
             label,
-            box: [0, 0, VIEW, VIEW + 130],
+            box: [0, 0, VIEW, VIEW + 70],
+            scaleAt: VIEW,
             atoms: i => {
               if (i >= 100) return null
               const b = boards[i]
@@ -719,36 +732,38 @@ export const Wrong = () => {
               const over = AFTER.get(i) < revealed
               return { x, y, s: 0, b: over ? (b.saved ? 1 : 0.18) : 1, bs: 50, fen: over ? b.final : b.fen, flip: b.flip, delay: 0, title: `A player rated ${b.rating}${over ? `: ${b.saved ? "saved" : "lost"}, ${b.after} more moves` : ""}` }
             },
-            notes: [
-              fold
-                ? { key: "guess-done", at: [0, VIEW + 6], children: <Key items={[["crowd", "Saved"], ["lost", "Lost"], ...(guessed ? [["youHollow", "Your guess"]] : [])]} /> }
-                : { key: "guess-play", at: [0, VIEW + 6], children: <><Key items={[["board", "Saved"], ["boardDim", "Lost"]]} />{fine}</> },
-            ],
+            notes: fold ? [] : [{ key: "guess-play", at: [0, VIEW + 6], children: fine }],
           }
         }
-        // the same 100: resign now, or play on (the payoff and Taleb, one step; "The choice" kept, owner)
+        // the same 100: resign now, or play on (the payoff and Taleb, one step); its title
+        // says it all (owner, 29 Nov). The price, next, is said large over it.
         case "choice":
+        case "price":
           return {
-            head: { title: "The choice", sub: <><Who tone="crowd">The same 100</Who> · resign now, or play on?{atYours ? ` · ${rated}` : ""}</> },
-            label: "The choice: the same 100, resign now or play on",
-            box: [10, 14, VIEW, 580],
+            head: {
+              title: title(`100 players at ${lvlWho}`, "crowd", "resign now or play on?"),
+              chips: [["ring", "Resigned"], ["ivory", "Saved"], ["lost", "Lost anyway"], ...chose, ["scale", "1 player"]],
+              noNum: true,
+            },
+            label: `100 players at ${lvlWho}: resign now or play on`,
+            box: [10, 14, VIEW, 530],
+            scaleAt: 505,
             most: 0.95,
             atoms: i => {
               if (i >= 100) return null
               const p = (yoursData ? placesFor(LVL.won, LVL.drew) : CHOICE_PLACE)[i]
               return { x: p.x, y: p.y, s: 17, role: p.kind === "lost" ? "lost" : "crowd", delay: p.j * 6 }
             },
-            notes: [{ key: "choice-key", at: [CH.resX, 540], children: <Key items={[["ring", "Resigned"], ["ivory", "Saved"], ["lost", "Lost anyway"], ...chose]} /> }],
           }
         // the same players, by the other player's clock (players at her level only, owner 29 Nov)
         case "clock":
           return {
-            head: { title: title(`Players at ${lvlWho}`, "crowd", "queen down"), sub: `Played on · by the other player’s clock · ${rated}` },
+            head: { title: title(`Players at ${lvlWho}`, "crowd", "queen down, by the other player’s clock"), chips: [["ivory", "Saved"], ["lost", "Lost"], ["scale", "1 in 100"]], noNum: true },
             label: `Players at ${lvlWho}, queen down, played on, by the other player's clock`,
-            box: [30, -10, 590, 380],
+            box: [30, -10, 590, 340],
+            scaleAt: 332,
             most: 0.95,
             atoms: () => null,
-            notes: [{ key: "clock-key", at: [40, 344], children: <Key items={[["ivory", "Saved"], ["lost", "Lost"]]} /> }],
           }
         // every 100 times: her and players at her level (and her last words over her strips);
         // the reader's own, beside hers
@@ -762,10 +777,10 @@ export const Wrong = () => {
           const yourK = yk && yk.cases >= MIN_KINGS ? per100({ gave: yk.gave, lost: yk.on - yk.saved, saved: yk.saved }) : null
           return {
             head: me
-              ? { title: <><Who tone="me">Me</Who> and <Who tone="crowd">players at my level</Who></>, sub: "Every 100 times" }
-              : { title: <Who tone="you">You</Who>, sub: yourV ? "Every 100 times" : "A queen down, at move 9" },
+              ? { title: <><Who tone="me">Me</Who> and <Who tone="crowd">players at my level</Who></>, chips: LEDGER_KEY, noNum: true }
+              : { title: <Who tone="you">You</Who>, chips: yourV ? LEDGER_KEY : [], noNum: true },
             label: me ? "Me and players at my level, every 100 times" : "You",
-            box: [0, 0, VIEW, 470],
+            box: [0, 0, VIEW, 520],
             align: "start",
             most: 0.95,
             atoms: () => null,
@@ -775,17 +790,16 @@ export const Wrong = () => {
                 at: [0, 0],
                 w: VIEW,
                 children: me ? (
-                  <Ledger sections={LEDGER_ME} quiet={kind === "you"} keyItems={KEY_ME} />
+                  <Ledger sections={LEDGER_ME} quiet={kind === "you"} />
                 ) : yourV ? (
                   <Ledger
                     sections={[
                       { name: "A queen down", rows: [{ who: "you", label: "You", v: yourV }, { who: "me", label: "Me", v: L.me.queen }] },
-                      ...(yourK ? [{ name: "A king alone", rows: [{ who: "you", label: "You", v: yourK }, { who: "me", label: "Me", v: L.me.king }] }] : []),
+                      ...(yourK ? [{ name: "A lone king", rows: [{ who: "you", label: "You", v: yourK }, { who: "me", label: "Me", v: L.me.king }] }] : []),
                     ]}
-                    keyItems={KEY_YOU}
                   />
                 ) : (
-                  <div className={c("ch-ledger")}>
+                  <div className={c("ch-ledger")} style={{ "--cols": 1 }}>
                     <section>
                       <h3>At move 9, you said</h3>
                       <p className={c("ch-ledgerChoice")}>{decision.queen}</p>
@@ -803,7 +817,7 @@ export const Wrong = () => {
     const on = k => kind === k
     out.labels = (
       <>
-        <Labels on={on("choice")}>
+        <Labels on={on("choice") || on("price")}>
           <ChoiceLabels minutes={LVL.minutes} />
         </Labels>
         <Labels on={on("clock")}>
@@ -830,10 +844,19 @@ export const Wrong = () => {
       steps={NAMES.map(n => ({ text: texts[n] }))}
     >
       {at => (
-        <div className={c("ch-wrongScene")} data-path={KING_STEPS.includes(NAMES[at]) ? "king" : "queen"}>
-          <StepSpy at={at} onStep={setStep} />
-          <Stage scene={scene} cell={G(MIDDLE)} />
-        </div>
+        <>
+          <div className={c("ch-wrongScene")} data-path={KING_STEPS.includes(NAMES[at]) ? "king" : "queen"} data-quiet={NAMES[at] === "price" || NAMES[at] === "engine" ? "true" : "false"}>
+            <StepSpy at={at} onStep={setStep} />
+            <Stage scene={scene} cell={G(MIDDLE)} />
+          </div>
+          {/* the engine's assumption, then the price of staying: each said large, alone (owner, 29 Nov) */}
+          <Show on={NAMES[at] === "engine"} className={c("ch-big", "ch-priceBig")}>
+            <Text name="wrong-play-note" look="statement" />
+          </Show>
+          <Show on={NAMES[at] === "price"} className={c("ch-big", "ch-priceBig")}>
+            <Price minutes={LVL.minutes} lit={LVL.lit} />
+          </Show>
+        </>
       )}
     </Pinned>
   )

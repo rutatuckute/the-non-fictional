@@ -123,17 +123,21 @@ const BigBoard = ({ fen, flip, at, cell, caption }) => {
   )
 }
 
-// The stage's own words above the drawing: a title, its colours as chips, a big number,
-// and (only where a scene gives one, as Q3 does) a caption under the number. A scene
-// with a subtitle (`head.sub`, "" for none: Q2's opening charts and its ledgers, as the owner's mock-up of 28 Nov)
-// has the subtitle under its title instead of chips and a big number: its keys and
-// numbers sit beside and under the drawing (`notes`).
-const Head = ({ head, num, cap }) => head?.sub !== undefined ? (
-  <div className={c("ch-stageHead")}>
-    <p className={c("ch-ratingTitle", "ch-stageTitle")}>{head.title}</p>
-    {head.sub ? <p className={c("ch-stageSub")}>{head.sub}</p> : null}
-  </div>
-) : (
+// The stage's own words above the drawing, as Q1's charts (owner, 29 Nov: one legend,
+// above every chart): a title, its keys as chips, a big number, and (only where a scene gives one, as Q3 does) a caption under the number.
+// A scene whose numbers are drawn beside its marks (Q2's) says `noNum`: no room is kept
+// for a big number it never shows.
+// The scale of a chart of dots ("● = 1 player") is not a key: it stands under the
+// chart, at its left (owner, 29 Nov). A head chip of tone "scale" is drawn there.
+export const ScaleKey = ({ text, style }) => (
+  <p className={c("ch-scaleKey", "ch-scaleFoot")} style={style} aria-hidden="true"><i />= {text}</p>
+)
+const HeadChip = ([tone, text]) => (
+  <span key={tone + text} className={c("ch-ratingChip")} data-tone={tone}>
+    {text}
+  </span>
+)
+const Head = ({ head, num, cap }) => (
   <div className={c("ch-stageHead")}>
     <p className={c("ch-ratingTitle", "ch-stageTitle")}>
       {/* (a mark for the travelling dot, travellers.js, beside the title of her own games) */}
@@ -141,22 +145,20 @@ const Head = ({ head, num, cap }) => head?.sub !== undefined ? (
       {head?.title}
     </p>
     <div className={c("ch-ratingChips")} aria-hidden="true">
-      {(head?.chips || []).map(([tone, text]) => (
-        <span key={tone + text} className={c("ch-ratingChip")} data-tone={tone}>
-          {text}
-        </span>
-      ))}
+      {(head?.chips || []).filter(([tone]) => tone !== "scale").map(HeadChip)}
     </div>
-    <p className={c("ch-stageNum")} data-tone={num?.tone} data-on={num ? "true" : "false"} aria-live="polite">
-      {num ? (
-        <>
-          {num.n}
-          <small>{num.unit}</small>
-        </>
-      ) : (
-        " "
-      )}
-    </p>
+    {head?.noNum ? null : (
+      <p className={c("ch-stageNum")} data-tone={num?.tone} data-on={num ? "true" : "false"} aria-live="polite">
+        {num ? (
+          <>
+            {num.n}
+            <small>{num.unit}</small>
+          </>
+        ) : (
+          " "
+        )}
+      </p>
+    )}
     {cap === undefined ? null : (
       <p className={c("ch-stageCap")} data-on={cap ? "true" : "false"} aria-live="polite">
         {cap || " "}
@@ -244,6 +246,13 @@ export const Stage = ({ scene, cell, label }) => {
           {scene.over ? <g style={labelScale}>{scene.over}</g> : null}
         </g>
       </svg>
+      {/* the scale, under the drawing (at scene.scaleAt in the drawing's units, or its foot) */}
+      {(() => {
+        const scale = (scene.head?.chips || []).find(([tone]) => tone === "scale")
+        if (!scale) return null
+        const y = scene.scaleAt ?? y1
+        return <ScaleKey key={scale[1]} text={scale[1]} style={{ left: `${dx.toFixed(1)}px`, top: `${(top + (y - y0) * k + 8).toFixed(1)}px` }} />
+      })()}
       {caption ? <p className={c("ch-boardCaption")} style={{ top: `${(top + (BOARD.y + BOARD.size - y0) * k + 10).toFixed(1)}px` }}>{caption}</p> : null}
       {(scene.notes || []).map(n => {
         // (placed by the drawing's units, sized by the screen's: words that wrap and keep their size)

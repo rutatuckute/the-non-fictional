@@ -106,23 +106,28 @@ const TO_THE_END = ["checkmated", "timeout"]
 // (on a phone the frame is short: the first two squares take one row, large, with
 // the breakdown; with hers and the reader's they reflow two by two, smaller, with
 // only the number resigned under each; the phone's frame also uses its top and foot)
-const squares = (keys, { left, right, top, bottom, narrow }, { rows = 2, compact = false } = {}) => {
+// (owner, 29 Nov: while only the first two are shown they are larger, their numbers
+// under them; with hers and the reader's all four shrink to fit, numbers beside)
+const squares = (keys, { left, right, top, bottom, narrow }, { rows = 2, compact = false, big = false } = {}) => {
   const width = right - left
   if (narrow) { top -= 40; bottom += 30 }
+  const under = narrow || big // the numbers under the square, not beside it
   const head = narrow ? 26 : 34, foot = narrow ? 12 : 30
-  const side = narrow ? 0 : 150 // the numbers beside the square
-  const below = narrow ? (compact ? 34 : 56) : 0 // or under it
-  const gutter = narrow ? 16 : 40
-  const fromWidth = narrow ? (width - gutter) / 20 : (width - gutter - 2 * (16 + side)) / 20
+  const side = under ? 0 : 150 // the numbers beside the square
+  const below = narrow ? (compact ? 34 : 56) : big ? 74 : 0 // or under it
+  const gutter = narrow ? 16 : big ? 72 : 40
+  const fromWidth = under ? (width - gutter) / 20 : (width - gutter - 2 * (16 + side)) / 20
   const fromHeight = ((bottom - top - 24) / rows - head - below - foot) / 10
-  const cell = Math.max(6, Math.min(22, fromWidth, fromHeight))
+  const cell = Math.max(6, Math.min(big && !narrow ? 26 : 22, fromWidth, fromHeight))
   const square = cell * 10
-  const pitch = narrow ? (width + gutter) / 2 : square + 16 + side + gutter
+  const pitch = narrow ? (width + gutter) / 2 : square + (under ? 0 : 16 + side) + gutter
   const block = head + square + below + foot
   const y0 = top + (narrow ? 4 : 12)
+  // (the two large ones are centred under the title's column, as the others start at its left)
+  const x0 = big && !narrow ? left + Math.max(0, (width - (2 * square + gutter)) / 2) : left
   return Object.fromEntries(keys.map((key, k) => [key, {
-    key, cell, square, head, narrow, compact, below, foot,
-    x: left + (k % 2) * pitch, y: y0 + Math.floor(k / 2) * block + head,
+    key, cell, square, head, narrow, under, compact, below, foot,
+    x: x0 + (k % 2) * pitch, y: y0 + Math.floor(k / 2) * block + head,
   }]))
 }
 // Where a square's numbers and marks sit: beside it on a wide frame, under it on a
@@ -130,7 +135,7 @@ const squares = (keys, { left, right, top, bottom, narrow }, { rows = 2, compact
 export const LOSS_MARK = { resigned: "resigned", checkmated: "checkmate", abandoned: "abandoned", timeout: "timeout" }
 const breakdownOf = (g, gave) => {
   const others = TO_THE_END
-  if (!g.narrow) {
+  if (!g.under) {
     const sx = g.x + g.square + 16, sy = g.y + Math.min(g.square * 0.42, 70)
     return {
       sx, sy, unit: { x: sx + 40, y: sy + 19 },
@@ -138,12 +143,14 @@ const breakdownOf = (g, gave) => {
       counts: Object.fromEntries(others.map((end, k) => [end, { x: sx + 22, y: sy + 47 + k * 26 }])),
     }
   }
-  const sx = g.x, sy = g.y + g.square + 28
-  const after = sx + String(gave).length * 17 + 6
+  // under the square: the number, its two marks and "Gave up"; then the two ways of playing to the end
+  const n = g.narrow ? { digit: 17, sy: 28, mark: 14, step: 60, row: 9, count: 20 } : { digit: 25, sy: 44, mark: 17, step: 150, row: 16, count: 30 }
+  const sx = g.x, sy = g.y + g.square + n.sy
+  const after = sx + String(gave).length * n.digit + 6
   return {
-    sx, sy, unit: { x: after + 34, y: sy },
-    marks: { resigned: { x: after, y: sy - 12, size: 14 }, abandoned: { x: after + 16, y: sy - 12, size: 14 }, ...(g.compact ? {} : Object.fromEntries(others.map((end, k) => [end, { x: sx + k * 60, y: sy + 9, size: 13 }]))) },
-    counts: g.compact ? {} : Object.fromEntries(others.map((end, k) => [end, { x: sx + k * 60 + 17, y: sy + 20 }])),
+    sx, sy, unit: { x: after + n.mark * 2 + 6, y: sy },
+    marks: { resigned: { x: after, y: sy - n.mark + 2, size: n.mark }, abandoned: { x: after + n.mark + 2, y: sy - n.mark + 2, size: n.mark }, ...(g.compact ? {} : Object.fromEntries(others.map((end, k) => [end, { x: sx + k * n.step, y: sy + n.row, size: n.mark - 1 }]))) },
+    counts: g.compact ? {} : Object.fromEntries(others.map((end, k) => [end, { x: sx + k * n.step + n.mark + 4, y: sy + n.count }])),
   }
 }
 // The marks' landing places, keyed as the endings name them, beside the first square.
@@ -154,11 +161,13 @@ export const endingTargets = (layout, you) => {
 }
 
 // My square alone, larger, in the middle: the last of this question and the first
-// of the next (owner, 28 Nov: "What happens when you don't give up?").
+// of the next (owner, 28 Nov: "What happens when you don't give up?"). Read as the
+// other squares (owner, 29 Nov): whose, then the dots, the numbers under them.
 const mineAlone = ({ left, right, top, bottom, narrow }) => {
-  const cell = Math.max(8, Math.min(narrow ? 22 : 26, (right - left) / 12, (bottom - top - (narrow ? 70 : 120)) / 10))
+  const head = narrow ? 26 : 34, below = narrow ? 56 : 74
+  const cell = Math.max(8, Math.min(26, (right - left) / 12, (bottom - top - head - below - 30) / 10))
   const square = cell * 10
-  return { cell, square, x: (left + right) / 2 - square / 2, y: top + (narrow ? 40 : 76), narrow }
+  return { key: "me", cell, square, head, narrow, under: true, compact: false, below, foot: 30, x: (left + right) / 2 - square / 2, y: top + (narrow ? 4 : 12) + head }
 }
 
 const cellAt = (g, i) => ({ x: g.x + (i % 10) * g.cell + g.cell / 2, y: g.y + Math.floor(i / 10) * g.cell + g.cell / 2 })
@@ -205,7 +214,7 @@ export const crowdLayout = ({ total, left, right, top, bottom, width, you }) => 
   // the lost games: two squares, then (with hers, and the reader's) three or four
   const ourKeys = you ? ["bad", "everyone", "me", "you"] : ["bad", "everyone", "me"]
   const lost = squares(ourKeys, { left, right, top, bottom, narrow }, { rows: 2, compact: narrow })
-  const lostFirst = narrow ? squares(["bad", "everyone"], { left, right, top, bottom, narrow }, { rows: 1 }) : lost
+  const lostFirst = squares(["bad", "everyone"], { left, right, top, bottom, narrow }, { rows: 1, big: true })
   const pools = {
     bad: rows.find(r => r.key === "bad").indices.slice(0, 100),
     everyone: spare.slice(0, 100),
@@ -226,7 +235,8 @@ export const crowdLayout = ({ total, left, right, top, bottom, width, you }) => 
     return { key: g.key, name: g.examples[0], index, ...crowd[index] }
   })
 
-  return { rows, bands, crowd, shown, waiting, rowOf, lostAt, lost, lostFirst, mine: mineAlone({ left, right, top, bottom, narrow }), tags, rx, radius, typicalX, narrow, rowsBottom }
+  const mine = mineAlone({ left, right, top, bottom, narrow })
+  return { rows, bands, crowd, shown, waiting, rowOf, lostAt, lost, lostFirst, mine, mineSet: { me: mine }, tags, rx, radius, typicalX, narrow, rowsBottom }
 }
 
 // How a group's lost games ended (shares or counts, by ending).
@@ -293,6 +303,14 @@ export const dotAt = (layout, index, { stage, revealed, you, active }) => {
   return { ...layout.shown[index], opacity: 0.9, tone: "plain" }
 }
 
+// A chart's scale, as everywhere: a dot, "=", a number (owner, 29 Nov).
+const ScaleMark = ({ x, y, text }) => (
+  <g className={c("ch-scaleMark")}>
+    <circle cx={x + 3.5} cy={y - 4} r={3.5} />
+    <text x={x + 12} y={y}>= {text}</text>
+  </g>
+)
+
 // The words and lines drawn over the dots: the tags, the rows, the typical
 // line, me and the reader, the endings, and the squares of lost games.
 export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, top, bottom }) => {
@@ -322,12 +340,9 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
         {ticks.map(v => <text key={v} x={rx(v)} y={rowsBottom + 22} textAnchor="middle">{v}</text>)}
         {/* the axis says higher or lower: a rating, not a judgement (owner, 28 Nov) */}
         <text x={right} y={rowsBottom + 38} textAnchor="end">Higher rating →</text>
-        {narrow ? null : <text x={left + 120} y={rowsBottom + 38} className={c("ch-crowdAxisLow")}>← Lower rating</text>}
-        {/* the scale of the rows (owner, 28 Nov): a small key under the chart */}
-        <g className={c("ch-crowdKey")}>
-          <circle cx={left + 4} cy={rowsBottom + 34} r={3.5} />
-          <text x={left + 13} y={rowsBottom + 38}>= 10 players</text>
-        </g>
+        {narrow ? null : <text x={left} y={rowsBottom + 38} className={c("ch-crowdAxisLow")}>← Lower rating</text>}
+        {/* the scale of the rows, under the chart (owner, 29 Nov) */}
+        <ScaleMark x={left} y={rowsBottom + 62} text="10 players" />
         <line className={c("ch-ratingGrid")} x1={left} x2={right} y1={rowsBottom} y2={rowsBottom} />
         {bands.map(b => <line key={b.key} className={c("ch-crowdTypical")} x1={typicalX} x2={typicalX} y1={b.bandTop - 6} y2={b.bandBottom + 6} />)}
         <text x={typicalX} y={top - 26} textAnchor="middle">Typical opponent ↓</text>
@@ -353,19 +368,28 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
           )
         })}
       </g>
+      {/* the scale of the squares, under them (owner, 29 Nov) */}
+      {(() => {
+        const set = stage === "mine" ? layout.mineSet : stage === "us" ? layout.lost : layout.lostFirst
+        const lowest = Math.max(...Object.values(set).map(g => g.y + g.square + g.below))
+        const shown = LOST_STAGES.includes(stage) || stage === "mine"
+        return (
+          <g style={{ opacity: shown ? 1 : 0, transition: "opacity 500ms ease", transitionDelay: shown ? "650ms" : "0ms" }} aria-hidden="true">
+            <ScaleMark x={stage === "mine" ? layout.mine.x : left} y={lowest + (narrow ? 22 : 34)} text="1 in 100 lost games" />
+          </g>
+        )
+      })()}
       <EndingsMap left={left} right={right} top={top} narrow={narrow} stage={stage} targets={endingTargets(layout, you)} />
       {/* one set of squares on a wide frame; on a phone the first (large) and ours (2 × 2) */}
-      {(layout.lostFirst === layout.lost ? [layout.lost] : [layout.lostFirst, layout.lost]).flatMap(set => Object.values(set).map(g => ({ g, set }))).map(({ g, set }) => {
-        const shared = layout.lostFirst === layout.lost
-        const shown = shared ? LOST_STAGES.includes(stage) && (stage === "us" || g.key === "bad" || g.key === "everyone")
-          : set === layout.lost ? stage === "us" : stage === "giveup"
+      {[layout.lostFirst, layout.lost, layout.mineSet].flatMap(set => Object.values(set).map(g => ({ g, set }))).map(({ g, set }) => {
+        const shown = set === layout.mineSet ? stage === "mine" : set === layout.lost ? stage === "us" : stage === "giveup"
         const counts = endsOf(g.key, you)
         const who = g.key === "me" || g.key === "you" ? g.key : null
         // beside the square on a wide frame; under it on a phone
         const b = breakdownOf(g, counts.gave)
         const NAME = { checkmated: "Checkmate", abandoned: "Abandoned", timeout: "Out of time" }
         return (
-          <g key={`${set === layout.lostFirst ? "first" : "ours"}-${g.key}`} {...on(shown)} className={c("ch-lostSquare")} data-who={who || "them"}
+          <g key={`${set === layout.lostFirst ? "first" : set === layout.mineSet ? "mine" : "ours"}-${g.key}`} {...on(shown)} className={c("ch-lostSquare")} data-who={who || "them"}
             data-first={set === layout.lostFirst ? "true" : undefined}>
             {who ? <circle cx={g.x + 4} cy={g.y - g.head + 12} r={4} className={c("ch-crowdWho")} data-who={who} data-dot={who} /> : null}
             <text x={g.x + (who ? 14 : 0)} y={g.y - g.head + 18} className={c(who ? "ch-crowdLabelLit" : "ch-crowdLabel", "ch-crowdRowName", "ch-crowdGridName")}>
@@ -376,31 +400,12 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
             <text x={b.unit.x} y={b.unit.y} className={c("ch-lostBigUnit")}>Gave up</text>
             {Object.entries(b.counts).map(([end, at]) => (
               <text key={end} x={at.x} y={at.y} className={c("ch-lostCount")}>
-                {counts[end]}{g.narrow ? null : <tspan className={c("ch-lostCountName")}> {NAME[end]}</tspan>}
+                {counts[end]}{g.narrow && g.under ? null : <tspan className={c("ch-lostCountName")}> {NAME[end]}</tspan>}
               </text>
             ))}
           </g>
         )
       })}
-      {(() => {
-        const m = layout.mine
-        const n = resignedOf("me", you)
-        return (
-          <g {...on(stage === "mine")} className={c("ch-lostSquare", "ch-lostMine")} data-who="me">
-            <text x={m.x + m.square / 2} y={m.y - (m.narrow ? 14 : 22)} textAnchor="middle" className={c("ch-lostBig")}>
-              {n}<tspan className={c("ch-lostMineUnit")}> in 100</tspan>
-            </text>
-            <text x={m.x + m.square / 2} y={m.y + m.square + (m.narrow ? 22 : 30)} textAnchor="middle" className={c("ch-lostMineCaption")}>Lost games I gave up</text>
-          </g>
-        )
-      })()}
-      {/* one dot, one game: under the squares (owner's reference) */}
-      {(() => {
-        const set = stage === "us" ? layout.lost : layout.lostFirst
-        const lowest = Math.max(...Object.values(set).filter(g => stage === "us" || g.key === "bad" || g.key === "everyone").map(g => g.y + g.square + g.below))
-        return <text x={left} y={lowest + (set.bad.narrow ? 14 : 28)} className={c("ch-lostNote")} aria-hidden="true"
-          style={{ opacity: LOST_STAGES.includes(stage) ? 1 : 0, transitionDelay: LOST_STAGES.includes(stage) ? "650ms" : "0ms" }}>One dot = one lost game in 100.</text>
-      })()}
     </g>
   )
 }

@@ -73,6 +73,19 @@ export const paintOpening = ({ scope, item, spot, index, pin, holder, t, fromSlo
   // the holder is see-through once the question is named, so its scene shows underneath
   if (holder) holder.dataset.under = t.under > 0.001 ? "true" : "false"
   pin?.style.setProperty("--under", t.under.toFixed(4))
+  // A question whose first step is one line (Q2) has no line under its name: the step's
+  // own words come in just under the name and stay there, beside the chart, while it
+  // comes up (owner, 29 Nov: "not the same text appearing again"). Where, measured while
+  // the name stands still.
+  if (pin) {
+    pin.style.setProperty("--opened", t.said.toFixed(4))
+    // aligned as the other questions' first lines while under the name; centred, as the
+    // words beside a chart are, once it glides there (owner, 29 Nov)
+    const beside = t.under > 0.2 ? "true" : "false"
+    if (pin.dataset.beside !== beside) pin.dataset.beside = beside
+    const name = scope.querySelector(`.${c("ch-diveName")}`)
+    if (name && t.named > 0.9 && t.dock < 0.999) pin.style.setProperty("--opened-top", `${Math.round(name.getBoundingClientRect().bottom + 24)}px`)
+  }
   const top = header()
   if (top) {
     const fly = t.into > 0.001 && !landed ? "true" : "false"
@@ -91,7 +104,7 @@ export const Opening = React.forwardRef(({ id, said, first = false, index, child
     <span className={c("ch-diveSpot")} ref={spot} data-opening={children ? index : undefined}>{children}</span>
     <span className={c("ch-diveName")} aria-hidden="true"><InvestigationName id={id} /></span>
     {/* (the question's first line; if its step says more, the rest stays in the step) */}
-    <Text name={said} look="lead" className={c("ch-diveSaid", first && "ch-firstOnly")} />
+    {said ? <Text name={said} look="lead" className={c("ch-diveSaid", first && "ch-firstOnly")} /> : null}
   </div>
 ))
 Opening.displayName = "Opening"
