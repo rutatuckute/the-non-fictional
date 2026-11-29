@@ -367,13 +367,16 @@ export const Wrong = () => {
   // (found, but too few lost queens to count: said so in their step)
   const found = Boolean(reader.chesscom)
   // My level / Your level: with the reader's rapid rating, their band is shown first
-  // (owner, 29 Nov); without it, or in the same band as hers, only hers
+  // (owner, 29 Nov); the switch is there even when it is hers (same numbers, exactly
+  // hers); without a rating, only hers
   const yourRating = reader.chesscom?.rapid?.rating
   const yourBand = Number.isFinite(yourRating) ? bandOf(yourRating) : null
-  const canSwitch = yourBand != null && yourBand !== MY_BAND
+  const canSwitch = yourBand != null
   const [view, setView] = React.useState("yours")
   React.useEffect(() => setView("yours"), [yourBand])
   const atYours = canSwitch && view === "yours"
+  // (the reader's numbers drawn only when their band is not hers: hers are drawn from her games)
+  const yoursData = atYours && yourBand !== MY_BAND
   const LVL = React.useMemo(() => levelOf(atYours ? yourBand : MY_BAND), [atYours, yourBand])
   // the reader's own step, once they have chosen at move 9 or their games were read
   const yours = Boolean(decision.queen || you?.cases)
@@ -421,10 +424,10 @@ export const Wrong = () => {
   const levelSwitch = canSwitch ? (
     <div className={c("ch-rvSeg", "ch-levelSwitch")} role="group" aria-label="Whose level the chart shows">
       <button type="button" aria-pressed={!atYours} onClick={() => setView("mine")}>
-        My level · {E.level.band}
+        My level
       </button>
       <button type="button" aria-pressed={atYours} onClick={() => setView("yours")}>
-        Your level · {E.byBand[yourBand].band}
+        Your level
       </button>
     </div>
   ) : null
@@ -498,12 +501,12 @@ export const Wrong = () => {
                   <b>{guess}</b>
                 </span>
               ) : null}
-              <span data-tone="them" data-on={played || atYours ? "true" : "false"}>
+              <span data-tone="them" data-on={played || yoursData ? "true" : "false"}>
                 <small>{atYours ? "At your level" : "Actual"}</small>
-                <b>{played || atYours ? LVL.lit : "\u00a0"}</b>
+                <b>{played || yoursData ? LVL.lit : "\u00a0"}</b>
               </span>
             </div>
-            <div className={c("ch-afterPlay")} data-on={played || atYours ? "true" : "false"} aria-hidden={played || atYours ? undefined : "true"}>
+            <div className={c("ch-afterPlay")} data-on={played || yoursData ? "true" : "false"} aria-hidden={played || yoursData ? undefined : "true"}>
               <Text name="wrong-play" look="lead" />
               <Text name="wrong-play-note" className={c("ch-guessNote")} />
               {atLevel(`${LVL.lit} in 100.`)}
@@ -659,7 +662,7 @@ export const Wrong = () => {
             atoms: i => {
               if (i >= 100) return null
               const [x, y] = G(i)
-              const k = atYours ? LVL.king : { stalemate: KING.stalemate, saved: KING_SAVED }
+              const k = yoursData ? LVL.king : { stalemate: KING.stalemate, saved: KING_SAVED }
               return { x, y, s: 32, role: i < k.stalemate ? "crowd" : i < k.saved ? "faint" : "lost", delay: i * 4 }
             },
             notes: [
@@ -695,7 +698,7 @@ export const Wrong = () => {
             }
           }
           // (the hundred real games are hers; at the reader's level, their numbers as dots)
-          const fold = settled || atYours
+          const fold = settled || yoursData
           return {
             head,
             label,
@@ -703,7 +706,7 @@ export const Wrong = () => {
             atoms: i => {
               if (i >= 100) return null
               const b = boards[i]
-              if (atYours) {
+              if (yoursData) {
                 const [x, y] = G(i)
                 return { x, y, s: 38, role: i < LVL.lit ? "crowd" : "lost", b: 0, bs: 38, fen: b.final, flip: b.flip, delay: i * 6 }
               }
@@ -731,7 +734,7 @@ export const Wrong = () => {
             most: 0.95,
             atoms: i => {
               if (i >= 100) return null
-              const p = (atYours ? placesFor(LVL.won, LVL.drew) : CHOICE_PLACE)[i]
+              const p = (yoursData ? placesFor(LVL.won, LVL.drew) : CHOICE_PLACE)[i]
               return { x: p.x, y: p.y, s: 17, role: p.kind === "lost" ? "lost" : "crowd", delay: p.j * 6 }
             },
             notes: [{ key: "choice-key", at: [CH.resX, 540], children: <Key items={[["ring", "Resigned"], ["ivory", "Saved"], ["lost", "Lost anyway"], ...chose]} /> }],
@@ -803,9 +806,9 @@ export const Wrong = () => {
           <ChoiceLabels minutes={LVL.minutes} />
         </Labels>
         <Labels on={on("clock")}>
-          <ClockLabels values={atYours ? LVL.clock : E.clock.slice(0, 2).map(g => Math.round(g.notLost * 100))} />
+          <ClockLabels values={yoursData ? LVL.clock : E.clock.slice(0, 2).map(g => Math.round(g.notLost * 100))} />
         </Labels>
-        <Labels on={on("guess") && asked && (settled || atYours) && guessed}>
+        <Labels on={on("guess") && asked && (settled || yoursData) && guessed}>
           <Ring guess={guess} at={G} r={24} />
         </Labels>
         {/* the queen's 13, dashed over the lone kings: "more" is something you see */}
@@ -815,7 +818,7 @@ export const Wrong = () => {
       </>
     )
     return out
-  }, [name, decision, queenAt, kingAt, guess, guessed, asked, revealed, settled, you, atYours, LVL])
+  }, [name, decision, queenAt, kingAt, guess, guessed, asked, revealed, settled, you, atYours, yoursData, LVL])
 
   return (
     <Pinned
