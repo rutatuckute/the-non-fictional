@@ -1672,42 +1672,20 @@
 @media (max-width: 60rem) and (prefers-reduced-motion: reduce) {
   .ch-story .ch-pin[data-reading="true"] .ch-step .ch-card, .ch-story .ch-woodenWords > div { transition: none; }
 }
-/* A phone, the club and Part III (28 Nov): the words no longer cover the picture
-   they talk about. Each card comes up from the foot of the screen and stays
-   there, its foot 10px above the screen's (sticky; --card-h is its own height,
-   parts.js), while its step is read; the next one then pushes it up and out, and
-   it fades as it goes (data-past). The picture keeps the screen above the cards'
-   band (--sheet), so its buttons, boards and cards can be pressed while their
-   question is being read. */
+/* Mobile narration follows the same native scroll as the earlier scenes.
+   There is no bottom pin, clipping band, or chart-sized text reservation. */
 @media (max-width: 60rem) {
-  .ch-pin[data-sheet="true"] { --sheet: 30svh; --sheet-top: calc(var(--bar) + 8px); }
-  .ch-part3 .ch-pin[data-sheet="true"] {
-    --sheet-top: calc(var(--investigation-bottom) + 8px);
-    --investigation-graphic-height: calc(100svh - var(--investigation-bottom) - var(--sheet) - 24px);
+  .ch-story .ch-pin[data-flow="true"] .ch-step:not([data-bare="true"]) {
+    align-items: flex-start; min-height: 92svh; padding-bottom: 24svh; box-sizing: border-box;
   }
-  .ch-story .ch-pin[data-sheet="true"] .ch-scene { bottom: calc(var(--sheet) + 8px); }
-  .ch-story .ch-pin[data-sheet="true"] .ch-step[data-step]:not([data-bare="true"]) { align-items: flex-start; min-height: max(92vh, calc(var(--card-h, 240px) + 62svh)); }
-  .ch-story .ch-pin[data-sheet="true"] .ch-step[data-step]:not([data-bare="true"]) > .ch-card {
-    position: sticky; z-index: 2;
-    top: max(var(--sheet-top), calc(100svh - var(--card-h, 240px) - 10px));
-  }
-  .ch-story .ch-pin[data-sheet="true"] .ch-step[data-past="true"] .ch-card { opacity: 0; }
-  /* the last card is held over the last chart long enough: less of the chart
-     alone after it, so the recap is not a screen away */
-  .ch-story .ch-part3 .ch-pin[data-sheet="true"] .ch-steps { padding-bottom: 30vh; }
-  /* Keep a stable chart and a reading band. Long cards pass behind the chart
-     as their remaining words enter the band; they never shrink the board to
-     a thumbnail or introduce another scroll container. */
-  .ch-part3 .ch-pin[data-sheet="true"] { --sheet: clamp(18svh, calc(var(--card-room, 30svh) + 16px), 32svh); }
-  .ch-part3 .ch-pin[data-sheet="true"] > .ch-stage { z-index: 3; pointer-events: none; }
-  .ch-part3 .ch-pin[data-sheet="true"] .ch-scene { background: var(--void); pointer-events: auto; }
+  .ch-story .ch-pin[data-flow="true"] .ch-card { position: relative; top: auto; z-index: 2; }
+  .ch-story .ch-part3 .ch-pin[data-flow="true"] .ch-steps { padding-bottom: 30svh; }
 }
-/* small phones: the words of Part III a little smaller, so a card takes less of the screen */
 @media (max-width: 40rem) {
-  .ch-part3 .ch-pin[data-sheet="true"] .ch-card { --t-narr: 18px; }
+  .ch-part3 .ch-pin[data-flow="true"] .ch-card { --t-narr: 18px; }
 }
 @media (max-width: 40rem) and (max-height: 780px) {
-  .ch-part3 .ch-pin[data-sheet="true"] .ch-card { --t-narr: 17px; }
+  .ch-part3 .ch-pin[data-flow="true"] .ch-card { --t-narr: 17px; }
 }
 
 /* ── "When things go wrong" on one stage, as in the Part III prototype (wrong-stage.js):
@@ -1957,9 +1935,15 @@
     padding: calc(1.2svh + 4px) var(--page-margin) 18px; background: linear-gradient(var(--void) 74%, transparent); box-shadow: none;
   }
   .ch-firstMove.ch-clubMove { z-index: 1001; width: auto; padding: 3px 6px; border-radius: 2px; background: color-mix(in srgb, var(--void) 84%, transparent); }
-  /* the words no longer lie over the club's board (the cards' band, above), so
-     on a phone it can take the scene's width */
-  .ch-club .ch-boardwrap[data-view="club"], .ch-club .ch-boardwrap[data-view="how"] { width: min(50svh, 96%); transform: translate(2%, 0); }
+  /* The weave and club share one mobile frame; the complete board stays
+     inside the viewport as narration passes over it. */
+  .ch-story .ch-threadWeave > .ch-scene {
+    inset: calc(var(--bar) + 7svh) var(--page-margin) 12px; height: auto;
+  }
+  .ch-story .ch-club[data-reading="true"] .ch-boardwrap:is([data-view="club"], [data-view="how"]),
+  .ch-story .ch-threadWeave .ch-boardwrap[data-view="club"] {
+    width: min(50svh, 96%); transform: translate(-8%, 0);
+  }
 }
 
 /* A phone: every control at least about 36px to a finger (28 Nov). Where a

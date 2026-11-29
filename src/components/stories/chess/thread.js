@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { storyHeight } from "./viewport"
 
 import { c } from "./parts"
 
@@ -255,7 +256,7 @@ const FLOOR = 34
 
 // How much scrolling a trace takes to draw: short enough to finish while the
 // whole of it is on screen, with a little air above.
-const traceSpan = height => Math.max(80, Math.min(window.innerHeight * 0.32, window.innerHeight * (REACH - 0.08) - height))
+const traceSpan = height => Math.max(80, Math.min(storyHeight() * 0.32, storyHeight() * (REACH - 0.08) - height))
 
 // They are drawn over the element they are placed in, which has to be positioned.
 export const Thread = () => {
@@ -271,7 +272,7 @@ export const Thread = () => {
     const node = svg.current?.parentElement
     if (!node) return
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    let line = window.innerHeight * REACH - node.getBoundingClientRect().top
+    let line = storyHeight() * REACH - node.getBoundingClientRect().top
     // On the first screen the threads' tips already show a little under the
     // cover, so the eye follows them down.
     const floor = node.querySelector("[data-thread-floor]")

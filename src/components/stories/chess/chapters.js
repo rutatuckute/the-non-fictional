@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { storyHeight } from "./viewport"
 
 import { c } from "./parts"
 import { cancelScrollFrame, scrollFrame } from "./scroll-frame"
@@ -40,7 +41,7 @@ export const Chapters = ({ chapters }) => {
     const story = box.current.parentElement
     const update = () => {
       const y = window.scrollY
-      const screen = window.innerHeight
+      const screen = storyHeight()
       const topOf = node => node.getBoundingClientRect().top + y
       const marks = chapters.map(chapter => document.getElementById(chapter.id))
       if (marks.some(mark => !mark)) return

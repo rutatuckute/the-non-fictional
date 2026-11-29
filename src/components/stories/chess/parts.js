@@ -6,6 +6,7 @@ import prose from "../../../styles/blog-post.module.css"
 import styles from "./chess.module.css"
 import { highlight } from "./highlights"
 import { cancelScrollFrame, scrollFrame } from "./scroll-frame"
+import { storyHeight } from "./viewport"
 
 // What every part of the chess story is built from: the words the body gives
 // by name, the boxes that stand in for pictures and charts not made yet, and
@@ -75,13 +76,11 @@ export const Show = ({ on, flow = false, className = "", children, style }) => (
 // a wide screen is lower, at 70%: the chart changes as its words come into
 // reading view, not after they have been read beside the old picture.
 export const stepLine = node =>
-  window.innerHeight *
+  storyHeight() *
   (window.matchMedia("(max-width: 60rem)").matches ? 0.8 : node?.closest?.('[data-part="investigation"]') ? 0.7 : 0.5)
 
-// Sticky cards stop moving at their reading position. Their step remains in
-// document flow, so it is the scroll clock on phones; desktop keeps the card.
-export const stepBox = node =>
-  node?.closest('[data-sheet="true"]') ? node : node?.firstElementChild || node
+// Narration cards stay in normal document flow on every screen.
+export const stepBox = node => node?.firstElementChild || node
 
 // The steps of the pinned scene a graphic stands in, by number: for a graphic
 // that follows the scroll within a step (club.js) to find that step's card.
@@ -132,7 +131,7 @@ export const useSince = (step, every, most) => {
       const node = steps?.current?.[step]
       if (!node) return
       const top = stepBox(node).getBoundingClientRect().top
-      setPart(Math.max(0, Math.min(most, Math.floor((stepLine(node) - top) / window.innerHeight / every))))
+      setPart(Math.max(0, Math.min(most, Math.floor((stepLine(node) - top) / storyHeight() / every))))
     }
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update)
@@ -209,13 +208,13 @@ export const useNarrow = () => {
 // `boxes(root)` gives [element marked, box measured] pairs, read again each
 // time, as a scene may add steps as it is read.
 const NEAR = 0.38
-export const useFocus = (root, on, boxes, at = 0.5, sheet = false) => {
+export const useFocus = (root, on, boxes, at = 0.5) => {
   const find = React.useRef(boxes)
   find.current = boxes
   React.useEffect(() => {
     if (!on || !root.current) return
     const update = () => {
-      const screen = window.innerHeight
+      const screen = storyHeight()
       const bounds = root.current.getBoundingClientRect()
       if (bounds.bottom < 0 || bounds.top > screen) return
       const middle = screen * at
@@ -223,11 +222,10 @@ export const useFocus = (root, on, boxes, at = 0.5, sheet = false) => {
       let best = null
       let gap = Infinity
       let off = Infinity
-      // Read every rectangle before changing focus/past attributes. Interleaving
+      // Read every rectangle before changing focus attributes. Interleaving
       // these writes with geometry reads forced a layout for each card.
       const measured = pairs.map(([marked, box]) => ({
         marked, box, rect: box?.getBoundingClientRect(),
-        end: sheet ? marked.getBoundingClientRect().bottom : null,
       }))
       for (const { box, rect: r } of measured) {
         if (!r?.height || r.bottom < 0 || r.top > screen) continue
@@ -236,12 +234,9 @@ export const useFocus = (root, on, boxes, at = 0.5, sheet = false) => {
         if (away < gap || (away === gap && centre < off)) [best, gap, off] = [box, away, centre]
       }
       return () => {
-        for (const { marked, box, rect: r, end } of measured) {
+        for (const { marked, box } of measured) {
           const focus = box === best && gap < screen * NEAR ? "true" : "false"
           if (marked.dataset.focus !== focus) marked.dataset.focus = focus
-          if (!sheet || !r) continue
-          const past = r.height && end <= r.bottom + 2 && r.top < screen ? "true" : "false"
-          if (marked.dataset.past !== past) marked.dataset.past = past
         }
       }
     }
@@ -255,10 +250,9 @@ export const useFocus = (root, on, boxes, at = 0.5, sheet = false) => {
       cancelScrollFrame(update)
       for (const [marked] of find.current(root.current)) {
         delete marked.dataset.focus
-        delete marked.dataset.past
       }
     }
-  }, [root, on, at, sheet])
+  }, [root, on, at])
 }
 
 export const Pinned = ({ label, steps, open = false, plain: plainOnly = false, reading = false, mark, className = "", overlay, children }) => {
@@ -266,41 +260,10 @@ export const Pinned = ({ label, steps, open = false, plain: plainOnly = false, r
   const [step, stepRef, refs] = useStep(steps.length)
   const narrow = useNarrow()
   // On a phone too, the words of a reading scene scroll past (27 Nov, owner):
-  // the picture holds the top of the screen and the words come up under it.
+  // the picture stays pinned while the words pass over it.
   const plain = plainOnly
   const scrolling = reading
-  // On a phone (the club, Part III), each card comes up from the foot of the screen and
-  // stays there, its foot at the screen's, while it is read (CSS: sticky, at the
-  // screen's height less its own); the chart keeps the screen above it, so what
-  // the words ask about (a board, the names' buttons, the cards of the lineup)
-  // is never under them. Each card's height is kept on its step as --card-h.
-  const [sheet, setSheet] = React.useState(false)
-  React.useLayoutEffect(() => {
-    setSheet(Boolean(narrow && scrolling))
-  }, [narrow, scrolling])
-  React.useLayoutEffect(() => {
-    if (!sheet) return
-    const cards = [...root.current.querySelectorAll(`.${c("ch-step")}:not([data-bare="true"]) > .${c("ch-card")}`)]
-    // (kept on the card's step, which also grows with it: every card, however
-    // tall, is held for the same stretch of scrolling)
-    const observer = new ResizeObserver(entries => {
-      for (const entry of entries) entry.target.parentElement.style.setProperty("--card-h", `${Math.ceil(entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight)}px`)
-      // Reserve one band for this question's narration. Resizing the chart for
-      // each newly active card relaid out thousands of SVG nodes mid-scroll.
-      if (root.current.closest('[data-part="investigation"]')) {
-        const tallest = Math.max(0, ...cards.map(card => card.offsetHeight))
-        root.current.style.setProperty("--card-room", `${tallest}px`)
-      }
-    })
-    cards.forEach(card => observer.observe(card))
-    return () => {
-      observer.disconnect()
-      cards.forEach(card => card.parentElement.style.removeProperty("--card-h"))
-      root.current?.style.removeProperty("--card-room")
-    }
-  }, [sheet, steps.length])
-  // On a phone only the card being read is in focus (useFocus): the one at the
-  // foot of the screen.
+  // Match the earlier narration: each box scrolls all the way up the screen.
   useFocus(
     root,
     narrow && scrolling,
@@ -308,8 +271,6 @@ export const Pinned = ({ label, steps, open = false, plain: plainOnly = false, r
       [...pin.querySelectorAll(`.${c("ch-step")}[data-step]`)]
         .filter(step => step.dataset.bare !== "true")
         .map(step => [step, step.querySelector(`.${c("ch-card")}`)]),
-    sheet ? 0.8 : 0.5,
-    sheet,
   )
   React.useLayoutEffect(() => {
     const pin = root.current
@@ -329,7 +290,7 @@ export const Pinned = ({ label, steps, open = false, plain: plainOnly = false, r
       data-open={open ? "true" : undefined}
       data-plain={plain ? "true" : undefined}
       data-reading={scrolling ? "true" : undefined}
-      data-sheet={sheet ? "true" : undefined}
+      data-flow={narrow && scrolling ? "true" : undefined}
       aria-label={label}
     >
       {/* where the chapters' navigation opens this scene: at its top, as it is pinned */}
@@ -374,7 +335,7 @@ export const Pinned = ({ label, steps, open = false, plain: plainOnly = false, r
                 {/* a link target that lands on this step; after the card, so the card stays the step's first child */}
                 {item?.anchor ? <span id={item.anchor} style={{ display: "block", height: 0 }} /> : null}
               </div>
-              {made && item.rest ? <div style={{ height: `${item.rest * 100}vh` }} aria-hidden="true" /> : null}
+              {made && item.rest ? <div style={{ height: `${item.rest * 100}svh` }} aria-hidden="true" /> : null}
             </React.Fragment>
           )
         })}

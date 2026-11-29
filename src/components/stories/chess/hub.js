@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { storyHeight } from "./viewport"
 
 import { c, Text } from "./parts"
 import { INVESTIGATIONS, InvestigationBoard, InvestigationName } from "./investigation-parts"
@@ -104,11 +105,11 @@ export const Hub = ({ upto }) => {
       zone = nextZone
       const tabs = header()?.querySelectorAll("a") || []
       // screens scrolled since the recap filled the screen
-      const s = Math.max(0, Math.min(GATE + 0.4, -bounds.top / window.innerHeight))
+      const s = Math.max(0, Math.min(GATE + 0.4, -bounds.top / storyHeight()))
       const leave = gate ? (still ? (s > 0.8 ? 1 : 0) : gently(within(s, LEAVE[0], LEAVE[1]))) : 0
       // the answered questions' small boards come down into the recap together, as its
       // first row rises (on a phone the others are lower down), and go back together
-      const y = (items.current[0]?.getBoundingClientRect().top ?? window.innerHeight) / window.innerHeight
+      const y = (items.current[0]?.getBoundingClientRect().top ?? storyHeight()) / storyHeight()
       const arrive = still ? (y < 0.7 ? 1 : 0) : gently(within(ARRIVE[0] - y, 0, ARRIVE[0] - ARRIVE[1]))
       const q = arrive * (1 - leave)
       // the words come sooner than the boards: as soon as their row is on the screen,

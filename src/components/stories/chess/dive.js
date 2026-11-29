@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { storyHeight } from "./viewport"
 
 import { useFollow, useStill } from "./follow"
 import { c, PinSteps, stepLine, Text } from "./parts"
@@ -25,7 +26,7 @@ export const Dive = ({ during }) => {
   const goal = () => {
     const node = steps?.current?.[during]
     if (!node) return 0
-    return Math.max(0, Math.min(3.7, (stepLine() - node.getBoundingClientRect().top) / window.innerHeight))
+    return Math.max(0, Math.min(3.7, (stepLine() - node.getBoundingClientRect().top) / storyHeight()))
   }
   const paint = x => {
     const dive = still ? 0 : gently(within(x, 0, 0.91))

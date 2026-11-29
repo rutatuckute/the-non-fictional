@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { storyHeight } from "./viewport"
 import { c, PinSteps } from "./parts"
 import { useFollow, useStill } from "./follow"
 import { useIsHim } from "./reader"
@@ -126,7 +127,7 @@ export const Message = ({ collapse = 0, target, revealed = true }) => {
   useFollow(
     () => {
       const card = steps?.current?.[0]?.firstElementChild
-      return card ? Math.max(0, Math.min(1, (window.innerHeight * 0.9 - card.getBoundingClientRect().top) / (window.innerHeight * 0.35))) : 0
+      return card ? Math.max(0, Math.min(1, (storyHeight() * 0.9 - card.getBoundingClientRect().top) / (storyHeight() * 0.35))) : 0
     }, paint, { still, watch: box },
   )
   return (
@@ -161,7 +162,7 @@ export const Chat = () => {
   const bubble = React.useRef(null)
   const still = useStill()
   useFollow(
-    () => Math.max(0, Math.min(1, (window.innerHeight * 0.9 - box.current.getBoundingClientRect().top) / (window.innerHeight * 0.35))),
+    () => Math.max(0, Math.min(1, (storyHeight() * 0.9 - box.current.getBoundingClientRect().top) / (storyHeight() * 0.35))),
     progress => {
       bubble.current.style.transform = `scale(${still ? 1 : 0.55 + 0.45 * progress})`
       bubble.current.style.opacity = still ? "1" : String(0.78 + 0.22 * progress)

@@ -240,3 +240,7 @@ Replaced the ending’s four narrative paragraphs with the owner’s supplied wo
 ## 29 November — mobile scroll assessment and rendering fixes
 
 Removed the thread-weave rendering spike and the later page-thread geometry rebuild. Compact data charts retain every point in grouped SVG paths, advance with narration beats and avoid per-mark touch transitions. Chart room is stable while long cards pass through a lower reading band; small-screen board captions wrap. Miniature boards share a generated WebP atlas. Existing chart/guess/recognition controls and native scrolling are retained. The detailed findings, measured before/after results, verification and physical-device limitations are in `MOBILE-REVIEW.md`.
+
+## 29 November — screenshot-driven mobile follow-up
+
+Reproduced the owner’s overlapping thread statistics/club narration by changing `innerHeight` while CSS `100svh` stayed fixed: the weave rewound at unchanged scrollY. Progress and reading thresholds now use the actual stable stage height, including club play, investigation openings, recaps, messages and reader hops. Removed bottom-sticky mobile narration and its clipping/reservation logic at the owner’s explicit request; cards now scroll through the whole screen over the graphic. New repository regression checks cover changing browser heights and native card travel. The earlier emulated-performance result did not prove resolution on the owner’s phone; physical confirmation remains pending.

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { storyHeight } from "./viewport"
 
 import { useFollow, useStill } from "./follow"
 import { c, Text, useFocus, useNarrow } from "./parts"
@@ -273,7 +274,7 @@ export const Wooden = ({ lines }) => {
 
   const goal = () => {
     const box = pin.current.getBoundingClientRect()
-    const screen = window.innerHeight
+    const screen = storyHeight()
     return Math.max(0, Math.min((box.height - screen) / screen, -box.top / screen))
   }
   const paint = scrolled => {
@@ -458,7 +459,7 @@ export const Wooden = ({ lines }) => {
 
   return (
     <div className={c("ch-woodenPin")} ref={pin} data-scroll-scene="" style={{ "--screens": SCREENS }}>
-      <div className={c("ch-woodenStage")} ref={stand}>
+      <div className={c("ch-woodenStage")} ref={stand} data-story-viewport="">
         <i className={c("ch-woodenVeil")} ref={veil} style={{ opacity: 0 }} />
         <svg className={c("ch-woodenLink")} aria-hidden="true" style={{ opacity: 0 }}>
           <path ref={link} />

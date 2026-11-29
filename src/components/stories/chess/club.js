@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { storyHeight } from "./viewport"
 
 import SIZES from "./club-pieces.json"
 import { useFollow, useStill } from "./follow"
@@ -173,8 +174,8 @@ export const ClubBoard = ({ during }) => {
     const top = stepBox(node).getBoundingClientRect().top
     // The opening position first arrives from the weave. A card can enter
     // before its stage pins; wait for the board to land before moving a hand.
-    const arrived = -node.closest("section").getBoundingClientRect().top / window.innerHeight
-    return Math.max(0, Math.min(CLUB_REST + 1.2, arrived, (stepLine() - top) / window.innerHeight))
+    const arrived = -node.closest("section").getBoundingClientRect().top / storyHeight()
+    return Math.max(0, Math.min(CLUB_REST + 1.2, arrived, (stepLine() - top) / storyHeight()))
   }
   const paint = scrolled => {
     const k = table.current.clientWidth / BOARD.width

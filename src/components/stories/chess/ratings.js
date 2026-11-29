@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { storyHeight } from "./viewport"
 import { c, PinSteps, stepBox, stepLine, useNarrow } from "./parts"
 import { useFollow, useStill } from "./follow"
 import data from "./ratings.json"
@@ -234,7 +235,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
     // scrolling stays continuous without reconciling 1,388 marks per pixel.
     if (still || compactScroll) return current + 1
     const node = stepBox(nodes[current])
-    const progress = node ? clamp((stepLine(node) - node.getBoundingClientRect().top) / (window.innerHeight * 0.42)) : 1
+    const progress = node ? clamp((stepLine(node) - node.getBoundingClientRect().top) / (storyHeight() * 0.42)) : 1
     return Math.min(8, current + progress)
   // (nothing on the chart changes past 8, when the pace chart is all there: held
   // there, the crowd, the names and the lost games are not drawn again in every

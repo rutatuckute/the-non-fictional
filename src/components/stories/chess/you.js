@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { storyHeight } from "./viewport"
 import { createPortal } from "react-dom"
 
 import { lookUp, MIN_GAMES } from "./chesscom"
@@ -47,8 +48,7 @@ const say = state => {
 // between, one dot flies, drawn over the page.
 const HOP = 720 // ms
 // It leaves the box once the reader has scrolled on this far since the name was
-// found; on a phone, where the box is held at the screen's foot over the boards,
-// once the box has been pushed on and fades (its step's data-past, parts.js).
+// found, while its box scrolls up over the boards.
 // At the latest, when the dive's step is LEAVE screens from its line.
 const MOVED = 60 // px
 const LEAVE = 0.3
@@ -81,11 +81,10 @@ export const YouHop = ({ during }) => {
       const node = steps?.current?.[during]
       const homeDot = pin.querySelector("[data-you-home]")
       const home = centreOf(homeDot)
-      const held = homeDot?.closest("[data-step]")
       const board = centreOf(pin.querySelector("[data-you-board]"))
       if (!node || !home || !board) return
-      const on = held && held.dataset.past !== undefined ? held.dataset.past === "true" : window.scrollY > since + MOVED
-      const go = on || (node.getBoundingClientRect().top - stepLine()) / window.innerHeight < LEAVE
+      const on = window.scrollY > since + MOVED
+      const go = on || (node.getBoundingClientRect().top - stepLine()) / storyHeight() < LEAVE
       if (landed === null) landed = go
       else if (go !== landed) {
         landed = go
@@ -120,12 +119,8 @@ export const YouHop = ({ during }) => {
     wake()
     window.addEventListener("scroll", wake, { passive: true })
     window.addEventListener("resize", wake)
-    // (a phone's box is marked past in its own frame, after the scroll)
-    const watch = new MutationObserver(wake)
-    watch.observe(pin, { attributes: true, attributeFilter: ["data-past"], subtree: true })
     return () => {
       if (frame) window.cancelAnimationFrame(frame)
-      watch.disconnect()
       window.removeEventListener("scroll", wake)
       window.removeEventListener("resize", wake)
       delete pin.dataset.youDot
