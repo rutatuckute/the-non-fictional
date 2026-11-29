@@ -138,7 +138,7 @@ const MET = [TITLE_AT, TITLE_AT + 1.85, TITLE_AT + 3.05]
 const PICTURE_AT = [TITLE_AT + 0.85, MET[1] + 0.1, MET[2] + 0.1]
 const MANY_AT = MET[2] + 1.15
 // Read all three statistics before this same thread field begins to weave.
-const WEAVE_AT = MANY_AT + 1.9
+const WEAVE_AT = MANY_AT + 0.9 // (was 1.9: the threads held about 2 screens, review 29 Nov)
 export const SCREENS = WEAVE_AT + 1.4
 // The words, each at its moment (screens into the scene) and in its look; a
 // fourth name is a note said in passing under them, in the smaller note size.

@@ -12,13 +12,19 @@ import { c } from "./parts"
 // the tipped king, the gesture over the board (owner's choice); the clock and the
 // empty chair stand in where chess has no sign.
 // Names and lines are my wording, to be changed freely by the owner.
+// The ways of losing come in two kinds, named once here and used across Part III
+// (review, 29 Nov): gave up (resigned or left) and played to the end.
 export const ENDINGS = [
-  { key: "checkmate", group: "lose", name: "Checkmate", line: "The king is trapped and can’t escape." },
-  { key: "resigned", group: "lose", name: "Resigned", line: "The player gives up and tips their king." },
-  { key: "timeout", group: "lose", name: "Out of time", line: "Their clock runs out." },
-  { key: "abandoned", group: "lose", name: "Abandoned", line: "They leave and never come back." },
+  { key: "resigned", group: "lose", kind: "gave", name: "Resigned", line: "The player gives up and tips their king." },
+  { key: "abandoned", group: "lose", kind: "gave", name: "Abandoned", line: "They leave and never come back." },
+  { key: "checkmate", group: "lose", kind: "end", name: "Checkmate", line: "The king is trapped and can’t escape." },
+  { key: "timeout", group: "lose", kind: "end", name: "Out of time", line: "Their clock runs out." },
   { key: "stalemate", group: "draw", name: "Stalemate", line: "No legal move, but not in check." },
   { key: "draw", group: "draw", name: "Other draws", line: "Agreed, repeated, or too few pieces to win." },
+]
+export const LOSE_KINDS = [
+  { key: "gave", name: "Gave up" },
+  { key: "end", name: "Played to the end" },
 ]
 export const ENDING_GROUPS = [
   { key: "lose", name: "One player loses" },
@@ -80,7 +86,7 @@ export const EndingsMap = ({ left, right, top, narrow, stage, targets }) => {
   const mid = (at.win + at.loss) / 2
   const underY = wordsY + (narrow ? 14 : 20), bracketY = underY + (narrow ? 12 : 16), listTop = bracketY + (narrow ? 22 : 30)
   const icon = narrow ? (tight ? 22 : 24) : 30
-  const rowH = narrow ? (tight ? 34 : 38) : 48
+  const rowH = narrow ? (tight ? 32 : 36) : 44
   const loseX = narrow ? left : Math.max(left, mid - 110)
   const drawX = narrow ? left + width * 0.6 : at.draw - 92
 
@@ -90,26 +96,50 @@ export const EndingsMap = ({ left, right, top, narrow, stage, targets }) => {
       style={{ strokeDashoffset: drawn ? 0 : 1, opacity: lost ? 0 : opacity, transitionDelay: drawn ? `${delay}ms` : "0ms" }} />
   )
 
+  // each way of ending: its mark on a small dark tile (as the boards and cards of the
+  // charts), its name beside it; the ways of losing under their kind's chip, the same
+  // chips as the squares of lost games that follow (filled: gave up; a ring: to the end)
+  const chipH = narrow ? 18 : 22
+  const kindGap = narrow ? 10 : 16
+  const tile = icon + (narrow ? 8 : 12)
   const rows = []
+  const chips = []
   for (const group of ["lose", "draw"]) {
     const x = group === "lose" ? loseX : drawX
-    ENDINGS.filter(e => e.group === group).forEach((e, k) => {
-      const y = listTop + k * rowH
-      const nameX = x + icon + (narrow ? 10 : 16)
-      // where its mark goes in the squares of lost games, if it is a way of losing
-      const to = lost && group === "lose" ? targets?.[e.key] : null
-      const s = to ? to.size / icon : 1
-      // (a mark that flew stays until it has landed, then hands over to the squares' own)
-      const move = to ? `translate(${to.x - x * s}px, ${to.y - y * s}px) scale(${s})` : "translate(0px, 0px) scale(1)"
-      rows.push(
-        <g key={e.key} className={c("ch-endingRow")} data-arrived={to ? "true" : "false"}
-          style={{ opacity: lost ? 0 : dimIf(group === "draw"), transitionDelay: to ? "850ms" : drawn ? `${500 + (group === "draw" ? 4 + k : k) * 110}ms` : "0ms" }}>
-          <g className={c("ch-endingFly")} style={{ transform: move }}>
-            <EndingMark kind={e.key} x={x} y={y} size={icon} />
-          </g>
-          <text x={nameX} y={y + icon / 2 + (narrow ? 5 : 7)} className={c("ch-crowdRowName", "ch-endingName")} style={{ opacity: lost ? 0 : 1 }}>{e.name}</text>
-        </g>
-      )
+    let y = listTop + (group === "draw" ? chipH + (narrow ? 8 : 12) : 0)
+    const kinds = group === "lose" ? LOSE_KINDS : [{ key: null }]
+    kinds.forEach((kind, kk) => {
+      if (kind.key) {
+        const w = (narrow ? 6.6 : 7.6) * kind.name.length + (narrow ? 14 : 18)
+        chips.push(
+          <g key={kind.key} className={c("ch-endingChip")} data-tone={kind.key} style={{ opacity: lost ? 0 : 1, transitionDelay: drawn ? `${420 + kk * 160}ms` : "0ms" }}>
+            <rect x={x} y={y} width={w} height={chipH} rx={2} />
+            <text x={x + w / 2} y={y + chipH / 2 + (narrow ? 4 : 4.5)} textAnchor="middle">{kind.name}</text>
+          </g>,
+        )
+        y += chipH + (narrow ? 8 : 12)
+      }
+      ENDINGS.filter(e => e.group === group && (!kind.key || e.kind === kind.key)).forEach((e, k) => {
+        const ty = y + k * rowH
+        const nameX = x + tile + (narrow ? 10 : 14)
+        // where its mark goes in the squares of lost games, if it is a way of losing
+        const to = lost && group === "lose" ? targets?.[e.key] : null
+        const mx = x + (tile - icon) / 2, my = ty + (tile - icon) / 2
+        const s = to ? to.size / icon : 1
+        // (a mark that flew stays until it has landed, then hands over to the squares' own)
+        const move = to ? `translate(${to.x - mx * s}px, ${to.y - my * s}px) scale(${s})` : "translate(0px, 0px) scale(1)"
+        rows.push(
+          <g key={e.key} className={c("ch-endingRow")} data-arrived={to ? "true" : "false"}
+            style={{ opacity: lost ? 0 : dimIf(group === "draw"), transitionDelay: to ? "850ms" : drawn ? `${500 + rows.length * 110}ms` : "0ms" }}>
+            <rect x={x} y={ty} width={tile} height={tile} rx={6} className={c("ch-endingTile")} style={{ opacity: lost ? 0 : 1 }} />
+            <g className={c("ch-endingFly")} style={{ transform: move }}>
+              <EndingMark kind={e.key} x={mx} y={my} size={icon} />
+            </g>
+            <text x={nameX} y={ty + tile / 2 + (narrow ? 5 : 6)} className={c("ch-crowdRowName", "ch-endingName")} style={{ opacity: lost ? 0 : 1 }}>{e.name}</text>
+          </g>,
+        )
+      })
+      y += (group === "lose" ? 2 : 2) * rowH + kindGap
     })
   }
 
@@ -128,6 +158,7 @@ export const EndingsMap = ({ left, right, top, narrow, stage, targets }) => {
       {line("bracket-win", `M${at.win} ${underY}V${bracketY}H${mid}`, dimIf(true), 300)}
       {line("bracket-loss", `M${at.loss} ${underY}V${bracketY}H${mid}V${listTop - 10}`, 1, 300)}
       {line("draw-stem", `M${at.draw} ${underY}V${listTop - 10}`, dimIf(true), 300)}
+      {chips}
       {rows}
     </g>
   )

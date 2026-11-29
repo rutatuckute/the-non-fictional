@@ -48,7 +48,7 @@ const DIALS = [
   { name: "Contact", what: "checks, captures, threats", lo: "builder", hi: "attacker", says: "force less often than I do" },
   { name: "Pace", what: "moves made in under 2 seconds", lo: "deep thinker", hi: "blitz thinker", says: "move more slowly" },
   { name: "Persistence", what: "lost games played to the end", lo: "gives up", hi: "keeps going", says: "give up more often" },
-  { name: "Habit", what: "the same first three moves", lo: "explorer", hi: "creature of habit", says: "vary their openings more" },
+  { name: "Habit", what: "the same first 3 moves", lo: "explorer", hi: "creature of habit", says: "vary their openings more" },
 ]
 const clamp = (v, m) => Math.max(-m, Math.min(m, v))
 const games = n => `${n} game${n === 1 ? "" : "s"}`
@@ -373,7 +373,7 @@ const tally = (game, playOnly = false) => {
 }
 
 // What the reader's games say, in green, under a step's words.
-const number = n => (n === 1 ? "one" : n === 10 ? "ten" : n === 30 ? "thirty" : String(n))
+const number = n => String(n) // numerals for every count (owner, 29 Nov)
 const youSay = (name, you, curve) => {
   if (!you) return null
   switch (name) {
@@ -384,7 +384,7 @@ const youSay = (name, you, curve) => {
       if (!curve || curve.every(v => v == null)) return "Working out your line…"
       const at = [1, 10, 30].map(n => [n, curve[C.ns.indexOf(n)]]).filter(([, v]) => v != null)
       const told = at.map(([n, v], i) => `${i ? `from ${number(n)}, ` : `From ${number(n)} of your games, the computer picks you out `}${Math.round(v * 100)}${i ? "" : " times in 100"}`)
-      const short = curve.at(-1) == null && curve.some(v => v != null) && you.games < 60 ? ` Thirty would take more of your ten-minute games than the ${you.games} there are.` : ""
+      const short = curve.at(-1) == null && curve.some(v => v != null) && you.games < 60 ? ` 30 would take more of your 10-minute games than the ${you.games} there are.` : ""
       return `${told.join("; ")}.${short}`
     }
     default:
@@ -399,6 +399,8 @@ const DIAL_BOX = [128, 164, 672, 652]
 const GAMES_BOX = [128, 232, 672, 520]
 const CARDS_BOX = [68, 146, 732, 690]
 const found = v => (v == null ? "–" : pct(v))
+// the rounds' notes on how the game works (draft steps of their own, shown under the cards)
+const HOW = { 0: "choose-round-1-how", 1: "choose-round-10-how" }
 
 // ── What the stage shows at each step.
 const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
@@ -442,8 +444,8 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
       }
     case "games":
       return {
-        head: head("One player, sixty games", ["crowd", "A game"]),
-        cap: "one player · sixty ten-minute games",
+        head: head("1 player, 60 games", ["crowd", "A game"]),
+        cap: "1 player · 60 games of 10 minutes",
         tight: GAMES_BOX,
         atoms: i => {
           if (i >= 60) return null
@@ -453,7 +455,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
       }
     case "split":
       return {
-        head: head("One player, sixty games", ["crowd", "Known"], ["hollow", "Hidden"]),
+        head: head("1 player, 60 games", ["crowd", "Known"], ["hollow", "Hidden"]),
         cap: "",
         tight: GAMES_BOX,
         labels: (
@@ -503,9 +505,11 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
         num:
           v.view === "round"
             ? { n: `Round ${v.round + 1}`, unit: `of 3 · from ${games(g.n)}` }
-            : { n: `From ${games(g.n)}`, unit: v.view === "play" ? "a player drawn at random" : g.who === "her" ? "mine, among nine players of my level" : "yours, among nine players of your level" },
+            : { n: `From ${games(g.n)}`, unit: v.view === "play" ? "a player drawn at random" : g.who === "her" ? "mine, among 9 players of my level" : "yours, among 9 players of your level" },
         cap: `${said}${score && score.n ? ` · so far: you ${score.you} of ${score.n}, the computer ${score.cpu} of ${score.n}` : ""}`,
-        tight: CARDS_BOX,
+        tight: HOW[v.round] ? [CARDS_BOX[0], CARDS_BOX[1], CARDS_BOX[2], CARDS_BOX[3] + 60] : CARDS_BOX,
+        // how the game works, under the lineup in small type (review, 29 Nov)
+        notes: v.view === "round" && HOW[v.round] ? [{ key: `how-${v.round}`, at: [CX0, 690], w: 5 * CW + 4 * CG, children: <Text name={HOW[v.round]} className={c("ch-stageFine", "ch-rvHow")} /> }] : undefined,
         cards: { g, intro: false, open, mine, onPick: i => setGame(all => (all.picks[g.key] != null ? all : { ...all, picks: { ...all.picks, [g.key]: i } })) },
         atoms: () => null,
       }
@@ -519,10 +523,10 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
       const lastMine = mine ? lastOf(mine) : -1
       const latest = has("disguise") ? "disguise" : has("you") ? "you" : has("her") ? "her" : "typical"
       const num = {
-        typical: { n: `${found(C.typical[0])} → ${found(C.typical.at(-1))}`, unit: "in 100", cap: "found from one game → from thirty, for a typical player" },
-        her: { n: `${found(C.her[0])} → ${found(C.her.at(-1))}`, unit: "in 100", cap: "found from one game → from thirty: me" },
-        you: { n: `${found(mine?.[0])} → ${found(lastMine >= 0 ? mine[lastMine] : null)}`, unit: "in 100", cap: `found from one game → from ${lastMine >= 0 ? C.ns[lastMine] : "thirty"}: you` },
-        disguise: { n: `${found(C.disguise[0])} → ${found(C.disguise.at(-1))}`, unit: "in 100", cap: "found from one game → from thirty: me, in my London games" },
+        typical: { n: `${found(C.typical[0])} → ${found(C.typical.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30, for a typical player" },
+        her: { n: `${found(C.her[0])} → ${found(C.her.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30: me" },
+        you: { n: `${found(mine?.[0])} → ${found(lastMine >= 0 ? mine[lastMine] : null)}`, unit: "in 100", cap: `found from 1 game → from ${lastMine >= 0 ? C.ns[lastMine] : 30}: you` },
+        disguise: { n: `${found(C.disguise[0])} → ${found(C.disguise.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30: me, in my London games" },
       }[latest]
       return {
         head: head(

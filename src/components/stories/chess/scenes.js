@@ -48,7 +48,7 @@ const Boards = () => {
     if (col < 0 || row < 0 || col >= COLS || row >= ROWS || place === MIDDLE) return setNote(null)
     if (found && place === YOURS) {
       const games = found.rapid.games + found.bullet.games
-      return setNote({ text: `You, on Chess.com · ${games.toLocaleString("en-GB")} rapid and bullet games`, x: event.clientX - box.left, y: event.clientY - box.top, w: box.width })
+      return setNote({ text: `You, on Chess.com · ${games} rapid and bullet games`, x: event.clientX - box.left, y: event.clientY - box.top, w: box.width })
     }
     const index = place > MIDDLE ? place - 1 : place
     const show = list => setNote({ text: noteOf(list[index]), x: event.clientX - box.left, y: event.clientY - box.top, w: box.width })

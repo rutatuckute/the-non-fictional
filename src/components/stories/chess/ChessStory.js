@@ -43,6 +43,7 @@ import { Wooden } from "./wooden"
 // thread turns from grey to its colour.
 // The chapters, for the navigation beside the story (chapters.js). Each `id`
 // is a mark in the page, set where that chapter is to be opened.
+// labels as the page's own titles say them (review, 29 Nov; "Your username" kept, owner)
 const CHAPTERS = [
   { id: "the-thread", label: "The thread" },
   { id: "the-people", label: "The people" },
@@ -50,15 +51,15 @@ const CHAPTERS = [
   { id: "your-username", label: "Your username" },
   {
     id: "the-investigation",
-    label: "The data",
+    label: "Answers in the data",
     parts: [
       { id: "what-we-say", label: "What we say" },
       { id: "when-things-go-wrong", label: "When things go wrong" },
-      { id: "what-we-choose", label: "What we choose" },
+      { id: "what-we-choose", label: "What our choices reveal" },
     ],
   },
-  { id: "the-ending", label: "The ending" },
-  { id: "method-and-data", label: "Method & data" },
+  { id: "the-ending", label: "Threads of life" },
+  { id: "method-and-data", label: "Method and data" },
 ]
 
 // Beyond the screen's edge, whatever the window's width: the column is centred in it.

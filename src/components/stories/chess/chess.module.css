@@ -1810,6 +1810,8 @@
 /* a key under a chart: the story's rectangular labels (ch-ratingChip), on as many rows as it needs */
 .ch-story .ch-ratingChips.ch-stageKey { flex-wrap: wrap; height: auto; row-gap: 6px; margin: 0; overflow: visible; }
 .ch-story .ch-stageFine { margin: 8px 0 0; color: var(--ink-3); font: 400 12px / 1.4 var(--font-sans, ui-sans-serif); }
+/* Q3: how the game works, under the lineup in small type (review, 29 Nov) */
+.ch-story .ch-rvHow, .ch-story .ch-rvHow p { margin: 0; color: var(--ink-2); font: 400 12.5px / 1.45 var(--font-sans, ui-sans-serif); max-width: 46em; }
 /* her opponents' numbers, beside the dots: large, in their dots' colour */
 .ch-obsNums { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; justify-content: space-around; padding-left: 6px; }
 .ch-obsNums > div { display: grid; gap: 6px; justify-items: start; }
@@ -1843,34 +1845,38 @@
   .ch-guessBig b, .ch-guessVs b { font-size: 46px; }
 }
 
-/* "And that's me." / "And that's you." (owner's mock-up, 28 Nov): per case, three numbers
-   and a bar (didn't lose, then played on, then gave up), in whose colour; at the right,
-   the saves against what was expected. Colours sampled from the mock-up. */
-.ch-ledger { --who: var(--thread); --whoOn: #6c473b; padding-top: 22px; color: var(--ink); }
-.ch-ledger[data-who="you"] { --who: var(--form-data); --whoOn: color-mix(in srgb, var(--form-data) 36%, var(--void)); }
-.ch-ledger section { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid #403a34; }
-.ch-story .ch-ledger h3 { margin: 0 0 12px; color: var(--ink); font: 400 clamp(20px, 1.9vw, 26px) / 1.1 var(--font-title); }
-.ch-ledgerNums { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; }
-.ch-ledgerNums span { display: grid; gap: 5px; justify-items: start; color: var(--ink-2); font: 400 12px / 1.2 var(--font-sans, ui-sans-serif); }
-.ch-ledgerNums b { color: var(--ink); font: 300 clamp(26px, 2.6vw, 34px) / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.ch-ledgerNums [data-tone="on"] b { color: var(--who); }
-.ch-ledgerBar { display: flex; height: 12px; background: #36312c; }
-.ch-ledgerBar i { display: block; height: 100%; }
-.ch-ledgerBar [data-tone="saved"] { background: var(--who); }
-.ch-ledgerBar [data-tone="on"] { background: var(--whoOn); }
-.ch-story .ch-ledgerNote { margin: 10px 0 0; color: var(--ink-2); font: 400 12.5px / 1.4 var(--font-sans, ui-sans-serif); }
+/* "Every 100 times" (review, 29 Nov): per case, a strip of 100 per row (gave up as rings,
+   played on and lost faint, saved lit), in whose colour, the two counts at the right.
+   In the last step her words sit over her strips; the others go quiet. */
+.ch-ledger { padding-top: 18px; color: var(--ink); }
+.ch-ledger section { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #403a34; }
+.ch-story .ch-ledger h3 { margin: 0 0 10px; color: var(--ink); font: 400 clamp(20px, 1.9vw, 26px) / 1.1 var(--font-title); }
+.ch-ledgerRow { --ring: var(--ink-3); --lostC: var(--them-faint); --savedC: var(--them); display: grid; grid-template-columns: minmax(84px, 150px) minmax(0, 300px) auto; gap: 16px; align-items: center; margin: 10px 0; transition: opacity 500ms ease; }
+.ch-ledgerRow[data-who="me"] { --ring: var(--thread); --lostC: #6c473b; --savedC: var(--thread); }
+.ch-ledgerRow[data-who="you"] { --ring: var(--form-data); --lostC: color-mix(in srgb, var(--form-data) 36%, var(--void)); --savedC: var(--form-data); }
+.ch-ledgerRow[data-quiet="true"] { opacity: 0.2; }
+.ch-ledgerWho { color: var(--savedC); font: 400 13px / 1.25 var(--font-sans, ui-sans-serif); }
+.ch-strip { display: block; width: 100%; height: auto; }
+.ch-strip circle[data-kind="gave"] { fill: none; stroke: var(--ring); stroke-width: 1; }
+.ch-strip circle[data-kind="lost"] { fill: var(--lostC); }
+.ch-strip circle[data-kind="saved"] { fill: var(--savedC); }
+.ch-ledgerCount { display: grid; gap: 4px; color: var(--ink-2); font: 400 12px / 1.2 var(--font-sans, ui-sans-serif); white-space: nowrap; }
+.ch-ledgerCount b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.ch-ledgerCount [data-tone="saved"] b { color: var(--savedC); }
 .ch-story .ch-ledgerChoice { margin: 6px 0 0; color: var(--form-data); font: 300 clamp(44px, 5vw, 64px) / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; }
+/* the queen's 13, dashed over the lone kings, and its chip */
+.ch-stageGhost { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; opacity: 0.8; }
+.ch-ratingChip[data-tone="ghost"] { background: none; box-shadow: none; outline: 1px dashed var(--ink-2); outline-offset: -1px; color: var(--ink); }
 .ch-ratingChip[data-tone="meOn"] { background: #6c473b; color: var(--ink); }
 .ch-ratingChip[data-tone="youOn"] { background: color-mix(in srgb, var(--form-data) 36%, var(--void)); color: var(--ink); }
 .ch-guessVs [data-tone="me"] b { color: var(--thread); }
 .ch-guessVs [data-tone="ink"] b { color: var(--ink); }
-.ch-story .ch-text.ch-mineNote { margin-bottom: 22px; font: 400 12.5px / 1.45 var(--font-sans, ui-sans-serif); color: var(--ink-3); }
 .ch-story .ch-yoursSaid mark { color: #0c1a0e; }
+.ch-story .ch-mineEnd { margin-top: 1.1em; }
 @media (max-width: 40rem) {
-  .ch-ledger section { margin-bottom: 12px; padding-bottom: 12px; }
-  .ch-ledgerNums b { font-size: 24px; }
-  .ch-ledgerNums span { font-size: 11px; }
-  .ch-ledgerBar { height: 9px; }
+  .ch-ledger section { margin-bottom: 10px; padding-bottom: 10px; }
+  .ch-ledgerRow { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; margin: 6px 0; }
+  .ch-ledgerWho { grid-column: 1 / -1; font-size: 11.5px; }
 }
 
 /* ── Each question's opening, at the right as in the prototype (27 Nov, owner): the
@@ -1991,6 +1997,16 @@
 @media (prefers-reduced-motion: reduce) { .ch-ratings .ch-endings, .ch-ratings .ch-endingRow { transition: none !important; } }
 .ch-ratings .ch-endingMark :is(circle, path, rect) { fill: none; stroke: currentColor; }
 .ch-ratings .ch-endingMark .ch-endingKing :is(path, rect) { fill: currentColor; stroke: none; }
+/* the tree as a chart (review, 29 Nov): each mark on a dark tile like the boards and
+   cards; the ways of losing under their kind's chip, as the squares of lost games key them */
+.ch-ratings .ch-endingTile { fill: #1f1d1b; stroke: #3a3734; stroke-width: 1; transition: opacity 450ms ease; }
+.ch-ratings .ch-endingChip { transition: opacity 450ms ease; }
+.ch-ratings .ch-crowdMarks .ch-endingChip text { stroke: none; paint-order: normal; font: 500 12px / 1 var(--font-sans, ui-sans-serif); letter-spacing: 0.01em; }
+.ch-ratings .ch-endingChip[data-tone="gave"] rect { fill: var(--them); }
+.ch-ratings .ch-crowdMarks .ch-endingChip[data-tone="gave"] text { fill: #0d1219; }
+.ch-ratings .ch-endingChip[data-tone="end"] rect { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.ch-ratings .ch-crowdMarks .ch-endingChip[data-tone="end"] text { fill: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .ch-ratings .ch-endingChip, .ch-ratings .ch-endingTile { transition: none !important; } }
 @media (max-width: 22rem) { .ch-ratings .ch-crowdMarks text.ch-endingLine { font-size: 12px; } .ch-ratings .ch-crowdMarks text.ch-endingName { font-size: 16px; } }
 
 /* The strips of lost games (crowd.js, 28 Nov): every way of losing alike first

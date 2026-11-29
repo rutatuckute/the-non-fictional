@@ -96,11 +96,13 @@ const pack = (xs, radius, top, bottom) => {
 }
 
 // The hundred lost games of a group as a square of ten by ten (owner's reference,
-// 28 Nov): resigned filled first, row by row, the rest as rings; beside it (under it
-// on a phone) the number resigned, large, and the other three ways of losing with
-// their marks. Two squares side by side; hers and the reader's a row below, so the
+// 28 Nov): gave up (resigned or left, one word across Part III: review, 29 Nov) filled
+// first, row by row, the rest as rings; beside it (under it on a phone) the number who
+// gave up, large, with its two marks, and the two ways of playing to the end. Two squares side by side; hers and the reader's a row below, so the
 // first two never move. Cells are sized for two rows from the start.
 export const LOSS_ORDER = ["resigned", "checkmated", "abandoned", "timeout"]
+const GAVE = ["resigned", "abandoned"]
+const TO_THE_END = ["checkmated", "timeout"]
 // (on a phone the frame is short: the first two squares take one row, large, with
 // the breakdown; with hers and the reader's they reflow two by two, smaller, with
 // only the number resigned under each; the phone's frame also uses its top and foot)
@@ -126,28 +128,28 @@ const squares = (keys, { left, right, top, bottom, narrow }, { rows = 2, compact
 // Where a square's numbers and marks sit: beside it on a wide frame, under it on a
 // phone. The marks of "How a game can end" fly to these places (endings.js).
 export const LOSS_MARK = { resigned: "resigned", checkmated: "checkmate", abandoned: "abandoned", timeout: "timeout" }
-const breakdownOf = (g, resigned) => {
-  const others = LOSS_ORDER.slice(1)
+const breakdownOf = (g, gave) => {
+  const others = TO_THE_END
   if (!g.narrow) {
     const sx = g.x + g.square + 16, sy = g.y + Math.min(g.square * 0.42, 70)
     return {
-      sx, sy, unit: { x: sx + 21, y: sy + 19 },
-      marks: { resigned: { x: sx - 1, y: sy + 6, size: 17 }, ...Object.fromEntries(others.map((end, k) => [end, { x: sx - 1, y: sy + 32 + k * 26, size: 17 }])) },
+      sx, sy, unit: { x: sx + 40, y: sy + 19 },
+      marks: { resigned: { x: sx - 1, y: sy + 6, size: 17 }, abandoned: { x: sx + 18, y: sy + 6, size: 17 }, ...Object.fromEntries(others.map((end, k) => [end, { x: sx - 1, y: sy + 32 + k * 26, size: 17 }])) },
       counts: Object.fromEntries(others.map((end, k) => [end, { x: sx + 22, y: sy + 47 + k * 26 }])),
     }
   }
   const sx = g.x, sy = g.y + g.square + 28
-  const after = sx + String(resigned).length * 17 + 6
+  const after = sx + String(gave).length * 17 + 6
   return {
-    sx, sy, unit: { x: after + 18, y: sy },
-    marks: { resigned: { x: after, y: sy - 12, size: 14 }, ...(g.compact ? {} : Object.fromEntries(others.map((end, k) => [end, { x: sx + k * 46, y: sy + 9, size: 13 }]))) },
-    counts: g.compact ? {} : Object.fromEntries(others.map((end, k) => [end, { x: sx + k * 46 + 17, y: sy + 20 }])),
+    sx, sy, unit: { x: after + 34, y: sy },
+    marks: { resigned: { x: after, y: sy - 12, size: 14 }, abandoned: { x: after + 16, y: sy - 12, size: 14 }, ...(g.compact ? {} : Object.fromEntries(others.map((end, k) => [end, { x: sx + k * 60, y: sy + 9, size: 13 }]))) },
+    counts: g.compact ? {} : Object.fromEntries(others.map((end, k) => [end, { x: sx + k * 60 + 17, y: sy + 20 }])),
   }
 }
 // The marks' landing places, keyed as the endings name them, beside the first square.
 export const endingTargets = (layout, you) => {
   const g = layout.lostFirst.bad
-  const b = breakdownOf(g, endsOf("bad", you).resigned)
+  const b = breakdownOf(g, endsOf("bad", you).gave)
   return Object.fromEntries(Object.entries(b.marks).map(([end, at]) => [LOSS_MARK[end], at]))
 }
 
@@ -227,27 +229,29 @@ export const crowdLayout = ({ total, left, right, top, bottom, width, you }) => 
   return { rows, bands, crowd, shown, waiting, rowOf, lostAt, lost, lostFirst, mine: mineAlone({ left, right, top, bottom, narrow }), tags, rx, radius, typicalX, narrow, rowsBottom }
 }
 
-// How many of a hundred lost games were resigned.
-export const resignedOf = (key, you) => Math.round(
-  key === "bad" ? GROUPS.find(g => g.key === "bad").resigned * 100
-    : key === "everyone" ? NAMES.everyoneResigned * 100
-      : key === "me" ? (MY_RESIGN.resigned / MY_RESIGN.losses) * 100
-        : (you?.share ?? 0) * 100)
+// How a group's lost games ended (shares or counts, by ending).
+const rawEnds = (key, you) => (key === "bad" ? GROUPS.find(g => g.key === "bad").ends
+  : key === "everyone" ? NAMES.everyoneEnds : key === "me" ? MY_RESIGN.ends : you?.ends)
+// How many of a hundred lost games were given up: resigned or left.
+export const resignedOf = (key, you) => {
+  const raw = rawEnds(key, you)
+  const total = LOSS_ORDER.reduce((t, end) => t + (raw?.[end] ?? 0), 0)
+  return total ? Math.round((100 * GAVE.reduce((t, end) => t + (raw[end] ?? 0), 0)) / total) : 0
+}
 
-// How a group's hundred lost games ended, in whole games adding up to 100: the
-// resigned ones rounded alone (so the number read stays 52, 45, 5), the other
-// three share the rest by largest remainder.
+// How a group's hundred lost games ended, in whole games adding up to 100: those
+// given up rounded alone (so the number read stays 63, 59, 6), the two ways of
+// playing to the end share the rest by largest remainder.
 export const endsOf = (key, you) => {
-  const resigned = resignedOf(key, you)
-  const raw = key === "bad" ? GROUPS.find(g => g.key === "bad").ends
-    : key === "everyone" ? NAMES.everyoneEnds : key === "me" ? MY_RESIGN.ends : you?.ends
-  const rest = LOSS_ORDER.slice(1)
+  const gave = resignedOf(key, you)
+  const raw = rawEnds(key, you)
+  const rest = TO_THE_END
   const total = rest.reduce((t, end) => t + (raw?.[end] ?? 0), 0)
-  const exact = rest.map(end => (total ? ((raw[end] ?? 0) / total) * (100 - resigned) : 0))
+  const exact = rest.map(end => (total ? ((raw[end] ?? 0) / total) * (100 - gave) : 0))
   const whole = exact.map(Math.floor)
-  let left = 100 - resigned - whole.reduce((a, b) => a + b, 0)
+  let left = 100 - gave - whole.reduce((a, b) => a + b, 0)
   exact.map((v, k) => [v - whole[k], k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (left > 0 && total) { whole[k] += 1; left -= 1 } })
-  return { resigned, ...Object.fromEntries(rest.map((end, k) => [end, whole[k]])) }
+  return { gave, ...Object.fromEntries(rest.map((end, k) => [end, whole[k]])) }
 }
 
 // Where one dot is, and how it looks, at a stage.
@@ -277,7 +281,7 @@ export const dotAt = (layout, index, { stage, revealed, you, active }) => {
       const at = layout.rowOf[index] ? layout.shown[index] : layout.crowd[index]
       return { ...at, opacity: 0, tone: "quiet" }
     }
-    // resigned filled, in whose colour; every other way of losing a ring
+    // gave up filled, in whose colour; played to the end a ring
     const lit = lost.i < resignedOf(lost.key, you)
     const tone = !lit ? "kept" : lost.key === "me" ? "me" : lost.key === "you" ? "you" : "resign"
     return { ...cellAt(square, lost.i), opacity: 1, tone, r: square.cell * 0.36 }
@@ -315,7 +319,7 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
         })}
       </g>
       <g {...on(rowsOn)}>
-        {ticks.map(v => <text key={v} x={rx(v)} y={rowsBottom + 22} textAnchor="middle">{v.toLocaleString("en-GB")}</text>)}
+        {ticks.map(v => <text key={v} x={rx(v)} y={rowsBottom + 22} textAnchor="middle">{v}</text>)}
         {/* the axis says higher or lower: a rating, not a judgement (owner, 28 Nov) */}
         <text x={right} y={rowsBottom + 38} textAnchor="end">Higher rating →</text>
         {narrow ? null : <text x={left + 120} y={rowsBottom + 38} className={c("ch-crowdAxisLow")}>← Lower rating</text>}
@@ -358,7 +362,7 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
         const counts = endsOf(g.key, you)
         const who = g.key === "me" || g.key === "you" ? g.key : null
         // beside the square on a wide frame; under it on a phone
-        const b = breakdownOf(g, counts.resigned)
+        const b = breakdownOf(g, counts.gave)
         const NAME = { checkmated: "Checkmate", abandoned: "Abandoned", timeout: "Out of time" }
         return (
           <g key={`${set === layout.lostFirst ? "first" : "ours"}-${g.key}`} {...on(shown)} className={c("ch-lostSquare")} data-who={who || "them"}
@@ -367,9 +371,9 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
             <text x={g.x + (who ? 14 : 0)} y={g.y - g.head + 18} className={c(who ? "ch-crowdLabelLit" : "ch-crowdLabel", "ch-crowdRowName", "ch-crowdGridName")}>
               {g.narrow && g.key === "bad" ? "Username says bad" : LABEL[g.key]}
             </text>
-            <text x={b.sx} y={b.sy} className={c("ch-lostBig")}>{counts.resigned}</text>
+            <text x={b.sx} y={b.sy} className={c("ch-lostBig")}>{counts.gave}</text>
             {Object.entries(b.marks).map(([end, m]) => <EndingMark key={end} kind={LOSS_MARK[end]} x={m.x} y={m.y} size={m.size} />)}
-            <text x={b.unit.x} y={b.unit.y} className={c("ch-lostBigUnit")}>Resigned</text>
+            <text x={b.unit.x} y={b.unit.y} className={c("ch-lostBigUnit")}>Gave up</text>
             {Object.entries(b.counts).map(([end, at]) => (
               <text key={end} x={at.x} y={at.y} className={c("ch-lostCount")}>
                 {counts[end]}{g.narrow ? null : <tspan className={c("ch-lostCountName")}> {NAME[end]}</tspan>}
@@ -386,7 +390,7 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
             <text x={m.x + m.square / 2} y={m.y - (m.narrow ? 14 : 22)} textAnchor="middle" className={c("ch-lostBig")}>
               {n}<tspan className={c("ch-lostMineUnit")}> in 100</tspan>
             </text>
-            <text x={m.x + m.square / 2} y={m.y + m.square + (m.narrow ? 22 : 30)} textAnchor="middle" className={c("ch-lostMineCaption")}>Lost games ended by resignation</text>
+            <text x={m.x + m.square / 2} y={m.y + m.square + (m.narrow ? 22 : 30)} textAnchor="middle" className={c("ch-lostMineCaption")}>Lost games I gave up</text>
           </g>
         )
       })()}

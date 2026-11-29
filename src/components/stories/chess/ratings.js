@@ -9,7 +9,7 @@ import paceLevels from "./pace-levels.json"
 import { Message } from "./phone-scenes"
 import { useReader } from "./reader"
 import { ENDINGS } from "./endings"
-import { activeKind, diffWords, crowdLayout, crowdStage, dotAt, CrowdMarks, GROUPS, TYPICAL, MY_RAPID, MY_RESIGN, LOSS_ORDER, LOST_STAGES, endsOf } from "./crowd"
+import { activeKind, diffWords, crowdLayout, crowdStage, dotAt, CrowdMarks, GROUPS, TYPICAL, MY_RAPID, MY_RESIGN, LOST_STAGES, endsOf } from "./crowd"
 import { useYourSay } from "./you-say"
 
 const T = data.timeline, S = data.scatter
@@ -35,7 +35,7 @@ export const readerGap = you => {
   const inside = rapid >= S.curve[0].rapid && rapid <= S.curve.at(-1).rapid
   return { rapid, bullet, gap: bullet - rapid, typical: inside ? Math.round(typicalAt(rapid)) : null }
 }
-const points = n => `${Math.abs(n).toLocaleString("en-GB")} ${Math.abs(n) === 1 ? "point" : "points"}`
+const points = n => `${Math.abs(n)} ${Math.abs(n) === 1 ? "point" : "points"}`
 const gapWords = g => (g.gap === 0 ? "the same in both" : `${points(g.gap)} ${g.gap < 0 ? "lower" : "higher"} in fast chess`)
 // Where the reader's dot goes off the zoomed view, an arrow points to it.
 const ARROWS = { "1,-1": "↗", "1,0": "→", "1,1": "↘", "0,-1": "↑", "0,1": "↓", "-1,-1": "↖", "-1,0": "←", "-1,1": "↙" }
@@ -279,15 +279,15 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   // (owner, 28 Nov: no subtitle under the scatter either)
   const subtitle = "\u00a0"
   const youChip = ["you", "You"]
-  // the squares of lost games: a filled dot resigned, a ring ended otherwise (owner's reference, 28 Nov)
-  const chips = stage === "mine" ? [] : mode === "giveup" ? [["resignedKey", "Resigned"], ["ring", "Ended otherwise"]]
+  // the squares of lost games: a filled dot gave up (resigned or left), a ring played to the end (review, 29 Nov)
+  const chips = stage === "mine" ? [] : mode === "giveup" ? [["resignedKey", "Gave up"], ["ring", "Played to the end"]]
     : mode === "names" || mode === "endings" ? []
       : mode === "crowd" ? []
         : mode === "pace" ? [["me", "Me"], ["crowd", atYours ? "Players at your level" : "Players at my level"], ...(yourPace !== null ? [youChip] : [])]
           : step >= 5 ? [["me", "Me"], ["crowd", "Other players"], ...(you ? [youChip] : [])]
             : [["rapid", "Normal chess", true, "Rapid · 10-minute games"], ["bullet", "Fast chess", at >= 2.35, "Bullet · 2-minute games"]]
-  const END_WORDS = { resigned: "resigned", checkmated: "checkmated", abandoned: "abandoned", timeout: "out of time" }
-  const endsWords = key => { const n = endsOf(key, yourResign); return LOSS_ORDER.map(end => `${n[end]} ${END_WORDS[end]}`).join(", ") }
+  const END_WORDS = { gave: "gave up (resigned or left)", checkmated: "checkmated", timeout: "out of time" }
+  const endsWords = key => { const n = endsOf(key, yourResign); return Object.keys(END_WORDS).map(end => `${n[end]} ${END_WORDS[end]}`).join(", ") }
   const label = mode === "giveup" ? `How 100 lost rapid games ended. Players whose names say they are bad: ${endsWords("bad")}. Everyone else: ${endsWords("everyone")}.${stage === "us" ? ` Me, ${MY_RESIGN.losses} losses scaled to 100: ${endsWords("me")}.${yourResign ? ` You, ${yourResign.losses} losses scaled to 100: ${endsWords("you")}.` : ""}` : ""}`
     : mode === "endings" ? `How a game of chess can end. The result: a win and a loss (1–0 or 0–1), or a draw (½–½). How it ends, when one player loses: ${ENDINGS.filter(e => e.group === "lose").map(e => `${e.name}: ${e.line}`).join(" ")} Nobody wins: ${ENDINGS.filter(e => e.group === "draw").map(e => `${e.name}: ${e.line}`).join(" ")}`
     : mode === "names" ? `Rapid ratings by what usernames say, against a typical opponent at ${TYPICAL}. ${GROUPS.filter(g => revealed[g.key]).map(g => `${g.label}: ${diffWords(g)}`).join(". ")}`

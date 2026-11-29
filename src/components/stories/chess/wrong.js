@@ -13,48 +13,32 @@ import paths from "./wrong-paths.json"
 
 // Part III, second question: what we do when things go wrong. One stage, as in
 // the Part III prototype (wrong-stage.js): the same marks move from step to step.
-//   observation  100 opponents who lost their queen against her: who gave up (resigned
-//                or left), at once or later; the numbers beside the dots (owner's mock-up)
-//   decide       her own game, on the story's ivory and grey board, and the reader's choice
-//   outcome      the rest of that game, played out on its own once the step is reached
-//   guess        the board shrinks into one of 100 real games of players at her level
-//                (rapid, rated 600–799), a queen down: how many of those who played on
-//                avoided defeat? The reader's guess lights that many boards; "Let's see."
-//                plays the hundred out, then they fold into dots, those not lost first.
-//                Scrolling on without asking shows them played out. (28 Nov, the
-//                owner's mock-up; "How they came back" removed.)
-//   payoff,      the choice: resign (−8, a hundred rings) or play on (~3 more minutes:
-//   taleb        won, drew, lost anyway), straight from the hundred (owner, 28 Nov: no
-//                price chart between them)
-//   clock        four hundreds, one for each of the other player's clocks
-//   levels       by rating, every lost queen: gave up at once, played on and lost,
-//                played on and did not lose; the minutes playing on costs, per band
-//   bridge       "But it can get worse…", over the lone king's board, still
-//   king         her lone-king game played out to the three-queens stalemate, and the
-//                reader's one tap: more or fewer saves than a queen down?
-//   kingCrowd    100 players at her level left with only their king who played on:
-//                27 did not lose, all draws (stalemate, another draw)
-//                (the lone king as approved in the v2 prototype, 28 Nov; the old
-//                "go deeper" hundred and the meet step are gone)
-//   mine         "And that's me.": her games a queen down and with a lone king (games,
-//                played on, didn't lose, a bar each), as the owner's mock-up; at the
-//                right, her saves against what players in her situations saved
-//   yours        "And that's you.": the reader's choice at move 9 and, if their games
-//                were read, their own queens counted by the same rules (queens.js)
-//   you          her own words, the last of the section
-// (wrong-paths.json from analysis/export_wrong_paths.py, her own numbers in it
-// from export_wrong_her.py; wrong.json from export_wrong.py for her games;
-// wrong-engine.json from export_wrong_site.py: the queen's hundred, the clock, the
-// ratings and her opponents' giving up, every position checked with Stockfish, as
-// in the v2 prototype, analysis/out/wrong-v2.html.)
+// The owner's six beats (review of 29 Nov, data-stories analysis/out/story-review.html):
+//   observation  her opponents a queen down: who gave up (resigned or left), at once or later
+//   decide,      her own game, the reader's choice; then the rest of it, played out
+//   outcome
+//   guess        100 players at her level (rapid, 600–799), a queen down, who played on: the
+//                reader guesses how many were saved (won or drew); "Let's see." plays them out
+//   clock        the same players, by the other player's clock: under a minute, or more
+//   choice       the same 100: resign (−8, a hundred rings) or play on (~3 more minutes)
+//   bridge,      her lone king, played out to the stalemate; one tap: more or fewer saved?
+//   king
+//   kingCrowd    100 players at her level with only the king, who played on; the queen's 13
+//                drawn dashed over them
+//   mine         every 100 times, her and players at her level, a queen down and a king alone
+//   yours        the reader: their choice at move 9 and their own games, if read
+//   you          her own words, over her strips
+// Every heading says who, what happened and which games, the "who" in its colour. One
+// vocabulary: gave up (resigned or left) · played on · saved (won or drew).
+// (wrong-paths.json from analysis/export_wrong_paths.py; wrong.json from export_wrong.py;
+// wrong-engine.json from export_wrong_site.py: the queen's hundred, the clock at 600–799
+// (export_clock_level.py), the ledger per 100, every position checked with Stockfish.)
 //
-// Colours, as in the prototype: ivory, games not lost (and opponents who
-// resigned); grey and dark, the rest; clay, the author; green, only ever the
-// reader (their guesses, their choice, their games).
+// Colours: slate, the others (lit = saved or gave up at once); clay, the author; green,
+// only ever the reader.
 
 const D = data.decision
 const KG = paths.kingGame
-const HER = paths.her
 const signed = v => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : "0")
 const side = colour => (colour === "b" ? "Black" : "White")
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -145,9 +129,6 @@ const savedRank = boards => {
   ;[...boards.keys()].sort((a, b) => Number(boards[b].saved) - Number(boards[a].saved) || a - b).forEach((i, k) => (rank[i] = k))
   return rank
 }
-// by rating, as in the v2 prototype: a row a band, one bar of every lost queen at that
-// level (gave up at once, played on and lost, played on and did not lose), the price at the right
-const LV = { x0: 112, w: 200, y: i => 64 + i * 58, h: 22 }
 // her opponents: the hundred dots at the left, the numbers beside them (as Q1's "How their
 // lost games end")
 const OB = { cell: 34, numX: 384 }
@@ -156,10 +137,8 @@ const obXY = i => [(i % 10 + 0.5) * OB.cell, (Math.floor(i / 10) + 0.5) * OB.cel
 // the choice: resign at the left, play on at the right, a row per outcome
 const CH = { resX: 20, playX: 330, rows: { won: 110, drew: 200, lost: 290 }, cell: 25 }
 const choiceOf = b => (b.end === "lost" ? "lost" : b.end === "won" ? "won" : "drew")
-// the clock: four hundreds, one per clock
-// (the second row a little lower, so on a phone, where the labels take more of the
-// drawing, its names stay clear of the first row's dots)
-const CL = { at: [[40, 92], [330, 92], [40, 420], [330, 420]], cell: 20 }
+// the clock: two hundreds side by side, their clock under a minute or more time left
+const CL = { at: [[40, 92], [330, 92]], cell: 24, names: ["Their clock: under 1 minute", "Their clock: more time left"] }
 // the choice: within each row, the order the marks take (by outcome)
 const CHOICE_PLACE = (() => {
   const seen = { won: 0, drew: 0, lost: 0 }
@@ -187,7 +166,7 @@ const StepSpy = ({ at, onStep }) => {
 // The steps, in reading order: the queen, the lone king, then the people (her, the
 // reader) and her last words. (The queen's guess and its hundred played out are one step.)
 const namesOf = yours => [
-  "observation", "decide", "outcome", "guess", "payoff", "taleb", "clock", "levels",
+  "observation", "decide", "outcome", "guess", "clock", "choice",
   "bridge", "king", "kingCrowd",
   "mine", ...(yours ? ["yours"] : []), "you",
 ]
@@ -205,54 +184,6 @@ const RingDrawn = ({ guess, at, r = 21 }) => {
     <>
       <circle cx={x} cy={y} r={r} className={c("ch-stageRing")} />
       <T x={x} y={y + r + 17} anchor="middle" kind="you">your guess</T>
-    </>
-  )
-}
-const LevelLabelsDrawn = ({ you }) => {
-  const R = E.levels
-  const few = R.filter(r => r.n < 2000)
-  const youRow = you && you.cases ? { gave: (you.resigned + you.left) / you.cases, onLost: (you.on - you.saved) / you.cases, onSaved: you.saved / you.cases, of: you.on ? you.saved / you.on : null } : null
-  const Bar = ({ r, y, kind }) => {
-    const a = r.gave * LV.w
-    const b = r.onLost * LV.w
-    const c_ = r.onSaved * LV.w
-    return (
-      <g data-kind={kind}>
-        <rect x={LV.x0} y={y} width={Math.max(0, a - 2)} height={LV.h} rx={3} className={c("ch-stageBarGave")} vectorEffect="non-scaling-stroke" />
-        <rect x={LV.x0 + a} y={y} width={Math.max(0, b - 2)} height={LV.h} rx={3} className={c("ch-stageBarLost")} />
-        <rect x={LV.x0 + a + b} y={y} width={Math.max(1, c_)} height={LV.h} rx={3} className={c("ch-stageBarSaved")} />
-      </g>
-    )
-  }
-  const foot = LV.y(R.length + (youRow ? 1 : 0)) + 4
-  return (
-    <>
-      {/* one above the other, stepped in the labels' own size (they keep their size
-          on screen, so on a phone they take more of the drawing): side by side
-          they ran into each other there */}
-      <T x={LV.x0} y={LV.y(0) - 8} dy="-2.9em" kind="note">every 100 lost queens at that level</T>
-      <T x={590} y={LV.y(0) - 8} dy="-1.65em" anchor="end" kind="note">playing on costs</T>
-      <T x={590} y={LV.y(0) - 8} dy="-0.45em" anchor="end">for a chance of not losing</T>
-      {R.map((r, i) => {
-        const mine = r.band === E.level.band
-        return (
-          <g key={r.band}>
-            <T x={LV.x0 - 12} y={LV.y(i) + 16} anchor="end" kind={mine ? "me" : "note"}>{r.band}</T>
-            <Bar r={r} y={LV.y(i)} />
-            <T x={590} y={LV.y(i) + 16} anchor="end" kind={mine ? "me" : "note"}>
-              {mins(r.gameSec / 60)} for {in100(r.savedOfOn)} in 100{r.n < 2000 ? " *" : ""}
-            </T>
-          </g>
-        )
-      })}
-      {youRow ? (
-        <g className={c("ch-stageYou")}>
-          <T x={LV.x0 - 12} y={LV.y(R.length) + 16} anchor="end" kind="you">You</T>
-          <Bar r={youRow} y={LV.y(R.length)} kind="you" />
-          {youRow.of != null ? <T x={590} y={LV.y(R.length) + 16} anchor="end" kind="you">{in100(youRow.of)} in 100</T> : null}
-        </g>
-      ) : null}
-      {few.length ? <T x={LV.x0} y={foot}>* few games ({few.map(r => `${r.n.toLocaleString("en")} lost queens at ${r.band}`).join(", ")})</T> : null}
     </>
   )
 }
@@ -280,13 +211,13 @@ const ChoiceLabelsDrawn = () => (
 )
 // the clock: a hundred for each of the other player's clocks, the saved lit
 const ClockLabelsDrawn = () =>
-  E.clock.map((g, k) => {
+  E.clock.slice(0, 2).map((g, k) => {
     const [x0, y0] = CL.at[k]
     const n = in100(g.notLost)
     return (
       <g key={g.label}>
-        <T x={x0} y={y0 - 14} dy="-2.8em" kind="note">{g.label}</T>
-        <T x={x0} y={y0 - 14} kind="num">{n}<tspan className={c("ch-stageUnit")}> in 100</tspan></T>
+        <T x={x0} y={y0 - 14} dy="-2.8em" kind="note">{CL.names[k]}</T>
+        <T x={x0} y={y0 - 14} kind="num">{n}<tspan className={c("ch-stageUnit")}> in 100 saved</tspan></T>
         {Array.from({ length: 100 }, (_, i) => (
           <rect key={i} x={x0 + (i % 10) * CL.cell + 2} y={y0 + Math.floor(i / 10) * CL.cell + 2} width={CL.cell - 4} height={CL.cell - 4} rx={(CL.cell - 4) / 2} className={c("ch-stageDot")} data-on={i < n ? "true" : "false"} />
         ))}
@@ -297,7 +228,12 @@ const ClockLabelsDrawn = () =>
 // The labels do not change while a game plays out or the hundred are revealed
 // (the stage is drawn again every 50–110 ms then): kept, not drawn again.
 const Ring = React.memo(RingDrawn)
-const LevelLabels = React.memo(LevelLabelsDrawn)
+const Ghost = React.memo(function Ghost({ n }) {
+  return Array.from({ length: n }, (_, i) => {
+    const [x, y] = G(i)
+    return <circle key={i} cx={x} cy={y} r={24} className={c("ch-stageGhost")} />
+  })
+})
 const ChoiceLabels = React.memo(ChoiceLabelsDrawn)
 const ClockLabels = React.memo(ClockLabelsDrawn)
 
@@ -328,39 +264,52 @@ const ObservationNumbers = () => (
   </div>
 )
 
-// "And that's me." / "And that's you." (owner's mock-up, 28 Nov): per case, games, played
-// on and didn't lose, and a bar of the same (didn't lose, then played on, then gave up)
-const share = (n, of) => `${of ? (100 * n) / of : 0}%`
-const Ledger = ({ who, rows }) => (
-  <div className={c("ch-ledger")} data-who={who}>
-    {rows.map(r => (
-      <section key={r.name}>
-        <h3>{r.name}</h3>
-        <div className={c("ch-ledgerNums")}>
-          <span>
-            <b>{r.cases}</b>Games
-          </span>
-          <span data-tone="on">
-            <b>{r.on}</b>Played on
-          </span>
-          <span>
-            <b>{r.saved}</b>Didn’t lose
-          </span>
-        </div>
-        <div className={c("ch-ledgerBar")} aria-hidden="true">
-          <i data-tone="saved" style={{ width: share(r.saved, r.cases) }} />
-          <i data-tone="on" style={{ width: share(r.on - r.saved, r.cases) }} />
-        </div>
-        {r.note ? <p className={c("ch-ledgerNote")}>{r.note}</p> : null}
+// "Every 100 times": a strip of 100 per row (gave up, played on and lost, saved), hers
+// beside players at her level, a queen down and a king alone (review, 29 Nov)
+const L = E.ledger
+const per100 = parts => {
+  const total = Object.values(parts).reduce((a, b) => a + b, 0) || 1
+  const raw = Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, (100 * v) / total]))
+  const out = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.floor(v)]))
+  const left = 100 - Object.values(out).reduce((a, b) => a + b, 0)
+  Object.keys(raw).sort((a, b) => raw[b] - out[b] - (raw[a] - out[a])).slice(0, left).forEach(k => (out[k] += 1))
+  return out
+}
+const Strip = ({ v }) => (
+  <svg viewBox="0 0 300 46" className={c("ch-strip")} aria-hidden="true">
+    {Array.from({ length: 100 }, (_, i) => (
+      <circle key={i} cx={6 + (i % 25) * 12} cy={6 + Math.floor(i / 25) * 11.4} r={4.4} data-kind={i < v.gave ? "gave" : i < v.gave + v.lost ? "lost" : "saved"} />
+    ))}
+  </svg>
+)
+const Ledger = ({ sections, quiet, keyItems }) => (
+  <div className={c("ch-ledger")}>
+    {sections.map(s => (
+      <section key={s.name}>
+        <h3>{s.name}</h3>
+        {s.rows.map(r => (
+          <div key={r.label} className={c("ch-ledgerRow")} data-who={r.who} data-quiet={quiet && r.who !== "me" ? "true" : "false"} aria-label={`${r.label}: gave up ${r.v.gave}, played on and lost ${r.v.lost}, saved ${r.v.saved}, in 100`}>
+            <span className={c("ch-ledgerWho")}>{r.label}</span>
+            <Strip v={r.v} />
+            <span className={c("ch-ledgerCount")}>
+              <span>gave up <b>{r.v.gave}</b></span>
+              <span data-tone="saved">saved <b>{r.v.saved}</b></span>
+            </span>
+          </div>
+        ))}
       </section>
     ))}
-    <Key items={[[`${who}On`, "Continued"], [who, "Continued and avoided defeat"]]} />
+    <Key items={keyItems} />
   </div>
 )
-const HER_ROWS = [
-  { name: "A queen down", cases: HER.queen.cases, on: HER.queen.on, saved: HER.queen.saved },
-  { name: "A king alone", cases: HER.king.lone, on: HER.king.lone - HER.king.gaveup, saved: HER.king.saved, note: `${HER.king.stalemate} of the ${HER.king.saved} non-losses were stalemates.` },
+const LEDGER_ME = [
+  { name: "A queen down", rows: [{ who: "me", label: "Me", v: L.me.queen }, { who: "them", label: "Players at my level", v: L.level.queen }] },
+  { name: "A king alone", rows: [{ who: "me", label: "Me", v: L.me.king }, { who: "them", label: "Players at my level", v: L.level.king }] },
 ]
+const KEY_ME = [["ring", "Gave up"], ["meOn", "Played on, lost"], ["me", "Saved (me)"], ["ivory", "Saved (players at my level)"]]
+const KEY_YOU = [["ring", "Gave up"], ["youOn", "Played on, lost"], ["you", "Saved (you)"], ["me", "Saved (me)"]]
+// the "who" of a heading, in its colour (owner, 29 Nov: "My opponents", "Me" highlighted)
+const Who = ({ tone, children }) => <mark className={c("ch-hl", `ch-hl-${tone}`)}>{children}</mark>
 // the reader: what they chose at move 9, and what they do in their own games
 const mostlyOn = q => q.on * 2 >= q.cases
 const yourLine = (choice, q) => {
@@ -444,7 +393,8 @@ export const Wrong = () => {
     // (YourQueens draws nothing: it counts the reader's lost queens once their games are read)
     observation: (
       <>
-        <Text name="wrong-observation" look="lead" className={c("ch-afterFirst")} />
+        {/* (the same line as under the section's name: it stays beside the chart, owner 29 Nov) */}
+        <Text name="wrong-observation" look="lead" />
         <YourQueens />
       </>
     ),
@@ -479,7 +429,7 @@ export const Wrong = () => {
                   setGuess(Number(e.target.value))
                   setGuessed(true)
                 }}
-                aria-label="Your guess: how many of the 100 avoided defeat"
+                aria-label="Your guess: how many of the 100 were saved"
               />
             </label>
             <div className={c("ch-guess")}>
@@ -529,26 +479,13 @@ export const Wrong = () => {
         )}
       </>
     ),
-    payoff: <Text name="wrong-payoff" look="lead" />,
-    taleb: <Text name="wrong-taleb" look="lead" />,
+    // the payoff and Taleb in one step, over the choice (review, 29 Nov)
+    choice: <Text name="wrong-payoff" look="lead" />,
     clock: <Text name="wrong-clock" look="lead" />,
-    levels: <Text name="wrong-levels" look="lead" />,
-    // her saves against what players in her situations saved (owner's mock-up)
     mine: (
       <>
         <Text name="wrong-mine" look="lead" />
-        <div className={c("ch-guessVs")}>
-          <span data-tone="me">
-            <small>I saved</small>
-            <b>{HER.queen.saved}</b>
-          </span>
-          <span data-tone="ink">
-            <small>Expected</small>
-            <b>{Math.round(HER.queen.expected)}</b>
-          </span>
-        </div>
-        <Text name="wrong-mine-note" className={c("ch-guessNote", "ch-mineNote")} />
-        <Text name="wrong-mine-end" look="lead" />
+        <Text name="wrong-mine-end" look="lead" className={c("ch-mineEnd")} />
       </>
     ),
     // the reader: their choice at move 9, and their own games if read (words: proposals)
@@ -562,17 +499,7 @@ export const Wrong = () => {
         {you?.cases ? (
           <>
             <p className={c("ch-text", "ch-lead")}>{yourLine(decision.queen, you)}</p>
-            <div className={c("ch-guessVs")}>
-              <span data-tone="you">
-                <small>You saved</small>
-                <b>{you.saved}</b>
-              </span>
-              <span data-tone="ink">
-                <small>Expected</small>
-                <b>{Math.round(you.expected)}</b>
-              </span>
-            </div>
-            <p className={c("ch-text", "ch-guessNote")}>Your queen-down games in rapid, the last 12 months, counted the same way as mine.</p>
+            <p className={c("ch-text", "ch-guessNote")}>Your queen-down games in rapid, the last 12 months, counted by material in your browser.</p>
           </>
         ) : found ? (
           <p className={c("ch-text", "ch-guessNote")}>Too few of your rapid games of the last 12 months lost a queen like this to count.</p>
@@ -591,7 +518,7 @@ export const Wrong = () => {
         <Text name="wrong-king" look="lead" />
         <Text name="wrong-outcome-king" look="lead" />
         <Text name="wrong-king-ask" look="lead" />
-        {choose("king", ["Fewer", "About the same", "More"], "Your answer")}
+        {choose("king", ["Fewer", "More"], "Your answer")}
       </div>
     ),
     kingCrowd: <Text name="wrong-king-crowd" look="lead" />,
@@ -604,9 +531,16 @@ export const Wrong = () => {
     const { boards, rank, lit } = QUEEN
     const chose = decision.queen ? [["you", decision.queen === "Resign" ? "You: resign" : "You: play on"]] : []
     const hidden = () => ({ x: VIEW / 2, y: 240, s: 4, o: 0 })
+    // every heading: who (in its colour) · what happened, and under it which games
+    const title = (who, tone, what) => (
+      <>
+        <Who tone={tone}>{who}</Who> · {what}
+      </>
+    )
     const gameScene = (game, at, playing) => ({
-      // named by the case it is, the same names as in the words: a queen down, a lone king
-      head: { title: game === GAMES.queen ? "Queen down" : "Lone king", chips: game === GAMES.queen ? chose : [] },
+      // (owner, 29 Nov: "Me · queen down", no move or colour in the heading; the caption has them)
+      head: { title: title("Me", "me", game === GAMES.queen ? "queen down" : "king alone"), chips: game === GAMES.queen ? chose : [] },
+      label: game === GAMES.queen ? "Me, queen down" : "Me, king alone",
       board: {
         fen: game.fens[at],
         flip: game.flip,
@@ -620,13 +554,12 @@ export const Wrong = () => {
     const out = (() => {
       switch (kind) {
         case "observation": {
-          // giving up = resigning or leaving the game (owner, 28 Nov), at once or later
-          // (as the owner's mock-up, 28 Nov: the dots at the left, the numbers beside them,
-          // the key under them)
+          // giving up = resigning or leaving the game, at once or later (owner's mock-up, 28 Nov)
           const o = OG
           const grid = OB.cell * 10
           return {
-            head: { title: "My opponents, a queen down", sub: `Out of ${o.cases} opponents who lost their queen` },
+            head: { title: title("My opponents", "crowd", "queen down"), sub: `${o.cases} games` },
+            label: "My opponents, queen down",
             box: [0, 0, VIEW, grid + 60],
             most: 0.95,
             atoms: i => {
@@ -645,31 +578,38 @@ export const Wrong = () => {
         case "outcome":
           return gameScene(GAMES.queen, queenAt, true)
         case "king":
-          return { ...gameScene(GAMES.king, kingAt, true), head: { title: "Lone king", chips: [] } }
+          return { ...gameScene(GAMES.king, kingAt, true), head: { title: title("Me", "me", "king alone"), chips: [] } }
         case "bridge":
-          return { ...gameScene(GAMES.king, 0, false), head: { title: "Lone king", chips: [] } }
-        // 100 players at her level, only the king left, who played on (v2 prototype)
+          return { ...gameScene(GAMES.king, 0, false), head: { title: title("Me", "me", "king alone"), chips: [] } }
+        // 100 players at her level, only the king left, who played on; the queen's 13 dashed
         case "kingCrowd":
           return {
-            head: {
-              title: "100 players at my level, only the king left",
-              chips: [["ivory", "Stalemate"], ["faint", "Another draw"], ["lost", "Lost"], ...(decision.king ? [["you", `You: ${decision.king.toLowerCase()}`]] : [])],
-            },
-            num: { n: KING_SAVED, unit: "in 100 did not lose, all of them draws" },
+            head: { title: title("100 players at my level", "crowd", "king alone"), sub: "Played on" },
+            label: "100 players at my level, king alone, played on",
+            box: [0, 0, VIEW, VIEW + 60],
             atoms: i => {
               if (i >= 100) return null
               const [x, y] = G(i)
               return { x, y, s: 32, role: i < KING.stalemate ? "crowd" : i < KING_SAVED ? "faint" : "lost", delay: i * 4 }
             },
+            notes: [
+              {
+                key: "king-key",
+                at: [0, VIEW + 6],
+                children: <Key items={[["ivory", "Saved: stalemate"], ["faint", "Saved: another draw"], ["lost", "Lost"], ["ghost", `${lit} in 100, a queen down`], ...(decision.king ? [["you", `You: ${decision.king.toLowerCase()}`]] : [])]} />,
+              },
+            ],
           }
         case "guess": {
-          const head = { title: "100 real games", sub: "A queen down · comparable players who continued" }
+          const head = { title: title("100 players at my level", "crowd", "queen down"), sub: "Played on" }
+          const label = "100 players at my level, queen down, played on"
           const fine = <p className={c("ch-stageFine")}>Each board is a real game, just after the queen was lost.</p>
           if (!asked) {
             // the reader's guess lights that many boards (in reading order)
             const n = guess
             return {
               head,
+              label,
               // (room under the boards for the key and the note: on a phone they keep their size)
               box: [0, 0, VIEW, VIEW + 130],
               board: { fen: GAMES.queen.fens[0], flip: false, at: "cell" },
@@ -679,12 +619,13 @@ export const Wrong = () => {
                 const lit = i < n
                 return { x, y, s: lit ? 54 : 0, r: 0.06, role: "youBoard", b: lit ? 1 : 0.32, bs: 50, fen: boards[i].fen, flip: boards[i].flip, delay: guessed ? 0 : fromMiddle(x, y) * 1.2 }
               },
-              notes: [{ key: "guess-key", at: [0, VIEW + 6], children: <><Key items={[["youBoard", "Your prediction"], ["boardDim", "Remaining games"]]} />{fine}</> }],
+              notes: [{ key: "guess-key", at: [0, VIEW + 6], children: <><Key items={[["youBoard", "Your guess"], ["boardDim", "The other games"]]} />{fine}</> }],
             }
           }
           const fold = settled
           return {
             head,
+            label,
             box: [0, 0, VIEW, VIEW + 130],
             atoms: i => {
               if (i >= 100) return null
@@ -695,56 +636,51 @@ export const Wrong = () => {
               }
               const [x, y] = G(i)
               const over = AFTER.get(i) < revealed
-              return { x, y, s: 0, b: over ? (b.saved ? 1 : 0.18) : 1, bs: 50, fen: over ? b.final : b.fen, flip: b.flip, delay: 0, title: `A player rated ${b.rating}${over ? `: ${b.saved ? "avoided defeat" : "lost"}, ${b.after} more moves` : ""}` }
+              return { x, y, s: 0, b: over ? (b.saved ? 1 : 0.18) : 1, bs: 50, fen: over ? b.final : b.fen, flip: b.flip, delay: 0, title: `A player rated ${b.rating}${over ? `: ${b.saved ? "saved" : "lost"}, ${b.after} more moves` : ""}` }
             },
             notes: [
               fold
-                ? { key: "guess-done", at: [0, VIEW + 6], children: <Key items={[["crowd", "Avoided defeat"], ["lost", "Lost"], ...(guessed ? [["youHollow", "Your guess"]] : [])]} /> }
-                : { key: "guess-play", at: [0, VIEW + 6], children: <><Key items={[["board", "Avoided defeat"], ["boardDim", "Lost"]]} />{fine}</> },
+                ? { key: "guess-done", at: [0, VIEW + 6], children: <Key items={[["crowd", "Saved"], ["lost", "Lost"], ...(guessed ? [["youHollow", "Your guess"]] : [])]} /> }
+                : { key: "guess-play", at: [0, VIEW + 6], children: <><Key items={[["board", "Saved"], ["boardDim", "Lost"]]} />{fine}</> },
             ],
           }
-      }
-        case "taleb":
-        case "payoff":
-          // the choice, as in the v2 prototype
+        }
+        // the same 100: resign now, or play on (the payoff and Taleb, one step; "The choice" kept, owner)
+        case "choice":
           return {
-            head: { title: "The choice", chips: [["dim", "Resign"], ["ivory", "Did not lose"], ["lost", "Lost anyway"], ...chose] },
-            num: { n: GAME_MIN, unit: `for ${lit} in 100 not losing` },
-            box: [10, 14, VIEW, 522],
+            head: { title: "The choice", sub: <><Who tone="crowd">The same 100</Who> · resign now, or play on?</> },
+            label: "The choice: the same 100, resign now or play on",
+            box: [10, 14, VIEW, 580],
             most: 0.95,
             atoms: i => {
               if (i >= 100) return null
               const p = CHOICE_PLACE[i]
               return { x: p.x, y: p.y, s: 17, role: p.kind === "lost" ? "lost" : "crowd", delay: p.j * 6 }
             },
+            notes: [{ key: "choice-key", at: [CH.resX, 540], children: <Key items={[["ring", "Resigned"], ["ivory", "Saved"], ["lost", "Lost anyway"], ...chose]} /> }],
           }
+        // the same players, by the other player's clock (players at her level only, owner 29 Nov)
         case "clock":
           return {
-            head: { title: "Every 100 games, by the other player’s clock", chips: [["ivory", "Did not lose"], ["lost", "Lost"]] },
-            num: { n: in100(E.clock[0].notLost), unit: "in 100, other player under a minute" },
-            box: [30, -6, 540, 628],
+            head: { title: title("Players at my level", "crowd", "queen down"), sub: "Played on · by the other player’s clock" },
+            label: "Players at my level, queen down, played on, by the other player's clock",
+            box: [30, -10, 590, 380],
             most: 0.95,
             atoms: () => null,
+            notes: [{ key: "clock-key", at: [40, 344], children: <Key items={[["ivory", "Saved"], ["lost", "Lost"]]} /> }],
           }
-        case "levels": {
-          const R = E.levels
-          const mine = R.find(r => r.band === E.level.band)
-          const rows = R.length + (you && you.cases ? 1 : 0)
-          return {
-            box: [0, -44, VIEW, LV.y(rows) + 14],
-            most: 0.95,
-            head: { title: "By rating, every lost queen", chips: [["dim", "Gave up at once"], ["lost", "Played on, lost"], ["ivory", "Played on, did not lose"], ...(you ? [["you", "You"]] : [])] },
-            num: { n: mins(mine.gameSec / 60), unit: `for ${in100(mine.savedOfOn)} in 100 at my level` },
-            atoms: () => null,
-          }
-        }
-        // "And that's me." (and her last words over it); "And that's you."
+        // every 100 times: her and players at her level (and her last words over her strips);
+        // the reader's own, beside hers
         case "mine":
         case "you":
         case "yours": {
           const me = kind !== "yours"
+          const yourV = you?.cases ? per100({ gave: you.resigned + you.left, lost: you.on - you.saved, saved: you.saved }) : null
           return {
-            head: { title: me ? "And that’s me." : "And that’s you.", sub: "" },
+            head: me
+              ? { title: <><Who tone="me">Me</Who> and <Who tone="crowd">players at my level</Who></>, sub: "Every 100 times" }
+              : { title: <Who tone="you">You</Who>, sub: yourV ? "Every 100 times, a queen down" : "A queen down, at move 9" },
+            label: me ? "Me and players at my level, every 100 times" : "You",
             box: [0, 0, VIEW, 470],
             align: "start",
             most: 0.95,
@@ -755,13 +691,13 @@ export const Wrong = () => {
                 at: [0, 0],
                 w: VIEW,
                 children: me ? (
-                  <Ledger who="me" rows={HER_ROWS} />
-                ) : you?.cases ? (
-                  <Ledger who="you" rows={[{ name: "A queen down", cases: you.cases, on: you.on, saved: you.saved }]} />
+                  <Ledger sections={LEDGER_ME} quiet={kind === "you"} keyItems={KEY_ME} />
+                ) : yourV ? (
+                  <Ledger sections={[{ name: "A queen down", rows: [{ who: "you", label: "You", v: yourV }, { who: "me", label: "Me", v: L.me.queen }] }]} keyItems={KEY_YOU} />
                 ) : (
-                  <div className={c("ch-ledger")} data-who="you">
+                  <div className={c("ch-ledger")}>
                     <section>
-                      <h3>A queen down, at move 9</h3>
+                      <h3>At move 9, you said</h3>
                       <p className={c("ch-ledgerChoice")}>{decision.queen}</p>
                     </section>
                   </div>
@@ -777,7 +713,7 @@ export const Wrong = () => {
     const on = k => kind === k
     out.labels = (
       <>
-        <Labels on={on("payoff") || on("taleb")}>
+        <Labels on={on("choice")}>
           <ChoiceLabels />
         </Labels>
         <Labels on={on("clock")}>
@@ -786,8 +722,9 @@ export const Wrong = () => {
         <Labels on={on("guess") && asked && settled && guessed}>
           <Ring guess={guess} at={G} r={24} />
         </Labels>
-        <Labels on={on("levels")}>
-          <LevelLabels you={you} />
+        {/* the queen's 13, dashed over the lone kings: "more" is something you see */}
+        <Labels on={on("kingCrowd")}>
+          <Ghost n={lit} />
         </Labels>
       </>
     )

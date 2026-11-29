@@ -195,7 +195,7 @@ export const YouOnChessCom = ({ where }) => {
   const status = found ? "" : say(state)
   const games =
     reading.kind === "done"
-      ? reading.games == null ? "–" : reading.games.toLocaleString("en-GB")
+      ? reading.games == null ? "–" : String(reading.games)
       : "…"
   const gamesLabel =
     reading.kind === "done"
@@ -246,7 +246,7 @@ export const YouOnChessCom = ({ where }) => {
             <dl className={c("ch-youStats")}>
               <div>
                 <dt>Rapid rating</dt>
-                <dd>{state.rapid.rating.toLocaleString("en-GB")}</dd>
+                <dd>{state.rapid.rating}</dd>
               </div>
               <div role="status" data-kind={reading.kind}>
                 <dt>{gamesLabel}</dt>
@@ -269,7 +269,7 @@ export const YouOnChessCom = ({ where }) => {
           </button>
         </div>
         <p id={`${id}-note`} className={c("ch-youNote")} hidden={!told}>
-          Read from Chess.com’s public data, in your browser. Nothing is sent to this site or saved: it’s gone when you close the page. Any public username works. It reads your rapid games of the last 12 months (up to 1,000: a few megabytes) to count your lost queens and your dimensions later.
+          Read from Chess.com’s public data, in your browser. Nothing is sent to this site or saved: it’s gone when you close the page. Any public username works. It reads your rapid games of the last 12 months (up to 1000: a few megabytes) to count your lost queens and your dimensions later.
         </p>
       </form>
     </section>
@@ -376,8 +376,8 @@ const sayDials = (state, month) => {
       return ""
     case "few":
       return state.games
-        ? `Only ${state.games} rated ten-minute games in your last 12 months on Chess.com: the dimensions need ${MIN_DIALS}.`
-        : "No rated ten-minute games in your last 12 months on Chess.com, so no dimensions to draw."
+        ? `Only ${state.games} rated 10-minute games in your last 12 months on Chess.com: the dimensions need ${MIN_DIALS}.`
+        : "No rated 10-minute games in your last 12 months on Chess.com, so no dimensions to draw."
     case "missing":
       return `Chess.com has no games for “${state.username}”.`
     case "busy":

@@ -249,8 +249,6 @@ What happens when you don't give up?
 
 While playing, I kept noticing the same thing: an opponent loses their queen and they resign, instantly.
 
-The queen is the most powerful piece on the board. Once it was gone, almost half of my opponents gave up straight away.
-
 <!--step:wrong-decide-->
 
 Now it's you.
@@ -258,7 +256,7 @@ Now it's you.
 <!--step:wrong-decide-facts-->
 
 Move 9. Playing White.\
-Your queen is gone. The engine thinks you are lost.
+Your queen is gone. The engine thinks you lost.
 
 <!--step:wrong-decide-ask-->
 
@@ -272,13 +270,13 @@ Later on, it was my opponent who resigned.
 
 <!--step:wrong-guess-->
 
-One game, though.
+1 game, though.
 
 What happens if we look at 100?
 
 <!--step:wrong-guess-ask-->
 
-How many do you think avoided defeat?
+How many do you think were saved?
 
 <!--step:wrong-play-->
 
@@ -292,31 +290,19 @@ Every one needed a mistake by the other player.
 
 Resigning costs about 8 rating points, every time. Playing on costs the same 8 points at worst, because by now the loss is already there.
 
-<!--step:wrong-taleb-->
-
 Everything above that line is a chance. The writer Nassim Taleb calls this optionality: a small, known downside, and an upside you keep for free.
 
-In chess the upside is small too, a draw or a win. But staying costs only time: about 13 more moves.
+In chess the upside is small too, a draw or a win. But staying costs only time: about 3 minutes.
 
 <!--step:wrong-clock-->
 
 One thing changes the odds more than anything else: the other player's clock.
 
-From 16 in 100 to 51 in 100, for players under 800.
-
-<!--step:wrong-levels-->
-
-The stronger the player, the more often they resign: half of them above 2000.
-
-Yet those strong players who stay are the most likely to be saved: 28%, against 13% at 1000–1199.
+And the stronger the opponent, the fewer mistakes there are to wait for.
 
 <!--step:wrong-mine-->
 
 But am I any better at coming back?
-
-<!--step:wrong-mine-note-->
-
-Queen-down games where I played on, compared with players in the same situations: the same rating, stage of the game, clocks and material.
 
 <!--step:wrong-mine-end-->
 
@@ -332,11 +318,11 @@ Lost your queen on Chess.com too? Here is how often, and what you did next.
 
 <!--step:wrong-king-->
 
-Another time, I was left with only my king, and three pawns were walking towards the end of the board.
+Another time, I was left with only my king, and 3 pawns were walking towards the end of the board.
 
 <!--step:wrong-outcome-king-->
 
-All three pawns became queens. Eighteen moves later, my king had nowhere left to go: stalemate.
+All 3 pawns became queens. Later on, my king had nowhere left to go: stalemate.
 
 <!--step:wrong-king-ask-->
 
@@ -344,9 +330,9 @@ With only the king left, do more or fewer players save the game than the 13 in 1
 
 <!--step:wrong-king-crowd-->
 
-More: 27 in 100 did not lose. None of them won; a king alone cannot. Every one was the other player not finishing: a stalemate, a clock, the last piece taken.
+More: 27 in 100 were saved. None of them won; a king alone cannot. Every one was the other player not finishing: a stalemate, a clock, the last piece taken.
 
-A queen down, half the saves are yours; a king alone, all are theirs.
+A queen down, you can still win it back. A king alone, you can only wait and except for the stalemate.
 
 <!--step:wrong-you-->
 
@@ -373,12 +359,12 @@ How often a move is made in under two seconds. Deep thinkers rarely; blitz think
 <!--step:choose-persistence-->
 
 **Persistence.**\
-Of the games lost, how many are played to the end instead of resigned.
+Of the games lost, how many are played to the end instead of given up. You know this one.
 
 <!--step:choose-habit-->
 
 **Habit.**\
-How often the same first three moves come back. Explorers vary; creatures of habit repeat.
+How often the same first 3 moves come back. Explorers vary; creatures of habit repeat.
 
 <!--step:choose-all-->
 
@@ -388,63 +374,63 @@ I'm further from typical than 96 in 100 players at my level.
 
 So could a stranger recognise a player from their games alone? Here's the game.
 
-Take one player: sixty of their ten-minute games.
+Take 1 player: 60 of their 10-minute games.
 
 <!--step:choose-split-->
 
-Thirty are what we know about them: they make the player's card, the four dimensions.
+30 are what we know about them: they make the player's card, the 4 dimensions.
 
-The other thirty are hidden.
+The other 30 are hidden.
 
 <!--step:choose-lineup-->
 
-From the hidden games we draw a few: the mystery games. Nine other players of the same level join, with their own cards.
+From the hidden games we draw a few: the mystery games. 9 other players of the same level join, with their own cards.
 
-Picking blind, you'd be right one time in ten.
+Picking blind, you'd be right 1 time in 10.
 
 <!--step:choose-round-1-->
 
-Your turn, with a new mystery player and nine new cards. From **one game**, which card is theirs?
+Your turn, with a new mystery player and 9 new cards. From **1 game**, which card is theirs?
 
-The computer picks too: it adds up the gaps on the four dimensions and takes the smallest.
+<!--step:choose-round-1-how-->
+
+The computer picks too: it adds up the gaps on the 4 dimensions and takes the smallest.
 
 <!--step:choose-round-10-->
 
-The same player, from **ten games**.
+The same player, from **10 games**.
 
-One game left two dimensions blank: a game that wasn't lost says nothing about giving up, and one opening is not yet a habit.
+<!--step:choose-round-10-how-->
+
+1 game left 2 dimensions blank: a game that wasn't lost says nothing about giving up, and 1 opening is not yet a habit.
 
 <!--step:choose-round-30-->
 
-And from **thirty**.
-
-The more games, the less one odd game pulls the dimensions around.
+And from **30**.
 
 <!--step:choose-play-->
 
 Play again, with players drawn at random.
 
-These aren't chosen to work: sometimes even thirty games aren't enough.
+These aren't chosen to work: sometimes even 30 games aren't enough.
 
 <!--step:choose-curve-->
 
-The computer played this game 41,280 times.
-
-From one game, it finds the right player 19 times in 100, barely better than a blind pick. From thirty, 58.
+From 1 game, it barely beats a blind pick. From 30, it finds the right player 58 times in 100.
 
 <!--step:choose-me-->
 
-Me: 29 from one game, 89 from thirty.
+Me: 89, from 30.
 
 The further from typical, the sooner you're found.
 
 <!--step:choose-findme-->
 
-You've seen my dimensions. Find me: five of my games, nine players of my level, and me.
+You've seen my dimensions. Find me: 5 of my games, 9 players of my level, and me.
 
 <!--step:choose-findyou-->
 
-Now you. Thirty of your games make your card; five others are the mystery. Can you find yourself among nine players of your level?
+Now you. 30 of your games make your card; 5 others are the mystery. Can you find yourself among 9 players of your level?
 
 <!--step:choose-you-->
 
@@ -458,7 +444,7 @@ And I wasn't playing like me.
 
 <!--step:choose-disguise-->
 
-But I can play the game with my London games. From one, the computer can't find me at all: 10 in 100, a blind pick. From thirty, 42, and only through my persistence and my habits. Never through contact, the attacker he named.
+But I can play the game with my London games. From 30, 42, and only through my persistence and my habits. Never through contact, the attacker he named.
 
 <!--step:hub-title-->
 
@@ -470,11 +456,11 @@ But I can play the game with my London games. From one, the computer can't find 
 
 <!--step:hub-when-things-go-wrong-->
 
-**I play on.** A queen down, 102 times out of 108. I saved 14.
+**I play on.** 94 times in 100, a queen down. Not better at coming back. Just still there.
 
 <!--step:hub-what-we-choose-->
 
-**Recognisable, even in disguise.** Further from typical than 96 in 100 players at my level: from thirty games, a stranger finds me 89 times in 100. From my London games, 42, and never through contact.
+**Recognisable, even in disguise.** Further from typical than 96 in 100 players at my level: from 30 games, a stranger finds me 89 times in 100. From my London games, 42, and never through contact.
 
 <!--step:ending-title-->
 
@@ -506,15 +492,15 @@ Is yours still there?
 
 ### Method and data
 
-- **Games.** Chess.com's public data: my 2,007 games (to 15 November 2026), and the games of a random sample of 12,000 players, July to September 2026 (4.65 million). No other player is named; the strangers of Part II and how I picture them are invented.
-- **Time in games.** Minutes a day from each game's recorded start and end, smoothed over about ten days. The social media line is my own rough estimate, not a measurement.
-- **Rapid and bullet.** July–September median ratings of 1,388 players with at least 20 games in each.
-- **Pace in rapid.** My 267 ten-minute games in July–September, compared with 1,252 players within 100 points of my median rapid rating, each with at least 20 such games. For each game lasting at least 10 moves, seconds used divided by moves played; then the median across games for each player. My 5.0 seconds against a peer median of 7.7; faster than 92.6% of peers, rounded to 93%.
+- **Games.** Chess.com's public data: my 2087 games to 28 November 2026 (some charts were made with those to 15 November), and the games of a random sample of 12000 players, July to September 2026 (4.65 million). No other player is named; the strangers of Part II and how I picture them are invented.
+- **Time in games.** Minutes a day from each game's recorded start and end, smoothed over about 10 days. The social media line is my own rough estimate, not a measurement.
+- **Rapid and bullet.** July–September median ratings of 1388 players with at least 20 games in each.
+- **Pace in rapid.** My 267 10-minute games in July–September, compared with 1252 players within 100 points of my median rapid rating, each with at least 20 such games. For each game lasting at least 10 moves, seconds used divided by moves played; then the median across games for each player. My 5.0 seconds against a peer median of 7.7; faster than 92.6% of peers, rounded to 93%.
 - **Usernames.** Names sorted into groups by 47 hand-checked rules; each group's ratings set against a typical opponent's, with 95% ranges from resampling.
-- **Losing the queen.** Every rapid game of the sample (and 1 in 5 blitz and bullet games): the first queen lost from an even position, counted by material, 389,170 cases; a Stockfish 19 check (depth 12) on 1 in 45 found 96% of them lost. Rating points are Chess.com's usual ±8 between equal ratings, adjusted for the rating gap. My own games (and my opponents') are counted by the same rules: rapid, to 15 November.
-- **Only the king left.** All 4.65 million games: 337,234 in which one side had only its king left and the other could still checkmate. My own: rapid games.
-- **The four dimensions.** Ten-minute rapid games of at least 20 half-moves. Contact: the share of moves 5 to 25 that check, capture or directly threaten a piece. Pace: the share of moves from move 8 made in under 2 seconds with at least a minute on the clock. Persistence: the share of lost games not ended by resigning or leaving. Habit: the share of games in a player's most common first three moves, per colour, in draws of 30 games. Mine are from my games since 23 March 2026, against the 1,635 sample players rated 600–900 with at least 30 such games.
-- **The game.** 5,160 sample players with at least 60 ten-minute games: 30 at random describe them, the mystery games come from the other 30. Ten players within 75 rating points; the computer picks the smallest distance across the four dimensions, each measured against all players' spread; 8 trials per player for each number of games (41,280 in all). Mine: 3,000 trials each, from my games since 23 March, and from my 157 London-months games (1 February to 23 March). The first lineup shown was chosen to show the idea; the others are drawn at random.
-- **Your dimensions.** If you put your games in, the same rules run in your browser on your rated ten-minute games among your last 12 months' rapid games (up to 1,000; at least 30 needed). "Your level" is the sample players within 150 rating points of your average rating in those games (wider where players are few). "Find you" draws 30 of your games for your card and 5 others as the mystery, among nine players within 75 points, not chosen to work. Your line is 1,000 trials at each number of games, as far as your games allow (30 for the card, plus the mystery games). The port to the browser was checked against my games, game by game.
+- **Losing the queen.** Every rapid game of the sample: the first queen lost from an even position, 300664 cases, each checked by Stockfish 19 (depth 12); a case counts when the engine says lost (−5 or worse), 96 in 100 of them. "Saved" = won or drew; "gave up" = resigned or left the game. "Players at my level" = rated 600–799. The other player's clock is read when the queen was lost. Rating points are Chess.com's usual ±8 between equal ratings, adjusted for the rating gap. My own games by the same rules: 105, rapid, to 15 November; my opponents' are counted by material.
+- **Only the king left.** All 4.65 million games: 337234 in which one side had only its king left and the other could still checkmate. My own: rapid games.
+- **The 4 dimensions.** 10-minute rapid games of at least 20 half-moves. Contact: the share of moves 5 to 25 that check, capture or directly threaten a piece. Pace: the share of moves from move 8 made in under 2 seconds with at least a minute on the clock. Persistence: the share of lost games not ended by resigning or leaving. Habit: the share of games in a player's most common first three moves, per colour, in draws of 30 games. Mine are from my games since 23 March 2026, against the 1635 sample players rated 600–900 with at least 30 such games.
+- **The game.** 5160 sample players with at least 60 games of 10 minutes: 30 at random describe them, the mystery games come from the other 30. 10 players within 75 rating points; the computer picks the smallest distance across the four dimensions, each measured against all players' spread; 8 trials per player for each number of games (41280 in all). Mine: 3000 trials each, from my games since 23 March, and from my 157 London-months games (1 February to 23 March). The first lineup shown was chosen to show the idea; the others are drawn at random.
+- **Your dimensions.** If you put your games in, the same rules run in your browser on your rated 10-minute games among your last 12 months' rapid games (up to 1000; at least 30 needed). "Your level" is the sample players within 150 rating points of your average rating in those games (wider where players are few). "Find you" draws 30 of your games for your card and 5 others as the mystery, among nine players within 75 points, not chosen to work. Your line is 1000 trials at each number of games, as far as your games allow (30 for the card, plus the mystery games). The port to the browser was checked against my games, game by game.
 
 <!--/story-->

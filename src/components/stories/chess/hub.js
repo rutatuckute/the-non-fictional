@@ -46,7 +46,9 @@ const yours = (id, said) => {
 const FIRST = { "when-things-go-wrong": "wrong-observation", "what-we-choose": "choose-question" }
 // A recap between two questions holds the screen for GATE - 1 screens: about one to
 // read it, then the next question opens, ending as the hold does.
-const GATE = 3.6
+// (review, 29 Nov: no empty screen between a recap and the next question; was 3.6, and
+// the recap left at 0.6–0.95 while the next name came only at about 1.5)
+const GATE = 3.2
 const GLIDE_AT = GATE - 1 - UNPINS
 
 // When a question ends, the questions answered so far come back: each board comes
@@ -57,7 +59,7 @@ const GLIDE_AT = GATE - 1 - UNPINS
 // back up, and the next question's board comes down from its place to open it
 // (opening.js).
 const ARRIVE = [0.95, 0.45] // the boards come down as the recap's first row rises from 95% of the screen to 45%
-const LEAVE = [0.6, 0.95] // and goes back up over these screens of the hold
+const LEAVE = [0.7, 1.0] // and goes back up over these screens of the hold, as the next question's board comes down
 
 export const Hub = ({ upto }) => {
   const said = useReader()
