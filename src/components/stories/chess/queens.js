@@ -18,6 +18,11 @@
 //   abandoned, or lost on time with a minute or more left, within 5 half-moves
 //   = left; anything else = played on. Saved = won, drew or stalemate.
 // Rapid games only, standard chess from the usual start, as the sample's.
+// And the lone king (lone_king.py, ideas_build.lone_decide; owner, 29 Nov: the
+// reader's own lone kings beside hers): the first moment one side has only its
+// king left while the other can still mate (a queen, a rook, a pawn, or two minor
+// pieces); gave up = resigned or left within 5 half-moves; saved = won, drew or
+// stalemate.
 
 import { USERNAME } from "./chesscom.js"
 
@@ -192,6 +197,46 @@ export const queenCase = (moves, clocks) => {
   return null
 }
 
+// ── One game: the first time a side is left with only its king (lone_king.case),
+// kept when the other side can still mate; null otherwise.
+export const kingCase = (moves, clocks) => {
+  const board = startBoard()
+  const n = moves.length
+  const lastClock = (white, upto) => {
+    for (let k = Math.min(upto, n - 1); k >= 0; k--) if ((k % 2 === 0) === white && clocks[k] != null) return clocks[k]
+    return null
+  }
+  for (let i = 0; i < n; i++) {
+    if (!play(board, moves[i])) return null
+    const has = { true: { q: 0, r: 0, b: 0, n: 0, p: 0, any: 0 }, false: { q: 0, r: 0, b: 0, n: 0, p: 0, any: 0 } }
+    for (const p of board) {
+      if (!p) continue
+      const kind = p.toLowerCase()
+      if (kind === "k") continue
+      const side = has[p === p.toUpperCase()]
+      side[kind] += 1
+      side.any += 1
+    }
+    const bareW = !has.true.any
+    const bareB = !has.false.any
+    if (bareW && bareB) return null // both bare: a dead draw, not a rescue
+    if (bareW || bareB) {
+      const white = bareW
+      const o = has[!white]
+      const canMate = o.q > 0 || o.r > 0 || o.p > 0 || o.b + o.n >= 2
+      return canMate ? { white, ply: i + 1, after: n - (i + 1), clock: lastClock(white, i) } : null
+    }
+  }
+  return null
+}
+// What the lone king's side did, and how it ended (ideas_build.lone_decide).
+export const kingClassify = (lone, result) => {
+  const early = lone.after <= 5
+  const gave = early && (result === "resigned" || result === "abandoned" || (result === "timeout" && (lone.clock ?? 0) >= 60))
+  const end = result === "win" ? "won" : result === "stalemate" ? "stalemate" : DRAWS.has(result) ? "drew" : "lost"
+  return { decision: gave ? "gave" : "on", end, saved: end !== "lost" }
+}
+
 // What the player who lost the queen did, and how it ended (ideas_build.classify).
 export const classify = (lost, result) => {
   const early = lost.after <= 5
@@ -218,6 +263,31 @@ export const readGame = (game, username, rapid = true) => {
   if (!lost || lost.white !== white) return null
   const me = white ? game.white : game.black
   return { ...lost, ...classify(lost, me.result), rating: me.rating, result: me.result }
+}
+
+// The reader's own lone king in a game, classified, or null.
+export const readKing = (game, username, rapid = true) => {
+  if (!game || game.rules !== "chess" || (rapid && game.time_class !== "rapid")) return null
+  if (game.initial_setup && game.initial_setup !== START) return null
+  const white = String(game.white?.username || "").toLowerCase() === username.toLowerCase()
+  const black = String(game.black?.username || "").toLowerCase() === username.toLowerCase()
+  if (white === black) return null
+  const moves = typeof game.tcn === "string" ? decode(game.tcn) : null
+  if (!moves) return null
+  const lone = kingCase(moves, clocksOf(game.pgn))
+  if (!lone || lone.white !== white) return null
+  const me = white ? game.white : game.black
+  return { ...lone, ...kingClassify(lone, me.result), rating: me.rating }
+}
+export const tallyKing = cases => {
+  const on = cases.filter(x => x.decision === "on")
+  return {
+    cases: cases.length,
+    gave: cases.length - on.length,
+    on: on.length,
+    saved: on.filter(x => x.saved).length,
+    stalemate: on.filter(x => x.end === "stalemate").length,
+  }
 }
 
 // The reader's counts, from their cases; `byLevel` is wrong-paths.json's
@@ -315,12 +385,16 @@ export const countQueens = async (typed, byLevel, signal, onMonth = () => {}) =>
   if (read.kind !== "ok") return { kind: read.kind, username: read.username }
   const { username, games, since } = read
   const cases = []
+  const kings = []
   for (const game of games) {
     const found = readGame(game, username)
     if (found) cases.push(found)
+    const lone = readKing(game, username)
+    if (lone) kings.push(lone)
   }
   if (!games.length) return { kind: "none", username }
   const counts = tally(cases, byLevel)
-  if (counts.cases < MIN_CASES) return { kind: "few", username, games: games.length, cases: counts.cases }
-  return { kind: "counted", username, games: games.length, since, ...counts }
+  const king = tallyKing(kings)
+  if (counts.cases < MIN_CASES) return { kind: "few", username, games: games.length, cases: counts.cases, king }
+  return { kind: "counted", username, games: games.length, since, ...counts, king }
 }

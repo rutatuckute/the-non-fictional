@@ -1873,6 +1873,8 @@
 .ch-guessVs [data-tone="ink"] b { color: var(--ink); }
 .ch-story .ch-yoursSaid mark { color: #0c1a0e; }
 .ch-story .ch-mineEnd { margin-top: 1.1em; }
+/* My level / Your level, under the words of the charts it changes (owner, 29 Nov) */
+.ch-story .ch-levelSwitch { margin-top: 14px; }
 @media (max-width: 40rem) {
   .ch-ledger section { margin-bottom: 10px; padding-bottom: 10px; }
   .ch-ledgerRow { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; margin: 6px 0; }
