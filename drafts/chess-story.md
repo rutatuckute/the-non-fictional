@@ -332,7 +332,7 @@ With only the king left, do more or fewer players save the game than the 13 in 1
 
 More: 27 in 100 were saved. None of them won; a king alone cannot. Every one was the other player not finishing: a stalemate, a clock, the last piece taken.
 
-A queen down, you can still win it back. A king alone, you can only wait and except for the stalemate.
+A queen down, you can still win it back. A king alone, you can only wait and expect the stalemate.
 
 <!--step:wrong-you-->
 
@@ -368,7 +368,7 @@ How often the same first 3 moves come back. Explorers vary; creatures of habit r
 
 <!--step:choose-all-->
 
-I'm further from typical than 96 in 100 players at my level.
+I'm further from typical than almost anyone at my level.
 
 <!--step:choose-games-->
 
@@ -416,11 +416,11 @@ These aren't chosen to work: sometimes even 30 games aren't enough.
 
 <!--step:choose-curve-->
 
-From 1 game, it barely beats a blind pick. From 30, it finds the right player 58 times in 100.
+From 1 game, it barely beats a blind pick. From 30, it finds the right player more often than not.
 
 <!--step:choose-me-->
 
-Me: 89, from 30.
+Me: almost every time.
 
 The further from typical, the sooner you're found.
 
@@ -444,7 +444,7 @@ And I wasn't playing like me.
 
 <!--step:choose-disguise-->
 
-But I can play the game with my London games. From 30, 42, and only through my persistence and my habits. Never through contact, the attacker he named.
+But I can play the game with my London games. From 30, less than half the time, and only through my persistence and my habits. Never through contact, the attacker he named.
 
 <!--step:hub-title-->
 
@@ -456,7 +456,7 @@ But I can play the game with my London games. From 30, 42, and only through my p
 
 <!--step:hub-when-things-go-wrong-->
 
-**I play on.** 94 times in 100, a queen down. Not better at coming back. Just still there.
+**I play on.** 95 times in 100, a queen down. Not better at coming back. Just still there.
 
 <!--step:hub-what-we-choose-->
 
@@ -497,7 +497,7 @@ Is yours still there?
 - **Rapid and bullet.** July–September median ratings of 1388 players with at least 20 games in each.
 - **Pace in rapid.** My 267 10-minute games in July–September, compared with 1252 players within 100 points of my median rapid rating, each with at least 20 such games. For each game lasting at least 10 moves, seconds used divided by moves played; then the median across games for each player. My 5.0 seconds against a peer median of 7.7; faster than 92.6% of peers, rounded to 93%.
 - **Usernames.** Names sorted into groups by 47 hand-checked rules; each group's ratings set against a typical opponent's, with 95% ranges from resampling.
-- **Losing the queen.** Every rapid game of the sample: the first queen lost from an even position, 300664 cases, each checked by Stockfish 19 (depth 12); a case counts when the engine says lost (−5 or worse), 96 in 100 of them. "Saved" = won or drew; "gave up" = resigned or left the game. "Players at my level" = rated 600–799. The other player's clock is read when the queen was lost. Rating points are Chess.com's usual ±8 between equal ratings, adjusted for the rating gap. My own games by the same rules: 105, rapid, to 15 November; my opponents' are counted by material.
+- **Losing the queen.** Every rapid game of the sample: the first queen lost from an even position, 300664 cases, each checked by Stockfish 19 (depth 12); a case counts when the engine says lost (−5 or worse), 96 in 100 of them. "Saved" = won or drew; "gave up" = resigned or left the game. "Players at my level" = rated 600–799. The other player's clock is read when the queen was lost. Rating points are Chess.com's usual ±8 between equal ratings, adjusted for the rating gap. My own games by the same rules: 111, rapid, to 28 November; my opponents' (105, to 28 November) are counted by material and shown per 100.
 - **Only the king left.** All 4.65 million games: 337234 in which one side had only its king left and the other could still checkmate. My own: rapid games. Yours, if you give your username: your rapid games of the last 12 months, by the same rule, counted in your browser. "Your level" in this part is the rating band of your current rapid rating (under 400, 400–599, 600–799, 800–999, 1000–1199, 1200–1499, 1500–1999, 2000+), with the same engine-checked numbers as mine.
 - **The 4 dimensions.** 10-minute rapid games of at least 20 half-moves. Contact: the share of moves 5 to 25 that check, capture or directly threaten a piece. Pace: the share of moves from move 8 made in under 2 seconds with at least a minute on the clock. Persistence: the share of lost games not ended by resigning or leaving. Habit: the share of games in a player's most common first three moves, per colour, in draws of 30 games. Mine are from my games since 23 March 2026, against the 1635 sample players rated 600–900 with at least 30 such games.
 - **The game.** 5160 sample players with at least 60 games of 10 minutes: 30 at random describe them, the mystery games come from the other 30. 10 players within 75 rating points; the computer picks the smallest distance across the four dimensions, each measured against all players' spread; 8 trials per player for each number of games (41280 in all). Mine: 3000 trials each, from my games since 23 March, and from my 157 London-months games (1 February to 23 March). The first lineup shown was chosen to show the idea; the others are drawn at random.

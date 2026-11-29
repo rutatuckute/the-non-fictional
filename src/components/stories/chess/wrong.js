@@ -630,7 +630,8 @@ export const Wrong = () => {
           const o = OG
           const grid = OB.cell * 10
           return {
-            head: { title: title("My opponents", "crowd", "queen down"), sub: `${o.cases} games` },
+            // (per 100: her opponents' queens since the refresh are more than 100, owner 29 Nov)
+            head: { title: title("My opponents", "crowd", "queen down"), sub: "Every 100 times" },
             label: "My opponents, queen down",
             box: [0, 0, VIEW, grid + 60],
             most: 0.95,

@@ -51,8 +51,8 @@ const HIGHLIGHTS = {
 
   "choose-split": [["30 are what we know about them", "crowd"], ["The other 30 are hidden", "hollow"]],
   "choose-round-1": [["which card is theirs?", "you"]],
-  "choose-curve": [["58 times in 100", "other"]],
-  "choose-me": [["89, from 30", "me"]],
+  "choose-curve": [["more often than not", "other"]],
+  "choose-me": [["almost every time", "me"]],
   "choose-findme": [["Find me", "me"]],
   "choose-findyou": [["Now you", "you"]],
   "choose-disguise": [["my London games", "meFaint"]],
