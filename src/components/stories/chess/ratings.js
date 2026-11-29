@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { c, PinSteps, stepBox, stepLine } from "./parts"
+import { c, PinSteps, stepBox, stepLine, useNarrow } from "./parts"
 import { useFollow, useStill } from "./follow"
 import data from "./ratings.json"
 import pace from "./pace.json"
@@ -65,7 +65,35 @@ const useCamera = (goal, immediate, automatic) => {
 
 // These players retain their identity and world coordinates throughout both zooms.
 // Memoization keeps 1,388 marks out of the per-frame React reconciliation work.
-const RatingCloud = React.memo(function RatingCloud({ dot, yours }) {
+// Compact charts keep every data point, batched into paths by appearance.
+// Thousands of separately styled SVG nodes cost far more than the same marks
+// in a handful of paths, especially when entering a new chart on a phone.
+const dotPath = (x, y, rx, ry = rx) => {
+  const n = value => value.toFixed(2)
+  return `M${n(x - rx)},${n(y)}a${n(rx)},${n(ry)} 0 1 0 ${n(rx * 2)},0a${n(rx)},${n(ry)} 0 1 0 ${n(-rx * 2)},0z`
+}
+const BatchedDots = ({ points }) => {
+  const groups = new Map()
+  for (const { x, y, r, ry, opacity = 0.7, tone = "plain" } of points) {
+    if (!opacity) continue
+    const key = `${tone}:${opacity}`
+    const group = groups.get(key) || { tone, opacity, d: [] }
+    group.d.push(dotPath(x, y, r, ry))
+    groups.set(key, group)
+  }
+  const fill = tone => tone === "kept" ? "none" : tone === "me" ? "var(--thread)" : tone === "you" ? "var(--form-data)" : "var(--them)"
+  return <g data-point-count={points.length}>
+    {[...groups].map(([key, g]) => <path key={key} d={g.d.join("")} fill={fill(g.tone)} opacity={g.opacity}
+      stroke={g.tone === "kept" ? "var(--rule-strong)" : undefined} strokeWidth={g.tone === "kept" ? 1 : undefined} />)}
+  </g>
+}
+
+const RatingCloud = React.memo(function RatingCloud({ dot, yours, compact, rx, ry, highlight }) {
+  if (compact) return <g className={c("ch-ratingPeers")}><BatchedDots points={S.points.map(([rapid, bullet]) => ({
+    x: rapid, y: -bullet, r: rx, ry,
+    opacity: highlight === "lower" ? bullet < rapid ? 0.95 : 0.18
+      : highlight === "near" || highlight === "yours" ? Math.abs(rapid - (highlight === "yours" ? yours : S.me[0])) <= 100 ? 0.9 : 0.2 : 0.65,
+  }))} /></g>
   return <g className={c("ch-ratingPeers")}>
     {S.points.map(([rapid, bullet], i) => LINKED_SCATTER.has(i) ? null : <use key={i} href={`#${dot}`} x={rapid} y={-bullet}
       data-lower={bullet < rapid} data-near={Math.abs(rapid - S.me[0]) <= 100}
@@ -117,7 +145,8 @@ const packSeconds = (all, width, left, right, top, bottom) => {
   return { radius, points: points.map(q => ({ ...q, y: centre + (q.y - centre) * compression })) }
 }
 // The players at the reader's level, drawn in place of mine while "Your level" is on.
-const YourPaceCloud = React.memo(function YourPaceCloud({ swarm, mine }) {
+const YourPaceCloud = React.memo(function YourPaceCloud({ swarm, mine, compact, highlight }) {
+  if (compact) return <BatchedDots points={swarm.points.map(q => ({ ...q, r: swarm.radius, opacity: highlight ? q.seconds > mine ? 1 : 0.3 : 0.7 }))} />
   return <g className={c("ch-paceCloud")}>
     {swarm.points.map(q => <circle key={q.index} cx={q.x} cy={q.y} r={swarm.radius} data-slower={q.seconds > mine} />)}
   </g>
@@ -129,7 +158,12 @@ const crowdStyle = (target, x, y, i) => target ? {
   transform: `translate(${(target.x - x).toFixed(2)}px, ${(target.y - y).toFixed(2)}px)`,
   opacity: target.opacity, transitionDelay: `${(i * 37) % 420}ms`,
 } : undefined
-const PaceCloud = React.memo(function PaceCloud({ swarm, targets }) {
+const PaceCloud = React.memo(function PaceCloud({ swarm, targets, compact, highlight }) {
+  if (compact) return <BatchedDots points={swarm.points.map(q => ({
+    x: targets?.[q.index]?.x ?? q.x, y: targets?.[q.index]?.y ?? q.y,
+    r: targets?.[q.index]?.r ?? swarm.radius, tone: targets?.[q.index]?.tone,
+    opacity: targets?.[q.index]?.opacity ?? (highlight ? q.seconds > pace.me.seconds ? 1 : 0.3 : 0.7),
+  }))} />
   return <g className={c("ch-paceCloud")} data-crowd={targets ? "true" : undefined}>
     {swarm.points.filter(q => q.scatterIndex === null).map(q => {
       const t = targets?.[q.index]
@@ -163,6 +197,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   const [view, setView] = React.useState(null)
   const [keyboard, setKeyboard] = React.useState(false)
   const still = useStill()
+  const compactScroll = useNarrow()
   const id = React.useId().replace(/:/g, "")
   const you = readerGap(useReader().chesscom)
   // the reader's pace and resigning, from the games read at the hinge (you-say.js)
@@ -195,7 +230,9 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
     let current = 0
     nodes.forEach((node, index) => { if (node && stepBox(node).getBoundingClientRect().top < line) current = index })
     if (!current) return 0
-    if (still) return current + 1
+    // Compact screens advance the dense chart at its narration beats. Native
+    // scrolling stays continuous without reconciling 1,388 marks per pixel.
+    if (still || compactScroll) return current + 1
     const node = stepBox(nodes[current])
     const progress = node ? clamp((stepLine(node) - node.getBoundingClientRect().top) / (window.innerHeight * 0.42)) : 1
     return Math.min(8, current + progress)
@@ -204,9 +241,9 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   // frame of scrolling, which on a phone made the page stutter)
   }, value => setAt(Math.min(8, value)), { still, follow: 100, watch: box })
   const focus = useCamera(at < 6 || view === null ? null : view === "all" ? 0 : 1,
-    still || keyboard, at < 6 ? 0 : smooth(at - 6))
+    still || keyboard || compactScroll, at < 6 ? 0 : smooth(at - 6))
   // "Your level" (with a Chess.com username): the same zoom, centred on the reader
-  const pan = useCamera(at < 6 || view === null ? null : view === "yours" ? 1 : 0, still || keyboard, 0)
+  const pan = useCamera(at < 6 || view === null ? null : view === "yours" ? 1 : 0, still || keyboard || compactScroll, 0)
   React.useEffect(() => { if (step < 6) setView(null) }, [step])
   React.useEffect(() => { if (!you && view === "yours") setView("mine") }, [you, view])
   const chooseView = (next, event) => { setKeyboard(event.detail === 0); setView(next) }
@@ -372,7 +409,9 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
           <g clipPath={`url(#${id}-plot)`}>
             <g transform={`matrix(${(right - left) / (xMax - xMin)},0,0,${(bottom - top) / (yMax - yMin)},${left - xMin * (right - left) / (xMax - xMin)},${bottom + yMin * (bottom - top) / (yMax - yMin)})`}>
               <line x1={0} y1={0} x2={3000} y2={-3000} className={c("ch-ratingRef")} vectorEffect="non-scaling-stroke" />
-              <g opacity={crowdOpacity * others} visibility={gone(crowdOpacity * others)} data-highlight={step === 5 ? "lower" : step >= 6 ? (view === "yours" ? "yours" : "near") : "none"}><RatingCloud dot={`${id}-player`} yours={you?.rapid} /></g>
+              <g opacity={crowdOpacity * others} visibility={gone(crowdOpacity * others)} data-highlight={step === 5 ? "lower" : step >= 6 ? (view === "yours" ? "yours" : "near") : "none"}><RatingCloud dot={`${id}-player`} yours={you?.rapid} compact={compactScroll}
+                rx={(xMax - xMin) / (right - left) * (w < 400 ? 1.35 : 1.8)} ry={(yMax - yMin) / (bottom - top) * (w < 400 ? 1.35 : 1.8)}
+                highlight={step === 5 ? "lower" : step >= 6 ? (view === "yours" ? "yours" : "near") : "none"} /></g>
               <path className={c("ch-ratingTypical")} opacity={focus * others} vectorEffect="non-scaling-stroke" pathLength={1}
                 strokeDasharray="1 1" strokeDashoffset={1 - focus} d={path(S.curve.map(q => [q.rapid, -q.bullet]))} />
             </g>
@@ -420,8 +459,8 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
           <text className={c("ch-ratingClay")} x={left + 8} y={mix(ty(S.me[1]), sy(S.me[1]), morph) - 12}>Fast chess</text>
         </g>
         <g opacity={paceOpacity} visibility={gone(paceOpacity)} aria-hidden="true" data-layer="pace-dots" data-highlight={step === 8}>
-          <g className={c("ch-paceSwap")} data-off={atYours ? "true" : undefined}><PaceCloud swarm={swarm} targets={targets} /></g>
-          {yourSwarm ? <g className={c("ch-paceSwap")} data-off={atYours ? undefined : "true"} data-layer="pace-yours"><YourPaceCloud swarm={yourSwarm} mine={pace.me.seconds} /></g> : null}
+          <g className={c("ch-paceSwap")} data-off={atYours ? "true" : undefined}><PaceCloud swarm={swarm} targets={targets} compact={compactScroll} highlight={step === 8} /></g>
+          {yourSwarm ? <g className={c("ch-paceSwap")} data-off={atYours ? undefined : "true"} data-layer="pace-yours"><YourPaceCloud swarm={yourSwarm} mine={pace.me.seconds} compact={compactScroll} highlight={step === 8} /></g> : null}
         </g>
         <g aria-hidden="true" data-layer="pace" className={c("ch-crowdFade")} data-settled={step >= 8 ? "true" : undefined} style={{ opacity: stage ? 0 : paceOpacity }}>
           <line className={c("ch-ratingGrid")} x1={left} x2={right} y1={bottom} y2={bottom} />
@@ -455,7 +494,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
           </g>
         })() : null}
         {/* These are the same source players in both charts, never an arbitrary pairing. */}
-        <g className={c("ch-paceSwap")} data-off={atYours ? "true" : undefined}>
+        {compactScroll ? null : <g className={c("ch-paceSwap")} data-off={atYours ? "true" : undefined}>
         <g clipPath={`url(#${id}-plot)`} aria-hidden="true" data-layer="linked-peers"
           opacity={smooth((morph - 0.45) / 0.55) * crowdOpacity} visibility={gone(smooth((morph - 0.45) / 0.55) * crowdOpacity)}>
           {swarm.points.filter(q => q.scatterIndex !== null).map(q => {
@@ -473,7 +512,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
               cx={mix(sx(rapid), q.x, enterPace)} cy={mix(sy(bullet), q.y, enterPace)} className={c("ch-crowdDot")} data-settled={step >= 8 ? "true" : undefined} />
           })}
         </g>
-        </g>
+        </g>}
         <CrowdMarks layout={layout} stage={stage} revealed={revealed} active={active} you={yourResign}
           left={left} right={right} top={top + 22} bottom={crowdBottom} />
         {/* One author marker, retained from the timeline through the pace plot, into the crowd, and next to the names. */}

@@ -391,6 +391,11 @@
 .ch-crossings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ch-crossings path { fill: none; stroke: var(--them); stroke-opacity: 0.75; stroke-width: 1.3; stroke-linecap: round; transition: opacity 300ms ease; }
 .ch-many { position: absolute; left: 0; top: 0; width: 64%; height: 100%; color: var(--them); pointer-events: none; }
+.ch-manyBitmap { display: none; }
+@media (max-width: 60rem) {
+  canvas.ch-many { display: none; }
+  .ch-manyBitmap { display: block; opacity: 0; }
+}
 /* One thread field, in the original pinned stage, from the statistics to
    the pink board. Only the final club scene overlaps its last screen. */
 .ch-pin.ch-threadWeave { position: absolute; inset: 0; background: transparent; pointer-events: none; }
@@ -1690,9 +1695,12 @@
   /* the last card is held over the last chart long enough: less of the chart
      alone after it, so the recap is not a screen away */
   .ch-story .ch-part3 .ch-pin[data-sheet="true"] .ch-steps { padding-bottom: 30vh; }
-  /* In every data section the picture takes the room above the current card,
-     whatever its height (parts.js: --card-now). Q2 and Q3 also glide their camera. */
-  .ch-part3 .ch-pin[data-sheet="true"] { --sheet: clamp(18svh, calc(var(--card-now, 30svh) + 16px), 58svh); }
+  /* Keep a stable chart and a reading band. Long cards pass behind the chart
+     as their remaining words enter the band; they never shrink the board to
+     a thumbnail or introduce another scroll container. */
+  .ch-part3 .ch-pin[data-sheet="true"] { --sheet: clamp(18svh, calc(var(--card-room, 30svh) + 16px), 32svh); }
+  .ch-part3 .ch-pin[data-sheet="true"] > .ch-stage { z-index: 3; pointer-events: none; }
+  .ch-part3 .ch-pin[data-sheet="true"] .ch-scene { background: var(--void); pointer-events: auto; }
 }
 /* small phones: the words of Part III a little smaller, so a card takes less of the screen */
 @media (max-width: 40rem) {
@@ -1722,6 +1730,7 @@
 .ch-stageNum[data-tone="me"] { color: var(--thread); }
 .ch-stageNum small { margin-left: 8px; color: var(--ink-2); font: 400 15px / 1 var(--font-mono); letter-spacing: 0; }
 .ch-stage2 svg { flex: 1 1 auto; min-height: 0; width: 100%; overflow: visible; }
+.ch-story .ch-boardCaption { position: absolute; left: 0; right: 0; margin: 0; color: var(--ink-2); text-align: center; font: 400 13px / 1.4 var(--font-mono); text-wrap: balance; }
 /* on a wide screen, Q1's frame: as tall as Q1's figure (title, keys, at most 600 px of
    chart) and centred the same way, so the title sits where Q1's titles do */
 @media (min-width: 60.01rem) {
@@ -1977,6 +1986,11 @@
   }
   .ch-atomDot rect { transition: none; }
   .ch-stageLabels[data-on="true"] { transition: opacity 160ms ease; }
+}
+/* Dense data changes are discrete on touch screens. Hundreds of concurrent
+   SVG transitions used to outlive a flick and block the next narration beat. */
+@media (max-width: 60rem) and (pointer: coarse) {
+  .ch-ratings svg *, .ch-stage2 svg * { transition: none !important; animation: none !important; }
 }
 
 /* Data narration leaves more room for the evidence in all three questions. */

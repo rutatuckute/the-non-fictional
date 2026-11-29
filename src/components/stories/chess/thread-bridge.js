@@ -16,19 +16,20 @@ const mix = (a, b, t) => a + (b - a) * t
 // two strands: no replacement lines appear at the handoff.
 export const ThreadBridge = React.forwardRef(function ThreadBridge({ narrow }, ref) {
   const canvas = React.useRef(null)
+  const bitmap = React.useRef(null)
   const board = React.useRef(null)
   const cached = React.useRef(null)
 
   React.useImperativeHandle(ref, () => ({
     paint({ share, joined, scrolled, still, narrow, threads }) {
-      const node = canvas.current
+      const node = narrow ? bitmap.current : canvas.current
       const width = node.clientWidth
       const height = node.clientHeight
       if (!width || !height) return
       const progress = gently(within(scrolled, 0.15, 1.05))
       const reveal = still ? Number(scrolled >= 0.7) : gently(within(scrolled, 0.95, 1.3))
       board.current.style.opacity = String(reveal)
-      node.style.opacity = String(still ? 1 - reveal : 1 - within(scrolled, 1.08, 1.35))
+      node.style.opacity = String((still ? 1 - reveal : 1 - within(scrolled, 1.08, 1.35)) * (narrow ? share : 1))
       node.dataset.weave = progress.toFixed(3)
       // Long before the many come (the wooden set, the chart, the strangers),
       // there is nothing to draw: the canvas is left empty and the phone's two
@@ -36,22 +37,27 @@ export const ThreadBridge = React.forwardRef(function ThreadBridge({ narrow }, r
       const idle = !share && !joined && !progress
       if (idle && cached.current?.frame === "idle") return
 
-      const key = `${width}x${height}`
+      const key = `${narrow ? "mobile" : "desktop"}:${width}x${height}`
       if (cached.current?.key !== key) {
         const ratio = Math.min(2, window.devicePixelRatio || 1)
-        node.width = Math.round(width * ratio)
-        node.height = Math.round(height * ratio)
+        if (!narrow) {
+          node.width = Math.round(width * ratio)
+          node.height = Math.round(height * ratio)
+        }
         cached.current = { key, ratio, list: strands(width, height), sources: [] }
       }
       const state = cached.current
       const count = Math.round(share * PEOPLE)
-      const pen = node.getContext("2d")
-      pen.setTransform(state.ratio, 0, 0, state.ratio, 0, 0)
+      const pen = narrow ? null : node.getContext("2d")
+      pen?.setTransform(state.ratio, 0, 0, state.ratio, 0, 0)
       const grey = getComputedStyle(node).color.match(/[\d.]+/g).slice(0, 3).map(Number)
       // Read the actual board's layout; resizing uses the same geometry as
       // the following club scene, including its mobile placement.
       const field = board.current.firstElementChild.getBoundingClientRect()
-      const origin = node.getBoundingClientRect()
+      // Measure the fixed coordinate space, not the already-folded bitmap:
+      // feeding its transformed rectangle back into the next frame drifts it
+      // away from the board, particularly when reversing a touch scroll.
+      const origin = narrow ? node.parentElement.getBoundingClientRect() : node.getBoundingClientRect()
       const scale = field.width / CLUB_BOARD.width
       const x = field.left - origin.left
       const y = field.top - origin.top
@@ -108,6 +114,16 @@ export const ThreadBridge = React.forwardRef(function ThreadBridge({ narrow }, r
         path.style.strokeDasharray = "none"
         path.style.strokeDashoffset = "0"
       })
+      if (narrow) {
+        // The same seeded field, rasterized at build time: reveal and fold one
+        // image on phones. No curve construction, canvas repaint or texture
+        // upload competes with touch scrolling, in either direction.
+        node.style.transformOrigin = "0 0"
+        node.style.transform = `translate(${(x * weave).toFixed(2)}px, ${(y * weave).toFixed(2)}px) scale(${mix(1, field.width / width, weave).toFixed(4)}, ${mix(1, field.height / height, weave).toFixed(4)})`
+        state.frame = idle ? "idle" : "mobile"
+        return
+      }
+      node.style.transform = ""
       const frame = idle ? "idle" : `${still ? "still" : progress.toFixed(4)}:${narrow}:${count}`
       if (state.frame === frame) return
       state.frame = frame
@@ -139,6 +155,8 @@ export const ThreadBridge = React.forwardRef(function ThreadBridge({ narrow }, r
         </div>
       </div>
       <canvas className={c("ch-many")} ref={canvas} />
+      <img className={c("ch-many", "ch-manyBitmap")} ref={bitmap} src="/images/stories/chess/thread-field.webp"
+        width={750} height={1624} alt="" decoding="async" />
     </div>
   )
 })

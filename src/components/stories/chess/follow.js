@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { cancelScrollFrame, scrollFrame } from "./scroll-frame"
 
 // Mouse-wheel scenes ease between scroll events. Direct touch manipulation
 // tracks the finger immediately, with no second smoothing loop after release.
@@ -30,36 +31,49 @@ export const useFollow = (goal, paint, { still = false, follow = 150, watch } = 
     now.current = { goal, paint }
   })
   React.useEffect(() => {
-    let frame = 0
     let shown = null
     let last = 0
     let dirty = true
+    let queued = false
     const touch = window.matchMedia("(pointer: coarse)")
+    let zone
     const tick = time => {
-      frame = 0
+      queued = false
+      const scope = watch?.current?.closest('[data-scroll-scene], section[aria-label]')
+      const bounds = scope?.getBoundingClientRect()
+      const nextZone = !bounds ? 0 : bounds.top > window.innerHeight ? 1 : bounds.bottom < 0 ? -1 : 0
+      if (nextZone && nextZone === zone && !dirty) return
+      zone = nextZone
       const before = shown
       const to = now.current.goal()
-      if (shown === null || still || touch.matches || Math.abs(to - shown) > 1.2) shown = to
+      if (shown === null || still || touch.matches || nextZone || Math.abs(to - shown) > 1.2) shown = to
       else {
         shown += (to - shown) * (1 - Math.exp(-Math.min(64, time - last) / follow))
         if (Math.abs(to - shown) < 0.0004) shown = to
       }
       last = time
-      if (dirty || shown !== before) now.current.paint(shown)
+      const repaint = dirty || shown !== before
       dirty = false
-      if (shown !== to) frame = window.requestAnimationFrame(tick)
+      return () => {
+        if (repaint) now.current.paint(shown)
+        if (shown !== to) {
+          queued = true
+          scrollFrame(tick)
+        }
+      }
     }
     const wake = () => {
-      if (frame) return
+      if (queued) return
+      queued = true
       last = window.performance.now()
-      frame = window.requestAnimationFrame(tick)
+      scrollFrame(tick)
     }
     // a new size changes what a square is in pixels
     const resized = () => {
       dirty = true
       wake()
     }
-    const inputChanged = () => { shown = null; wake() }
+    const inputChanged = () => { shown = null; dirty = true; wake() }
     touch.addEventListener("change", inputChanged)
     wake()
     const observer = new ResizeObserver(resized)
@@ -71,7 +85,7 @@ export const useFollow = (goal, paint, { still = false, follow = 150, watch } = 
       touch.removeEventListener("change", inputChanged)
       window.removeEventListener("scroll", wake)
       window.removeEventListener("resize", wake)
-      if (frame) window.cancelAnimationFrame(frame)
+      cancelScrollFrame(tick)
     }
   }, [still, follow, watch])
 }

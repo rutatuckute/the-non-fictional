@@ -5,6 +5,7 @@ import * as React from "react"
 import prose from "../../../styles/blog-post.module.css"
 import styles from "./chess.module.css"
 import { highlight } from "./highlights"
+import { cancelScrollFrame, scrollFrame } from "./scroll-frame"
 
 // What every part of the chess story is built from: the words the body gives
 // by name, the boxes that stand in for pictures and charts not made yet, and
@@ -92,24 +93,27 @@ const useStep = count => {
   const refs = React.useRef([])
   const [step, setStep] = React.useState(0)
   React.useEffect(() => {
-    let frame = 0
     const update = () => {
-      frame = 0
+      const pin = refs.current.find(Boolean)?.closest('section')
+      const box = pin?.getBoundingClientRect()
+      // Only the scene in view needs to inspect its cards. Preserve the final
+      // state above the screen and the first state below, including hash jumps.
+      if (box?.top > window.innerHeight) return () => setStep(0)
+      if (box?.bottom < 0) return () => setStep(count - 1)
       const line = stepLine(refs.current.find(Boolean))
       const top = node => stepBox(node).getBoundingClientRect().top
       const passed = refs.current.slice(0, count).filter(node => node && top(node) < line)
-      setStep(passed.length ? Number(passed[passed.length - 1].dataset.step) : 0)
+      const next = passed.length ? Number(passed[passed.length - 1].dataset.step) : 0
+      return () => setStep(next)
     }
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(update)
-    }
-    update()
+    const onScroll = () => scrollFrame(update)
+    onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll)
     return () => {
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
-      if (frame) window.cancelAnimationFrame(frame)
+      cancelScrollFrame(update)
     }
   }, [count])
   return [step, index => node => (refs.current[index] = node), refs]
@@ -210,10 +214,10 @@ export const useFocus = (root, on, boxes, at = 0.5, sheet = false) => {
   find.current = boxes
   React.useEffect(() => {
     if (!on || !root.current) return
-    let frame = 0
     const update = () => {
-      frame = 0
       const screen = window.innerHeight
+      const bounds = root.current.getBoundingClientRect()
+      if (bounds.bottom < 0 || bounds.top > screen) return
       const middle = screen * at
       const pairs = find.current(root.current)
       let best = null
@@ -231,24 +235,24 @@ export const useFocus = (root, on, boxes, at = 0.5, sheet = false) => {
         const centre = Math.abs((r.top + r.bottom) / 2 - middle)
         if (away < gap || (away === gap && centre < off)) [best, gap, off] = [box, away, centre]
       }
-      for (const { marked, box, rect: r, end } of measured) {
-        const focus = box === best && gap < screen * NEAR ? "true" : "false"
-        if (marked.dataset.focus !== focus) marked.dataset.focus = focus
-        if (!sheet || !r) continue
-        const past = r.height && end <= r.bottom + 2 && r.top < screen ? "true" : "false"
-        if (marked.dataset.past !== past) marked.dataset.past = past
+      return () => {
+        for (const { marked, box, rect: r, end } of measured) {
+          const focus = box === best && gap < screen * NEAR ? "true" : "false"
+          if (marked.dataset.focus !== focus) marked.dataset.focus = focus
+          if (!sheet || !r) continue
+          const past = r.height && end <= r.bottom + 2 && r.top < screen ? "true" : "false"
+          if (marked.dataset.past !== past) marked.dataset.past = past
+        }
       }
     }
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(update)
-    }
-    update()
+    const onScroll = () => scrollFrame(update)
+    onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll)
     return () => {
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
-      if (frame) window.cancelAnimationFrame(frame)
+      cancelScrollFrame(update)
       for (const [marked] of find.current(root.current)) {
         delete marked.dataset.focus
         delete marked.dataset.past
@@ -281,20 +285,20 @@ export const Pinned = ({ label, steps, open = false, plain: plainOnly = false, r
     // tall, is held for the same stretch of scrolling)
     const observer = new ResizeObserver(entries => {
       for (const entry of entries) entry.target.parentElement.style.setProperty("--card-h", `${Math.ceil(entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight)}px`)
+      // Reserve one band for this question's narration. Resizing the chart for
+      // each newly active card relaid out thousands of SVG nodes mid-scroll.
+      if (root.current.closest('[data-part="investigation"]')) {
+        const tallest = Math.max(0, ...cards.map(card => card.offsetHeight))
+        root.current.style.setProperty("--card-room", `${tallest}px`)
+      }
     })
     cards.forEach(card => observer.observe(card))
     return () => {
       observer.disconnect()
       cards.forEach(card => card.parentElement.style.removeProperty("--card-h"))
+      root.current?.style.removeProperty("--card-room")
     }
   }, [sheet, steps.length])
-  // The height of the card of the step being read (a step without one keeps the
-  // last), as --card-now on the scene: Q2 and Q3 fit their stage above it (CSS).
-  React.useLayoutEffect(() => {
-    if (!sheet) return
-    const card = refs.current[step]?.dataset.bare === "true" ? null : refs.current[step]?.querySelector(`:scope > .${c("ch-card")}`)
-    if (card?.offsetHeight) root.current.style.setProperty("--card-now", `${card.offsetHeight}px`)
-  }, [sheet, step])
   // On a phone only the card being read is in focus (useFocus): the one at the
   // foot of the screen.
   useFocus(

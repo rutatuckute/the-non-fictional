@@ -112,7 +112,28 @@ const pathFrom = segments =>
         .join(" ")
     : ""
 
-const pathOf = points => points.length < 2 ? "" : pathFrom(stretches(points))
+// Sample the cubic controls directly. Repeated SVG getPointAtLength calls
+// walked the whole page-length path for every sample, taking over a second
+// when a later card changed the layout. This is linear in the curve's size.
+const sampleSegments = segments => {
+  if (!segments.length) return [{ x: 0, y: 0, distance: 0 }]
+  let previous = { x: segments[0][0][0], y: segments[0][0][1], distance: 0 }
+  const out = [previous]
+  const round = point => point.map(v => Math.round(v * 10) / 10)
+  for (const [, first, second, end] of segments) {
+    const p0 = [previous.x, previous.y], c1 = round(first), c2 = round(second), p1 = round(end)
+    const polygon = Math.hypot(c1[0] - p0[0], c1[1] - p0[1]) + Math.hypot(c2[0] - c1[0], c2[1] - c1[1]) + Math.hypot(p1[0] - c2[0], p1[1] - c2[1])
+    const count = Math.max(1, Math.ceil(polygon / 2))
+    for (let i = 1; i <= count; i++) {
+      const t = i / count, u = 1 - t
+      const x = u ** 3 * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t ** 3 * p1[0]
+      const y = u ** 3 * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t ** 3 * p1[1]
+      previous = { x, y, distance: previous.distance + Math.hypot(x - previous.x, y - previous.y) }
+      out.push(previous)
+    }
+  }
+  return out
+}
 
 // The same curve as points a short step apart. A point is firm when the
 // stretch it lies on runs between two points of data: those are not to be moved.
@@ -362,8 +383,9 @@ export const Thread = () => {
         // A bead sits on the thread as drawn, at the point nearest its knot.
         const nearest = mark =>
           way.reduce((best, p) => (Math.hypot(p[0] - mark[0], p[1] - mark[1]) < Math.hypot(best[0] - mark[0], best[1] - mark[1]) ? p : best))
-        const d = openingRun && !traces.length ? pathFrom(roundedStretches(points)) : pathOf(way)
-        return { name, other, traces, d, asked, beads: marks.map(nearest).map(p => [Math.round(p[0]), Math.round(p[1])]) }
+        const segments = openingRun && !traces.length ? roundedStretches(points) : stretches(way)
+        const d = pathFrom(segments)
+        return { name, other, traces, d, segments, asked, beads: marks.map(nearest).map(p => [Math.round(p[0]), Math.round(p[1])]) }
       })
       tint.sort((p, q) => p[0] - q[0])
       const next = { runs, tint: tint.length > 1 ? tint : null }
@@ -410,16 +432,32 @@ export const Thread = () => {
       const length = path.getTotalLength()
       const at = []
       const deepest = []
+      const points = []
       let low = -Infinity
-      for (let l = 0; l <= length; l += 6) {
-        low = Math.max(low, depthOf(path.getPointAtLength(l)))
-        at.push(l)
+      const samples = sampleSegments(drawing.runs[index]?.segments || [])
+      const ratio = length / (samples.at(-1).distance || 1)
+      for (const point of samples) {
+        points.push([point.x, point.y])
+        low = Math.max(low, depthOf(point))
+        at.push(point.distance * ratio)
         deepest.push(low)
       }
-      at.push(length)
-      deepest.push(low)
+      const end = samples.at(-1)
+      // The pinned continuation needs the source's crossing at its top. Reuse
+      // this geometry instead of 25 native SVG path searches on every scroll.
+      path.threadPointAtY = y => {
+        let lo = 0, hi = points.length - 1
+        while (lo + 1 < hi) {
+          const middle = (lo + hi) >> 1
+          if (points[middle][1] < y) lo = middle
+          else hi = middle
+        }
+        const a = points[lo], b = points[hi]
+        const t = Math.max(0, Math.min(1, b[1] === a[1] ? 0 : (y - a[1]) / (b[1] - a[1])))
+        return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t }
+      }
       path.style.strokeDasharray = length
-      return { path, length, at, deepest }
+      return { path, length, at, deepest, end }
     })
     beads.current = [...svg.current.querySelectorAll("circle")].map(bead => ({ node: bead, y: Number(bead.getAttribute("cy")) }))
     // A trail of questions follows a trace, so none appears before the line of
@@ -430,7 +468,7 @@ export const Thread = () => {
       const trace = run.traces[run.traces.length - 1]
       const path = drawn.current[index]
       if (!run.asked.length || !trace || !path) return
-      const end = path.path.getPointAtLength(path.length).y
+      const end = path.end.y
       // (and a little more: the trail first rises, so its first marks sit above the end)
       wait[run.name] = Math.max(0, trace.from + traceSpan(trace.bottom - trace.top) - end) + 24
     })

@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { c } from "./parts"
+import { cancelScrollFrame, scrollFrame } from "./scroll-frame"
 
 // The story's chapters, always at hand: a rail in the right margin of a wide
 // screen, a slim bar at the top of a narrower one, whose button opens the same
@@ -36,10 +37,8 @@ export const Chapters = ({ chapters }) => {
 
   // Where the reader is: which chapter, which part of it, and how far the line has filled.
   React.useEffect(() => {
-    let frame = 0
     const story = box.current.parentElement
     const update = () => {
-      frame = 0
       const y = window.scrollY
       const screen = window.innerHeight
       const topOf = node => node.getBoundingClientRect().top + y
@@ -60,7 +59,6 @@ export const Chapters = ({ chapters }) => {
         const place = section.getBoundingClientRect()
         if (place.top <= screen * READ_AT && place.bottom > screen * READ_AT) part = each.id
       }
-      setAt(before => (before.chapter === chapters[now].id && before.part === part ? before : { chapter: chapters[now].id, part }))
 
       // The line: from one chapter's mark to the next, then to the story's end.
       const end = topOf(story) + story.offsetHeight - screen
@@ -72,7 +70,6 @@ export const Chapters = ({ chapters }) => {
       const to = reached + 1 < lands.length ? lands[reached + 1] : end
       const share = to > from ? Math.max(0, Math.min(1, (y - from) / (to - from))) : y >= from ? 1 : 0
       const done = y < lands[0] ? 0 : (reached + share) / chapters.length
-      box.current.style.setProperty("--done", done.toFixed(4))
       // on the rail the line runs through the chapters' dots, wherever they now are
       const rows = [...list.current.children]
       const dot = row => row.offsetTop + row.firstElementChild.offsetHeight / 2
@@ -81,15 +78,17 @@ export const Chapters = ({ chapters }) => {
       const tail = 22
       const here = dot(rows[reached])
       const next = reached + 1 < rows.length ? dot(rows[reached + 1]) : last + tail
-      list.current.style.setProperty("--line-top", `${first}px`)
-      list.current.style.setProperty("--line-long", `${last + tail - first}px`)
-      list.current.style.setProperty("--line-done", `${y < lands[0] ? 0 : here + share * (next - here) - first}px`)
+      return () => {
+        setAt(before => (before.chapter === chapters[now].id && before.part === part ? before : { chapter: chapters[now].id, part }))
+        box.current.style.setProperty("--done", done.toFixed(4))
+        list.current.style.setProperty("--line-top", `${first}px`)
+        list.current.style.setProperty("--line-long", `${last + tail - first}px`)
+        list.current.style.setProperty("--line-done", `${y < lands[0] ? 0 : here + share * (next - here) - first}px`)
+      }
 
     }
-    const wake = () => {
-      if (!frame) frame = window.requestAnimationFrame(update)
-    }
-    update()
+    const wake = () => scrollFrame(update)
+    wake()
     window.addEventListener("scroll", wake, { passive: true })
     window.addEventListener("resize", wake)
     const observer = new ResizeObserver(wake)
@@ -99,7 +98,7 @@ export const Chapters = ({ chapters }) => {
       window.removeEventListener("scroll", wake)
       window.removeEventListener("resize", wake)
       observer.disconnect()
-      if (frame) window.cancelAnimationFrame(frame)
+      cancelScrollFrame(update)
     }
   }, [chapters])
 

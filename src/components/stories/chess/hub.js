@@ -95,11 +95,16 @@ export const Hub = ({ upto }) => {
     // the boards at the top left are shared by the three recaps: one only moves them
     // while it is showing them, and puts them back once when it stops
     let holding = false
+    let zone
     const update = () => {
       frame = 0
+      const bounds = node.getBoundingClientRect()
+      const nextZone = bounds.top > window.innerHeight ? 1 : bounds.bottom < 0 ? -1 : 0
+      if (nextZone && nextZone === zone) return
+      zone = nextZone
       const tabs = header()?.querySelectorAll("a") || []
       // screens scrolled since the recap filled the screen
-      const s = Math.max(0, Math.min(GATE + 0.4, -node.getBoundingClientRect().top / window.innerHeight))
+      const s = Math.max(0, Math.min(GATE + 0.4, -bounds.top / window.innerHeight))
       const leave = gate ? (still ? (s > 0.8 ? 1 : 0) : gently(within(s, LEAVE[0], LEAVE[1]))) : 0
       // the answered questions' small boards come down into the recap together, as its
       // first row rises (on a phone the others are lower down), and go back together

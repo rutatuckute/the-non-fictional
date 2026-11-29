@@ -386,13 +386,7 @@ export const Wooden = ({ lines }) => {
     if (source) {
       const sourceBox = source.ownerSVGElement.getBoundingClientRect()
       const targetY = screen.top - sourceBox.top
-      let lo = 0, hi = source.getTotalLength()
-      for (let i = 0; i < 25; i++) {
-        const middle = (lo + hi) / 2
-        if (source.getPointAtLength(middle).y < targetY) lo = middle
-        else hi = middle
-      }
-      const point = source.getPointAtLength((lo + hi) / 2)
+      const point = source.threadPointAtY?.(targetY) || source.getPointAtLength(0)
       const startX = point.x + sourceBox.left - screen.left
       const intoGutter = gently(within(scrolled, REST_AT, REST_AT + 0.18))
       const lane = startX + ((narrow ? 4 : 1) - startX) * intoGutter * (1 - back)
@@ -463,7 +457,7 @@ export const Wooden = ({ lines }) => {
         }.`
 
   return (
-    <div className={c("ch-woodenPin")} ref={pin} style={{ "--screens": SCREENS }}>
+    <div className={c("ch-woodenPin")} ref={pin} data-scroll-scene="" style={{ "--screens": SCREENS }}>
       <div className={c("ch-woodenStage")} ref={stand}>
         <i className={c("ch-woodenVeil")} ref={veil} style={{ opacity: 0 }} />
         <svg className={c("ch-woodenLink")} aria-hidden="true" style={{ opacity: 0 }}>

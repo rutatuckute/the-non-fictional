@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
+import miniBoards from "./mini-boards.json"
 
-import { c } from "./parts"
+import { c, useNarrow } from "./parts"
 
 // "When things go wrong" on one stage, as in the Part III prototype
 // (data-stories chess-story/analysis/out/part3-prototype.html): the same marks are
@@ -36,9 +37,8 @@ export const parse = fen => {
   return out
 }
 
-// Each miniature is one cached SVG image. Its exact position is unchanged,
-// but updating three of the hundred games no longer reconciles thousands of
-// individual piece circles or repaints their enclosing SVG subtree.
+// Known miniature positions share one raster atlas. New reader positions use
+// a cached SVG fallback, without reconciling individual piece circles.
 const miniImages = new Map()
 const miniImage = (fen, flip) => {
   const key = `${placement(fen)}:${Boolean(flip)}`
@@ -59,6 +59,15 @@ const miniImage = (fen, flip) => {
   return uri
 }
 const Mini = React.memo(function Mini({ fen, flip }) {
+  const tile = miniBoards.positions[placement(fen)]
+  if (tile) return (
+    <g transform={flip ? `rotate(180 ${MINI / 2} ${MINI / 2})` : undefined} aria-hidden="true">
+      <svg viewBox={`${tile[0]} ${tile[1]} ${miniBoards.cell} ${miniBoards.cell}`} width={MINI} height={MINI}
+        style={{ width: MINI, height: MINI, overflow: "hidden", margin: 0, flex: "none" }}>
+        <image href="/images/stories/chess/mini-boards.webp" width={miniBoards.width} height={miniBoards.height} />
+      </svg>
+    </g>
+  )
   return <image width={MINI} height={MINI} href={miniImage(fen, flip)} aria-hidden="true" />
 })
 
@@ -189,11 +198,14 @@ const useRoom = () => {
 // it), label, most }
 export const Stage = ({ scene, cell, label }) => {
   const [room, { w, h, top }] = useRoom()
+  const narrow = useNarrow()
+  const board = scene.board || { at: "off" }
+  const caption = narrow && board.at === "full" ? board.caption : null
   const [x0, y0, x1, y1] = scene.box || FULL
   // (on a wide screen a little air before the words' column)
   const room_ = w - (w > 500 ? 28 : 0)
   // (the charts with axes and words, the price and the ratings, may take more: scene.most)
-  const k = Math.min(room_ / (x1 - x0), h / (y1 - y0), scene.most ?? MOST)
+  const k = Math.min(room_ / (x1 - x0), Math.max(1, h - (caption ? 60 : 0)) / (y1 - y0), scene.most ?? MOST)
   // (centred, unless the scene's words should line up with its title: `align: "start"`)
   const dx = scene.align === "start" ? 0 : Math.max(0, (room_ - (x1 - x0) * k) / 2)
   const camera = { transform: `translate(${(dx - x0 * k).toFixed(1)}px, ${(-y0 * k).toFixed(1)}px) scale(${k.toFixed(4)})` }
@@ -208,7 +220,6 @@ export const Stage = ({ scene, cell, label }) => {
     last.current[i] = now
     return now
   })
-  const board = scene.board || { at: "off" }
   return (
     <figure className={c("ch-stage2")}>
       <Head head={scene.head} num={scene.num} cap={scene.cap} />
@@ -223,7 +234,7 @@ export const Stage = ({ scene, cell, label }) => {
         <g className={c("ch-stageCamera")} style={camera}>
           <g style={labelScale}>
             {scene.labels}
-            <BigBoard fen={board.fen} flip={board.flip} at={board.at} cell={cell} caption={board.caption} />
+            <BigBoard fen={board.fen} flip={board.flip} at={board.at} cell={cell} caption={narrow ? null : board.caption} />
           </g>
           <g>
             {atoms.map((a, i) => (
@@ -233,6 +244,7 @@ export const Stage = ({ scene, cell, label }) => {
           {scene.over ? <g style={labelScale}>{scene.over}</g> : null}
         </g>
       </svg>
+      {caption ? <p className={c("ch-boardCaption")} style={{ top: `${(top + (BOARD.y + BOARD.size - y0) * k + 10).toFixed(1)}px` }}>{caption}</p> : null}
       {(scene.notes || []).map(n => {
         // (placed by the drawing's units, sized by the screen's: words that wrap and keep their size)
         const left = dx + (n.at[0] - x0) * k

@@ -60,6 +60,9 @@ const marksOf = scenes => {
 const cardsOf = scenes => {
   const out = []
   for (const card of scenes.flatMap(scene => [...scene.querySelectorAll(`.${c("ch-step")}:not([data-bare="true"]) > .${c("ch-card")}`)])) {
+    // On compact data scenes the chart is above the narration's stacking
+    // layer. Long cards pass behind it, so they cannot cover a chart's dot.
+    if (window.matchMedia("(max-width: 60rem)").matches && card.closest('[data-sheet="true"]')) continue
     const rect = card.getBoundingClientRect()
     if (rect.height && rect.bottom > 0 && rect.top < window.innerHeight) out.push({ card, rect })
   }
