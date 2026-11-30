@@ -124,7 +124,8 @@ export const People = () => {
       // "I work with data", at the club's board alone (30 Nov, owner); then every game
       { text: <Text name="by-then" look="lead" /> },
       { text: <Text name="data-work" look="lead" /> },
-      { text: <Text name="boards" look="lead" /> },
+      // the numbers said quieter, under the rabbit hole (30 Nov, owner)
+      { text: <><Text name="boards" look="lead" /><Text name="boards-note" look="aside" className={c("ch-boardsNote")} /></> },
       // the hinge: Chess.com keeps every game, so the reader's are in there too
       { text: <YouOnChessCom where="hinge" />, rest: 0.4, mark: "your-username", place: "username" },
       { mark: "the-investigation", rest: narrow ? 1.7 : 2.6 },
@@ -228,9 +229,11 @@ export const Say = () => {
           { rest: 2 },
           // beside the message alone, the words come nearer the middle
           { text: <Text name="say-claim" look="lead" />, rest: 0.25, place: "near" },
-          { text: <Text name="say-isolation" look="lead" /> },
+          // the ratings over time come in whole, read with "7 weeks later…" (30 Nov, owner)
+          { text: <Text name="say-isolation" look="lead" />, rest: 0.2 },
           { text: <Text name="say-prediction" look="lead" /> },
-          { rest: 0.1 },
+          // the scatter comes in with what it compares (30 Nov, owner)
+          { text: <Text name="say-gap" look="lead" />, rest: 0.1 },
           { text: <Text name="say-crowd" look="lead" /> },
           { text: <Text name="say-perspective" look="lead" /> },
           { text: <Text name="say-pace" look="lead" /> },
@@ -248,7 +251,8 @@ export const Say = () => {
           // the hundred lost games become hers, and the reader's when a username is in
           { text: <Text name={withYou ? "say-giveup-us-you" : "say-giveup-us"} look="lead" />, rest: 0.35 },
           // mine alone, and the question that the next one ("When things go wrong") takes up
-          { text: <Text name="say-next" look="lead" />, rest: 0.5 },
+          // mine alone, without words: "Why?" (in say-giveup-us) leads into "When things go wrong" (30 Nov, owner)
+          { text: <Text name="say-why" look="lead" />, rest: 0.5 },
         ]}
       >
         {step => {

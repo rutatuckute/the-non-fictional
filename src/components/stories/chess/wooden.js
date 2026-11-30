@@ -172,8 +172,6 @@ const WORDS = [
   ["strangers-moment", MET[2] + 0.12, "question"],
   // once the third stranger has been seen, before the many (30 Nov, owner)
   ["own-moment", OWN_AT],
-  // as the threads weave into the club's board (30 Nov, owner)
-  ["outside-app", WEAVE_AT + 0.7],
 ]
 // All of them stand in one column, a little left of the right edge (27 Nov,
 // owner: the words after the chart as the ones before it).
@@ -447,7 +445,7 @@ export const Wooden = ({ lines }) => {
       played: now.played,
       // (on a phone, one at a time: each from a little before its moment;
       // none for a moment as the board becomes the phone)
-      words: (scrolled >= MANY_AT && scrolled < WEAVE_AT + 0.3) || (scrolled >= PHONE_AT + 0.05 && scrolled < PHONE_AT + 0.25) ? "none" : (WORDS.filter(([, at]) => scrolled >= at - 0.3).pop() || WORDS[0])[0],
+      words: scrolled >= MANY_AT || (scrolled >= PHONE_AT + 0.05 && scrolled < PHONE_AT + 0.25) ? "none" : (WORDS.filter(([, at]) => scrolled >= at - 0.3).pop() || WORDS[0])[0],
       who: scrolled < TITLE_AT ? -1 : MET.filter(at => scrolled >= at).length - 1,
       online: scrolled >= HANDOFF_AT,
       narrow: Boolean(narrow),
@@ -565,6 +563,8 @@ export const Wooden = ({ lines }) => {
         <Pictured who={stage.who} ref={pictured} />
         <div className={c("ch-manyCopy")} ref={manyCopy} style={{ opacity: 0 }}>
           <Text name="people-many" look="question" />
+          {/* under the numbers, a line apart (30 Nov, owner) */}
+          <Text name="outside-app" look="question" className={c("ch-outsideApp")} />
         </div>
       </div>
       {/* They scroll past, each in the middle of the screen at its moment:

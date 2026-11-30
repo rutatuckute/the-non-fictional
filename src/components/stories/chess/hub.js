@@ -35,7 +35,7 @@ const yours = (id, said) => {
         : you.fromTypical === "below" ? "Worse at fast chess too, by more than most."
           : you.fromTypical === "above" ? "Worse at fast chess too, but by less than most."
             : "Worse at fast chess too."
-    return you.gap > 0 ? `Better at fast chess: like ${HIGHER} in 100.` : "The same in both: rare."
+    return you.gap > 0 ? `Better at fast chess: like ${HIGHER}% of players.` : "The same in both: rare."
   }
   if (id === "when-things-go-wrong") {
     const q = said.queens && said.chesscom && said.queens.username === said.chesscom.username ? said.queens : null

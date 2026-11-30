@@ -146,7 +146,7 @@ const breakdownOf = (g, gave) => {
   // under the square: the number, its two marks and "Gave up"; then the two ways of playing to the end
   const n = g.narrow ? { digit: 17, sy: 28, mark: 14, step: 60, row: 9, count: 20 } : { digit: 25, sy: 44, mark: 17, step: 150, row: 16, count: 30 }
   const sx = g.x, sy = g.y + g.square + n.sy
-  const after = sx + String(gave).length * n.digit + 6
+  const after = sx + (String(gave).length + 0.9) * n.digit + 6 // (+ the smaller "%")
   return {
     sx, sy, unit: { x: after + n.mark * 2 + 6, y: sy },
     marks: { resigned: { x: after, y: sy - n.mark + 2, size: n.mark }, abandoned: { x: after + n.mark + 2, y: sy - n.mark + 2, size: n.mark }, ...(g.compact ? {} : Object.fromEntries(others.map((end, k) => [end, { x: sx + k * n.step, y: sy + n.row, size: n.mark - 1 }]))) },
@@ -375,7 +375,7 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
         const shown = LOST_STAGES.includes(stage) || stage === "mine"
         return (
           <g style={{ opacity: shown ? 1 : 0, transition: "opacity 500ms ease", transitionDelay: shown ? "650ms" : "0ms" }} aria-hidden="true">
-            <ScaleMark x={stage === "mine" ? layout.mine.x : left} y={lowest + (narrow ? 22 : 34)} text="1 in 100 lost games" />
+            <ScaleMark x={stage === "mine" ? layout.mine.x : left} y={lowest + (narrow ? 22 : 34)} text="1% of lost games" />
           </g>
         )
       })()}
@@ -395,12 +395,12 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
             <text x={g.x + (who ? 14 : 0)} y={g.y - g.head + 18} className={c(who ? "ch-crowdLabelLit" : "ch-crowdLabel", "ch-crowdRowName", "ch-crowdGridName")}>
               {g.narrow && g.key === "bad" ? "Username says bad" : LABEL[g.key]}
             </text>
-            <text x={b.sx} y={b.sy} className={c("ch-lostBig")}>{counts.gave}</text>
+            <text x={b.sx} y={b.sy} className={c("ch-lostBig")}>{counts.gave}<tspan className={c("ch-lostPct")}>%</tspan></text>
             {Object.entries(b.marks).map(([end, m]) => <EndingMark key={end} kind={LOSS_MARK[end]} x={m.x} y={m.y} size={m.size} />)}
             <text x={b.unit.x} y={b.unit.y} className={c("ch-lostBigUnit")}>Gave up</text>
             {Object.entries(b.counts).map(([end, at]) => (
               <text key={end} x={at.x} y={at.y} className={c("ch-lostCount")}>
-                {counts[end]}{g.narrow && g.under ? null : <tspan className={c("ch-lostCountName")}> {NAME[end]}</tspan>}
+                {counts[end]}%{g.narrow && g.under ? null : <tspan className={c("ch-lostCountName")}> {NAME[end]}</tspan>}
               </text>
             ))}
           </g>

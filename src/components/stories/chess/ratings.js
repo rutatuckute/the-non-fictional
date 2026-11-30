@@ -269,7 +269,8 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   // The earlier charts keep the base height, so their dots never move when the
   // names beats take the taller frame; only the crowd uses the extra room.
   const left = w < 400 ? 35 : 44, right = w - 20, top = 36, bottom = size.height - 40, crowdBottom = h - 40
-  const period = smooth(at - 3), morph = smooth(at - 4), out = smooth(at - 5)
+  // (the ratings over time hold a moment into the next step before they settle into two lines: 30 Nov, owner)
+  const period = smooth((at - 3.3) / 0.7), morph = smooth(at - 4), out = smooth(at - 5)
   // scatter to pace, in one movement: first the other players go (7–7.3) and only the
   // ones at my level stay, on the scatter's axes; they travel to their pace (7.1–7.85)
   // as the scatter's axes go (7.3–7.6) and the pace chart's come in (7.45–7.85)
@@ -348,7 +349,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
     : mode === "endings" ? `How a game of chess can end. The result: a win and a loss (1–0 or 0–1), or a draw (½–½). How it ends, when one player loses: ${ENDINGS.filter(e => e.group === "lose").map(e => `${e.name}: ${e.line}`).join(" ")} Nobody wins: ${ENDINGS.filter(e => e.group === "draw").map(e => `${e.name}: ${e.line}`).join(" ")}`
     : mode === "names" ? `Rapid ratings by what usernames say, against a typical opponent at ${TYPICAL}. ${GROUPS.filter(g => revealed[g.key]).map(g => `${g.label}: ${diffWords(g)}`).join(". ")}`
       : mode === "crowd" ? "The pace chart's axis goes; its dots become a crowd of other players, some wearing usernames."
-        : step >= 7 ? `My pace: 5 seconds per move. Typical peer: 7.7 seconds. Faster than 93% of a separate sample of peers.${yourPace !== null ? ` You, in green: ${yourPace} seconds.` : ""}${atYours ? ` Shown: ${level.seconds.length} players rated ${level.from}–${level.to}, typical ${level.median} seconds${yourShare !== null ? `; you are faster than ${yourShare} in 100 of them` : ""}.` : ""}`
+        : step >= 7 ? `My pace: 5 seconds per move. Typical peer: 7.7 seconds. Faster than 93% of a separate sample of peers.${yourPace !== null ? ` You, in green: ${yourPace} seconds.` : ""}${atYours ? ` Shown: ${level.seconds.length} players rated ${level.from}–${level.to}, typical ${level.median} seconds${yourShare !== null ? `; you are faster than ${yourShare}% of them` : ""}.` : ""}`
       : step >= 4 ? `Normal chess (10-minute) rating is horizontal; fast chess (2-minute) rating is vertical. ${step >= 5 ? "87% of sampled players are rated lower in fast chess." : ""} ${step === 6 ? "My gap is about typical at my level." : ""}`
         : "My rating through 2026, last rating each day: normal chess (rapid, 10-minute games), then fast chess (bullet, 2-minute games) from July."
   const fullLabel = you && (step === 5 || step === 6) ? `${label} You, in green: rapid ${you.rapid}, bullet ${you.bullet}, ${gapWords(you)}.` : label
@@ -503,7 +504,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
             {(() => {
               // with "Your level" the label carries the result; it is pulled left to stay on the chart
               // (shorter on a phone), and never further left than its own line
-              const words = `You · ${yourPace}s${atYours && yourShare !== null ? ` · faster than ${yourShare} in 100${narrow ? "" : " at your level"}` : ""}${px(yourPace) > right ? " →" : ""}`
+              const words = `You · ${yourPace}s${atYours && yourShare !== null ? ` · faster than ${yourShare}%${narrow ? "" : " at your level"}` : ""}${px(yourPace) > right ? " →" : ""}`
               const long = atYours && yourShare !== null
               const width = words.length * (w < 400 ? 6.1 : 6.9)
               const x = long ? Math.max(toX - width + 8, Math.min(toX + 8, right - width)) : toX + (flip ? -8 : 8)

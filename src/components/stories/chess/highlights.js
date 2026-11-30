@@ -29,36 +29,33 @@ const HIGHLIGHTS = {
 
   "say-claim": [["Soooo bad", "me"]],
   "say-prediction": [["soooo bad", "me"]],
-  "say-isolation": [["my past self", "me"]],
-  "say-crowd": [["bullet rating is indeed lower", "crowd"]],
+  "say-crowd": [["the fast chess rating is lower", "crowd"]],
   "say-perspective": [["that’s me", "me"]],
   "say-pace": [["play like I'm in a rush", "me"]],
-  "say-hurry": [["9 in 10", "crowd"]],
+  "say-hurry": [["93% of players", "crowd"]],
   "say-others": [["my claim", "me"], ["Other people", "crowd"]],
   "say-guess": [["better or worse", "you"]],
   "say-giveup": [["a little more likely to give up", "crowd"]],
 
   "wrong-observation": [["they resign, instantly", "crowd"]],
-  "wrong-decide": [["it’s you", "you"]],
   "wrong-decide-ask": [["Would you resign?", "you"]],
   "wrong-outcome": [["I didn’t", "me"]],
   "wrong-guess-ask": [["you think", "you"]],
-  "wrong-play": [["13 games", "crowd"]],
   "wrong-play-note": [["perfect opponent", "faint"], ["humans aren’t", "crowd"]],
-  "wrong-price": [["about 3 minutes", "faint"], ["13 in 100", "crowd"]],
-  "wrong-payoff": [["Resigning costs about 8 rating points", "faint"], ["Everything above that line is a chance", "crowd"]],
+  "wrong-price": [["about 3 minutes", "faint"], ["13%", "crowd"]],
+  "wrong-payoff": [["about 8 rating points gone", "faint"], ["More upside", "crowd"]],
   "wrong-mine-end": [["I just almost always stay", "me"]],
-  "wrong-king-ask": [["more or fewer", "you"]],
-  "wrong-king-crowd": [["27 in 100", "crowd"]],
+  "wrong-king-ask": [["More or less", "you"]],
+  "wrong-king-crowd": [["Over a quarter", "crowd"]],
   "wrong-you": [["I almost never resign", "me"]],
 
-  "choose-split": [["30 are what we know about them", "crowd"], ["The other 30 are hidden", "hollow"]],
-  "choose-round-1": [["which card is theirs?", "you"]],
-  "choose-curve": [["more often than not", "other"]],
-  "choose-me": [["almost every time", "me"]],
-  "choose-findme": [["Find me", "me"]],
-  "choose-findyou": [["Now you", "you"]],
-  "choose-disguise": [["my London games", "meFaint"]],
+  "choose-split": [["These make up the player’s card", "crowd"], ["The other 30 games we keep hidden", "hollow"]],
+  "choose-round-1": [["Your turn", "you"]],
+  "choose-curve": [["more than half the time", "other"]],
+  "choose-me": [["89% of the time", "me"]],
+  "choose-findme": [["find me", "me"]],
+  "choose-findyou": [["now you", "you"]],
+  "choose-disguise": [["February and March", "meFaint"]],
 
   // the recaps: her answer, as she says it
   "hub-what-we-say": [["Soooo bad? No: ordinary.", "me"]],
@@ -67,7 +64,7 @@ const HIGHLIGHTS = {
 
   // Part IV: her message, and the reader's own thread
   encounter: [["my message", "me"]],
-  yours: [["yours", "you"]],
+  "last-chess": [["your chess", "you"]],
 }
 
 // Terms explained where they first come up, long before "How a game can end"
