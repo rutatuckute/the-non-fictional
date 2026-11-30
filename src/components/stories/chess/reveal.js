@@ -45,9 +45,9 @@ import data from "./choose.json"
 // closely (its `tight` box) and moves with the marks, as in Q2.
 
 const DIALS = [
-  { name: "Contact", what: "checks, captures, threats", lo: "builder", hi: "attacker", says: "force less often than I do" },
-  { name: "Pace", what: "moves made in under 2 seconds", lo: "deep thinker", hi: "blitz thinker", says: "move more slowly" },
-  { name: "Persistence", what: "lost games played to the end", lo: "gives up", hi: "keeps going", says: "give up more often" },
+  { name: "Action", what: "checks, captures, threats", lo: "builder", hi: "attacker", says: "force less often than I do" },
+  { name: "Speed", what: "moves made in under 2 seconds", lo: "deep thinker", hi: "blitz thinker", says: "move more slowly" },
+  { name: "Grit", what: "lost games played to the end", lo: "gives up", hi: "plays on", says: "give up more often" },
   { name: "Habit", what: "the same first 3 moves", lo: "explorer", hi: "creature of habit", says: "vary their openings more" },
 ]
 const clamp = (v, m) => Math.max(-m, Math.min(m, v))
@@ -278,14 +278,14 @@ const CurveLines = ({ lines, drawn, mine, narrow }) => {
       {[0, 0.25, 0.5, 0.75, 1].map(v => (
         <g key={v}>
           <line x1={140} x2={700} y1={cy(v)} y2={cy(v)} className={c("ch-stageGrid")} />
-          <T x={130} y={cy(v) + 4} anchor="end">{v * 100}</T>
+          <T x={130} y={cy(v) + 4} anchor="end">{v * 100}%</T>
         </g>
       ))}
       {[1, 10, 20, 30].map(n => (
         <T key={n} x={cx(n)} y={712} anchor="middle">{n}</T>
       ))}
       <T x={700} y={736} anchor="end" kind="note">games seen →</T>
-      <T x={140} y={186} kind="note">found, in 100 tries</T>
+      <T x={140} y={186} kind="note">found, % of tries</T>
       <line x1={140} x2={700} y1={cy(0.1)} y2={cy(0.1)} className={c("ch-stageLine")} />
       <T x={700} y={cy(0.1) - 8} anchor="end">random guess</T>
       {shown.map(id => {
@@ -335,6 +335,8 @@ const STEPS = [
   ["choose-you", { view: "curve", lines: ["typical", "her", "you"], drawn: "you", you: true }],
   ["choose-club", { view: "club" }],
   ["choose-disguise", { view: "curve", lines: ["typical", "her", "disguise"], drawn: "disguise" }],
+  // the last words, over the same lines, not drawn again (30 Nov, owner)
+  ["choose-end", { view: "curve", lines: ["typical", "her", "disguise"], drawn: null }],
 ]
 
 // The lineup a step plays: a round of the first lineup, a random one, her, or the reader.
@@ -379,11 +381,11 @@ const youSay = (name, you, curve) => {
   switch (name) {
     // (no words under the four dimensions: owner, 28 Nov; the green marks say it)
     case "choose-all":
-      return `You: further from typical than ${you.distAbove} in 100 players at your level.`
+      return `You: further from typical than ${you.distAbove}% of players at your level.`
     case "choose-you": {
       if (!curve || curve.every(v => v == null)) return "Working out your line…"
       const at = [1, 10, 30].map(n => [n, curve[C.ns.indexOf(n)]]).filter(([, v]) => v != null)
-      const told = at.map(([n, v], i) => `${i ? `from ${number(n)}, ` : `From ${number(n)} of your games, the computer picks you out `}${Math.round(v * 100)}${i ? "" : " times in 100"}`)
+      const told = at.map(([n, v], i) => `${i ? `from ${number(n)}, ` : `From ${number(n)} of your games, the computer picks you out `}${Math.round(v * 100)}%${i ? "" : " of the time"}`)
       const short = curve.at(-1) == null && curve.some(v => v != null) && you.games < 60 ? ` 30 would take more of your 10-minute games than the ${you.games} there are.` : ""
       return `${told.join("; ")}.${short}`
     }
@@ -399,8 +401,11 @@ const DIAL_BOX = [128, 164, 672, 652]
 const GAMES_BOX = [128, 232, 672, 520]
 const CARDS_BOX = [68, 146, 732, 690]
 const found = v => (v == null ? "–" : pct(v))
+// a share with its "%", for the big numbers (30 Nov, owner: percentages)
+const foundPct = v => (v == null ? "–" : `${pct(v)}%`)
 // the rounds' notes on how the game works (draft steps of their own, shown under the cards)
-const HOW = { 0: "choose-round-1-how", 1: "choose-round-10-how" }
+// (the 10-game note is said in the step itself now: 30 Nov, owner)
+const HOW = { 0: "choose-round-1-how" }
 
 // ── What the stage shows at each step.
 const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
@@ -423,8 +428,8 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
     case "dial":
       return {
         head: dialHead,
-        num: { n: data.her.above[v.d], unit: "in 100" },
-        cap: `players at my level ${DIALS[v.d].says}`,
+        num: { n: `${data.her.above[v.d]}%`, unit: "" },
+        cap: `of players at my level ${DIALS[v.d].says}`,
         tight: DIAL_BOX,
         labels: <DialLines upto={v.d} all={false} you={you} narrow={narrow} />,
         atoms: i => {
@@ -436,8 +441,8 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
     case "all":
       return {
         head: dialHead,
-        num: { n: data.her.distAbove, unit: "in 100" },
-        cap: "players at my level are closer to typical than I am",
+        num: { n: `${data.her.distAbove}%`, unit: "" },
+        cap: "of players at my level are closer to typical than I am",
         tight: DIAL_BOX,
         labels: <DialLines upto={3} all you={you} narrow={narrow} />,
         atoms: i => (i >= 100 ? null : { x: 400, y: 420, s: 6, role: "crowd", o: 0 }),
@@ -477,7 +482,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
       const [tx, ty] = cardXY(g.truth)
       return {
         head: head("The lineup", ["ring", "The mystery games"]),
-        num: { n: 1, unit: "in 10" },
+        num: { n: "10%", unit: "" },
         cap: "right by random guessing",
         tight: CARDS_BOX,
         cards: { g, intro: true, open: false, mine: null },
@@ -523,14 +528,14 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
       const lastMine = mine ? lastOf(mine) : -1
       const latest = has("disguise") ? "disguise" : has("you") ? "you" : has("her") ? "her" : "typical"
       const num = {
-        typical: { n: `${found(C.typical[0])} → ${found(C.typical.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30, for a typical player" },
-        her: { n: `${found(C.her[0])} → ${found(C.her.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30: me" },
-        you: { n: `${found(mine?.[0])} → ${found(lastMine >= 0 ? mine[lastMine] : null)}`, unit: "in 100", cap: `found from 1 game → from ${lastMine >= 0 ? C.ns[lastMine] : 30}: you` },
-        disguise: { n: `${found(C.disguise[0])} → ${found(C.disguise.at(-1))}`, unit: "in 100", cap: "found from 1 game → from 30: me, playing the London System" },
+        typical: { n: `${foundPct(C.typical[0])} → ${foundPct(C.typical.at(-1))}`, unit: "", cap: "found from 1 game → from 30, for a typical player" },
+        her: { n: `${foundPct(C.her[0])} → ${foundPct(C.her.at(-1))}`, unit: "", cap: "found from 1 game → from 30: me" },
+        you: { n: `${foundPct(mine?.[0])} → ${foundPct(lastMine >= 0 ? mine[lastMine] : null)}`, unit: "", cap: `found from 1 game → from ${lastMine >= 0 ? C.ns[lastMine] : 30}: you` },
+        disguise: { n: `${foundPct(C.disguise[0])} → ${foundPct(C.disguise.at(-1))}`, unit: "", cap: "found from 1 game → from 30: me, playing the London System" },
       }[latest]
       return {
         head: head(
-          "Found, in 100 tries",
+          "Found, % of tries",
           ["crowd", "A typical player"],
           ...(has("her") ? [["me", "Me"]] : []),
           ...(has("you") ? [["you", "You"]] : []),
@@ -667,7 +672,7 @@ export const Reveal = () => {
           text: (
             <>
               {/* (the question's first line opens it under its name, opening.js; the rest is here) */}
-              <Text name={name} look="lead" className={name === "choose-question" ? c("ch-afterFirst") : ""} />
+              <Text name={name} look="lead" className={name === "choose-question" ? c("ch-afterFirst") : name === "choose-games" ? c("ch-findTitle") : ""} />
               {green ? <p className={c("ch-rvSaid")}>{green}</p> : null}
               {controls(v)}
               {name === "choose-question" ? <YourDimensions {...dials} /> : null}
