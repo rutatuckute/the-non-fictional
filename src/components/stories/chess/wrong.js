@@ -179,6 +179,12 @@ const QUEEN = (() => {
 // the lone king: 100 players at her level who played on (stalemates, other draws, lost)
 const KING = paths.king.counts
 const KING_SAVED = KING.stalemate + KING.drew + KING.won
+// ... and their hundred real boards, when only the king was left, to the last position
+// (wrong-paths.json king.boards: fen, final, end, result, rating, move, moves after, white)
+const KING_HUNDRED = (() => {
+  const boards = paths.king.boards.map(([fen, final, end, , rating, , after, white]) => ({ fen, final, end, rating, after, flip: !white, saved: end !== "lost" }))
+  return { boards, rank: savedRank(boards) }
+})()
 
 // Tells the scene which step the reader is on (the controls in the texts need it too).
 const StepSpy = ({ at, onStep }) => {
@@ -193,10 +199,11 @@ const namesOf = yours => [
   // (owner, 30 Nov: one chart, one scroll: what shares a chart is said together, a line apart)
   "observation", "opponents", "decide", "outcome", "engine", "played", "guess", "clock", "choice", "taleb", "price",
   // (30 Nov, owner: the lone king told in beats: the pawns, the queens, the stalemate, then the question)
-  "bridge", "king", "kingEnd", "kingAsk", "kingCrowd",
+  // (30 Nov, owner: after the question, the hundred lone kings play out on their own: no guess)
+  "bridge", "king", "kingEnd", "kingAsk", "kingPlay", "kingCrowd",
   "mine", ...(yours ? ["yours"] : []), "you",
 ]
-const KING_STEPS = ["bridge", "king", "kingEnd", "kingAsk", "kingCrowd"]
+const KING_STEPS = ["bridge", "king", "kingEnd", "kingAsk", "kingPlay", "kingCrowd"]
 
 // ── The labels drawn on the stage, each shown in its own scenes.
 const T = ({ x, y, dy, anchor = "start", kind = "", children }) => (
@@ -322,6 +329,14 @@ const Ledger = ({ sections, quiet }) => (
     <ScaleKey text="1%" />
   </div>
 )
+// players at a level (a band of wrong-engine.json), every 100 times: a queen down and a lone king
+const ledgerAt = b => {
+  const q = E.levels[b], k = E.byBand[b].king
+  return {
+    queen: per100({ gave: q.gave, lost: q.onLost, saved: q.onSaved }),
+    king: per100({ gave: k.gave, lost: (1 - k.gave) * (1 - k.savedOfOn), saved: (1 - k.gave) * k.savedOfOn }),
+  }
+}
 const LEDGER_ME = [
   { name: "A queen down", rows: [{ who: "me", label: "Me", v: L.me.queen }, { who: "them", label: "Players at my level", v: L.level.queen }] },
   { name: "A lone king", rows: [{ who: "me", label: "Me", v: L.me.king }, { who: "them", label: "Players at my level", v: L.level.king }] },
@@ -433,6 +448,25 @@ export const Wrong = () => {
     const timer = window.setTimeout(() => setSettled(true), still ? 0 : 900)
     return () => window.clearTimeout(timer)
   }, [revealed, settled, still])
+  // the lone king's hundred play out on their own once their step is reached (no guess),
+  // three games a beat; scrolled past, they are there played out
+  const [kingRevealed, setKingRevealed] = React.useState(0)
+  React.useEffect(() => {
+    if (kingRevealed < 100 && step > NAMES.indexOf("kingPlay")) setKingRevealed(100)
+  }, [kingRevealed, step, NAMES])
+  const kingPlaying = name === "kingPlay"
+  React.useEffect(() => {
+    if (!kingPlaying || kingRevealed >= 100) return
+    if (still) {
+      setKingRevealed(100)
+      return
+    }
+    let timer = window.setTimeout(function next() {
+      if (scrolling(lastScroll)) { timer = window.setTimeout(next, SCROLL_PAUSE); return }
+      setKingRevealed(n => Math.min(100, n + 3))
+    }, kingRevealed ? 50 : 700)
+    return () => window.clearTimeout(timer)
+  }, [kingPlaying, kingRevealed, still])
 
   // the switch, under the words of the steps whose chart it changes
   const levelSwitch = canSwitch ? (
@@ -506,7 +540,7 @@ export const Wrong = () => {
                   setAsked(true)
                 }}
               >
-                Let’s see.
+                Let’s see
               </button>
             </div>
           </div>
@@ -577,11 +611,12 @@ export const Wrong = () => {
         ) : null}
         {you?.cases ? (
           <>
-            <p className={c("ch-text", "ch-lead")}>{yourLine(decision.queen, you)}</p>
-            <p className={c("ch-text", "ch-guessNote")}>
-              Your rapid games of the last 12 months, counted in your browser: queens by material, lone kings by the same rule as mine.
-              {you.king && you.king.cases < MIN_KINGS ? ` Only ${you.king.cases} lone king${you.king.cases === 1 ? "" : "s"}: too few to draw.` : ""}
-            </p>
+            {/* what they do in their own games, highlighted in their green (30 Nov, owner) */}
+            <p className={c("ch-text", "ch-lead")}><mark className={c("ch-hl", "ch-hl-you")}>{yourLine(decision.queen, you)}</mark></p>
+            {/* (the note on how their games were counted removed, 30 Nov, owner; too few lone kings is still said) */}
+            {you.king && you.king.cases < MIN_KINGS ? (
+              <p className={c("ch-text", "ch-guessNote")}>{`Only ${you.king.cases} lone king${you.king.cases === 1 ? "" : "s"}: too few to draw.`}</p>
+            ) : null}
           </>
         ) : found ? (
           <p className={c("ch-text", "ch-guessNote")}>Too few of your rapid games of the last 12 months lost a queen like this to count.</p>
@@ -682,6 +717,25 @@ export const Wrong = () => {
           return { ...gameScene(GAMES.king, GAMES.king.fens.length - 1, true), head: { title: title("Me", "me", "lone king"), chips: [] } }
         // 100 players at her level with a lone king, who played on: saved or lost, however
         // it was saved (owner, 29 Nov); the queen's 13 dashed over them
+        // the hundred lone kings at her level, as the queen's: each board when only the king
+        // was left, played out to its last position; saved lit, lost dimmed (30 Nov, owner)
+        case "kingPlay": {
+          const K = KING_HUNDRED.boards
+          return {
+            head: { title: title("Players at my level", "crowd", "lone king"), chips: [["board", "Saved"], ["boardDim", "Lost"]], noNum: true },
+            label: "Players at my level, lone king, played on",
+            box: [0, 0, VIEW, VIEW + 70],
+            ...(kingRevealed ? {} : { board: { fen: GAMES.king.fens.at(-1), flip: GAMES.king.flip, at: "cell" } }),
+            atoms: i => {
+              if (i >= 100) return null
+              const b = K[i]
+              const [x, y] = G(i)
+              const over = AFTER.get(i) < kingRevealed
+              return { x, y, s: 0, b: over ? (b.saved ? 1 : 0.18) : 1, bs: 50, fen: over ? b.final : b.fen, flip: b.flip, delay: kingRevealed ? 0 : fromMiddle(x, y) * 1.2, title: `A player rated ${b.rating}${over ? `: ${b.saved ? "saved" : "lost"}, ${b.after} more moves` : ""}` }
+            },
+            notes: [{ key: "king-play", at: [0, VIEW + 6], children: <p className={c("ch-stageFine")}>Each board is a real game, when only the king was left.</p> }],
+          }
+        }
         case "kingCrowd":
           return {
             head: {
@@ -696,9 +750,14 @@ export const Wrong = () => {
             scaleAt: VIEW,
             atoms: i => {
               if (i >= 100) return null
+              // (at her level, the same marks as the boards just played, folded: saved first)
+              if (!yoursData) {
+                const b = KING_HUNDRED.boards[i]
+                const [x, y] = G(KING_HUNDRED.rank[i])
+                return { x, y, s: 32, role: b.saved ? "crowd" : "lost", b: 0, bs: 32, fen: b.final, flip: b.flip, delay: KING_HUNDRED.rank[i] * 4 }
+              }
               const [x, y] = G(i)
-              const saved = yoursData ? LVL.king.saved : KING_SAVED
-              return { x, y, s: 32, role: i < saved ? "crowd" : "lost", delay: i * 4 }
+              return { x, y, s: 32, role: i < LVL.king.saved ? "crowd" : "lost", delay: i * 4 }
             },
           }
         case "guess": {
@@ -793,10 +852,11 @@ export const Wrong = () => {
           // their lone kings, counted the same way as hers (queens.js; owner, 29 Nov)
           const yk = you?.king
           const yourK = yk && yk.cases >= MIN_KINGS ? per100({ gave: yk.gave, lost: yk.on - yk.saved, saved: yk.saved }) : null
+          const yourLevel = ledgerAt(yourBand ?? MY_BAND)
           return {
             head: me
               ? { title: <><Who tone="me">Me</Who> and <Who tone="crowd">players at my level</Who></>, chips: LEDGER_KEY, noNum: true }
-              : { title: <Who tone="you">You</Who>, chips: yourV ? LEDGER_KEY : [], noNum: true },
+              : { title: yourV ? <><Who tone="you">You</Who> and <Who tone="crowd">players at your level</Who></> : <Who tone="you">You</Who>, chips: yourV ? LEDGER_KEY : [], noNum: true },
             label: me ? "Me and players at my level, every 100 times" : "You",
             box: [0, 0, VIEW, 520],
             align: "start",
@@ -812,8 +872,9 @@ export const Wrong = () => {
                 ) : yourV ? (
                   <Ledger
                     sections={[
-                      { name: "A queen down", rows: [{ who: "you", label: "You", v: yourV }, { who: "me", label: "Me", v: L.me.queen }] },
-                      ...(yourK ? [{ name: "A lone king", rows: [{ who: "you", label: "You", v: yourK }, { who: "me", label: "Me", v: L.me.king }] }] : []),
+                      // the reader beside players at their level, not beside me (30 Nov, owner)
+                      { name: "A queen down", rows: [{ who: "you", label: "You", v: yourV }, { who: "them", label: "Players at your level", v: yourLevel.queen }] },
+                      ...(yourK ? [{ name: "A lone king", rows: [{ who: "you", label: "You", v: yourK }, { who: "them", label: "Players at your level", v: yourLevel.king }] }] : []),
                     ]}
                   />
                 ) : (
@@ -851,7 +912,7 @@ export const Wrong = () => {
       </>
     )
     return out
-  }, [name, decision, queenAt, kingAt, guess, guessed, asked, revealed, settled, you, atYours, yoursData, LVL])
+  }, [name, decision, queenAt, kingAt, guess, guessed, asked, revealed, settled, kingRevealed, you, atYours, yoursData, LVL, yourBand])
 
   return (
     <Pinned

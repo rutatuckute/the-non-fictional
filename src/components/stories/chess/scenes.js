@@ -117,7 +117,8 @@ export const People = () => {
       // his question, then "How did he know?", then the central question: each alone, in the scene
       {},
       {},
-      { text: <Text name="professor-right" look="lead" /> },
+      // what others said, quieter, between his rightness and that day (30 Nov, owner)
+      { text: <><Text name="professor-right" look="lead" /><Text name="professor-right-quotes" look="aside" className={c("ch-rightQuotes")} /><Text name="professor-right-end" look="lead" className={c("ch-rightEnd")} /></> },
       { text: <Text name="professor-maybe" look="lead" /> },
       { text: <Text name="stayed" look="lead" /> },
       {},
