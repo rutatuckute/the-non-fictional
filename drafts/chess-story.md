@@ -123,7 +123,8 @@ Though most of them weren't really about chess. They were about the players.
 
 <!--step:people-bridge-aside-->
 
-Why would anyone call themselves *badatchess*?\
+Why would anyone call themselves *badatchess*?
+
 Why resign over one lost piece, when the game is far from over?
 
 <!--step:people-bridge-more-->
@@ -152,7 +153,7 @@ Which random moment of their life do they find themselves in?
 
 <!--step:own-moment-->
 
-I've played chess on trains, while rushing somewhere, even while walking to work. My opponent, too, is in the middle of their own day.
+I've played chess on trains, while rushing somewhere, even while walking to work. My opponents, too, are in the middle of their own day.
 
 <!--step:people-many-->
 
@@ -166,16 +167,20 @@ One encounter happened outside the app, though.
 
 <!--step:club-->
 
-Early in 2026, I went to a chess club in London. A social club, for all levels, or so it claimed. Nothing to be afraid of.\
+Early 2026, I went to a chess club in London. A social club, for all levels, or so it claimed. Nothing to be afraid of.\
 And yet I was nervous.
 
 <!--step:club-prep-->
 
-I didn't want to show up unprepared. I watched YouTube videos and learned two safe openings: one for Black, and the London System for White. You build the same solid structure every time and save the deep thinking for later. So that's what I played, every time.
+I didn't want to show up unprepared. I watched YouTube videos and learned two safe openings: one for Black, and the London System for White. You build the same solid structure every time and save the deep thinking for later.\
+So that's what I played, every time.
 
 <!--step:professor-->
 
-During one game, an older man stood nearby, watching. A professor. Now I was even more nervous. Great. Then he asked me a question.
+During one game, an older man stood nearby, watching. A professor.\
+Now I was even more nervous.\
+Great.\
+Then he asked me a question.
 
 <!--step:professor-quote-->
 
@@ -187,9 +192,16 @@ How did he know?
 
 <!--step:professor-right-->
 
-He was right. I've heard it before, from people across my wooden board.\
+He was right.\
+I've heard it before, from people across my wooden board.
+
+<!--step:professor-right-quotes-->
+
 “You attack too much, too early.”\
-“Why are you so aggressive?”\
+“Why are you so aggressive?”
+
+<!--step:professor-right-end-->
+
 But that day, I was playing the safest opening I knew.
 
 <!--step:professor-maybe-->
@@ -272,7 +284,8 @@ There is one funny detail, though. Even in normal chess, I play like I'm in a ru
 
 <!--step:say-hurry-->
 
-Faster than 93% of players at my level. I was already playing fast chess. So what was I so afraid of?
+Faster than 93% of players at my level. I was already playing fast chess.\
+So what was I so afraid of?
 
 <!--step:say-others-->
 
@@ -283,7 +296,11 @@ Other people put theirs right there in their username.
 
 <!--step:say-guess-->
 
-I sorted them into 4 kinds: I'm bad, I'm good, I blunder, I'll be a grandmaster.\
+I sorted them into 4 kinds:\
+I'm bad,\
+I'm good,\
+I blunder,\
+I'll be a grandmaster.\
 Are they rated better or worse than a typical opponent? Guess first.
 
 <!--step:say-behave-->
@@ -297,7 +314,9 @@ So their ratings can't tell them apart. And what about the way they lose?
 <!--step:say-endings-->
 
 A game can end in a win, a loss or a draw.\
-But there's more than one way to lose. You can give up, by resigning or simply leaving the game. Or you can play to the end, until checkmate or the clock runs out.
+But there's more than one way to lose.\
+You can give up, by resigning or simply leaving the game.\
+Or you can play to the end, until checkmate or the clock runs out.
 
 <!--step:say-giveup-->
 
@@ -362,7 +381,8 @@ We played on. In the end, it was my opponent who resigned.
 
 <!--step:wrong-guess-ask-->
 
-So I looked at every game where a player lost their queen in an even position and the engine said the game was lost. Of the players who played on, what percentage do you think saved the game, with a win or a draw?
+So I looked at every game where a player lost their queen in an even position and the engine said the game was lost.\
+Of the players who played on, what percentage do you think saved the game, with a win or a draw?
 
 <!--step:wrong-play-->
 
@@ -376,13 +396,14 @@ If your opponent has less than 1 minute left, almost half of these games are sav
 
 <!--step:wrong-payoff-->
 
-A queen down, you have two options. Resign now, and you know exactly what you're getting: a loss, and about 8 rating points gone.\
+A queen down, you have two options.\
+Resign now, and you know exactly what you're getting: a loss, and about 8 rating points gone.\
 Or play on. You might lose the same 8 points anyway. But you might also draw, or even win.\
 Same downside. More upside.
 
 <!--step:wrong-taleb-->
 
-Nassim Taleb calls this optionality. I like this idea well beyond chess. If the downside is something you can afford, why not take your chance at the upside?
+Nassim Taleb calls this optionality. I like this idea way beyond chess. If the downside is something you can afford, why not take your chance at the upside?
 
 <!--step:wrong-price-->
 

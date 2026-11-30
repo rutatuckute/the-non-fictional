@@ -1895,6 +1895,8 @@
   .ch-story .ch-diveName { max-width: min(16em, 100%); text-align: right; }
   .ch-story.ch-story.ch-story .ch-text.ch-diveSaid { justify-self: end; width: 32%; max-width: none; text-align: left; }
   .ch-story.ch-story .ch-diveSaid p { text-align: left; }
+  /* a question's first lines under its name, flush right with the name (30 Nov, owner) */
+  .ch-story.ch-story.ch-story .ch-text.ch-diveSaid.ch-firstOnly, .ch-story.ch-story .ch-diveSaid.ch-firstOnly p { text-align: right; }
   /* Q1's line ("Before judging others, I'll start with myself.") stands on one row,
      a little smaller, right under the name (owner, 27 Nov) */
   .ch-story.ch-story.ch-story .ch-text.ch-diveSaid:not(.ch-firstOnly) { width: auto; white-space: nowrap; font-size: min(var(--t-narr), 1.9vw); }
@@ -2241,13 +2243,23 @@
 .ch-story .ch-scaleFoot { position: absolute; margin: 0; pointer-events: none; }
 .ch-story .ch-ledger .ch-scaleFoot { position: static; grid-column: 1 / -1; margin-top: 2px; }
 
-/* Q2's first line, under the name: set as the other questions' first lines (left, in the
+/* Q2's first line, under the name: set as the other questions' first lines (right, in the
    words' column); centred like the words beside a chart once it glides there */
 @media (min-width: 60.01rem) {
-  .ch-story .ch-part3 .ch-next > .ch-wrong[data-reading="true"]:not([data-beside="true"]) > .ch-steps > .ch-step:first-child > .ch-card .ch-text :is(p, h3) { text-align: left; }
+  .ch-story .ch-part3 .ch-next > .ch-wrong[data-reading="true"]:not([data-beside="true"]) > .ch-steps > .ch-step:first-child > .ch-card .ch-text :is(p, h3) { text-align: right; } /* flush right with the name (30 Nov, owner) */
+  /* its card reaches the name's right edge while under it, and eases back into the words' column beside the chart */
+  .ch-story .ch-part3 .ch-next > .ch-wrong[data-reading="true"] > .ch-steps > .ch-step:first-child > .ch-card { transition: opacity 450ms ease, margin-right 400ms ease; }
+  /* (its fade while active follows the scroll, as before: only the margin eases) */
+  .ch-story .ch-part3 .ch-next > .ch-wrong[data-reading="true"] > .ch-steps > .ch-step:first-child[data-on="true"] > .ch-card { transition: margin-right 400ms ease; }
+  .ch-story .ch-part3 .ch-next > .ch-wrong[data-reading="true"]:not([data-beside="true"]) > .ch-steps > .ch-step:first-child > .ch-card { margin-right: 0; }
+}
+@media (min-width: 60.01rem) and (prefers-reduced-motion: reduce) {
+  .ch-story .ch-part3 .ch-next > .ch-wrong[data-reading="true"] > .ch-steps > .ch-step:first-child:is([data-on="true"], :not([data-on="true"])) > .ch-card { transition: none; }
 }
 /* the numbers under "So I went down the rabbit hole", quieter (30 Nov, owner) */
 .ch-story .ch-text.ch-boardsNote { margin-top: 1.1em; }
+.ch-story .ch-text.ch-rightQuotes { max-width: none; margin: 1.1em auto 0; }
+.ch-story .ch-text.ch-rightEnd { margin-top: 1.1em; }
 /* "When things go wrong": what shares a chart is said in one scroll, a paragraph apart (30 Nov, owner) */
 .ch-story .ch-part3 .ch-wrong .ch-card .ch-text + .ch-text:not(.ch-mineEnd) { margin-top: 1.2em; }
 /* "One encounter, though…" under the numbers, a line apart (30 Nov, owner) */
