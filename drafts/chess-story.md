@@ -1,6 +1,6 @@
 ---
 title: Chess, again?
-slug: chess-story
+slug: chess-again
 date: 2026-11-14
 form: data
 category: Data
