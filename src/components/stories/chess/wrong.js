@@ -450,22 +450,26 @@ export const Wrong = () => {
   }, [revealed, settled, still])
   // the lone king's hundred: no guess; they play out when the reader asks ("Let's see"),
   // three games a beat, then fold into the answer's dots (30 Nov, owner: give them time);
-  // scrolled past, they are there played out
+  // scrolled on without asking, they play out there, under the answer; back above them,
+  // they wait again as the hundred boards (30 Nov, owner: the button looked dead because
+  // a scroll past had already played them out)
   const [kingAsked, setKingAsked] = React.useState(false)
   const [kingRevealed, setKingRevealed] = React.useState(0)
   const [kingSettled, setKingSettled] = React.useState(false)
   React.useEffect(() => {
-    if (kingRevealed < 100 && step > NAMES.indexOf("kingPlay")) {
-      setKingAsked(true)
-      setKingRevealed(100)
-    }
-  }, [kingRevealed, step, NAMES])
+    const at = NAMES.indexOf("kingPlay")
+    if (step < at && (kingAsked || kingRevealed || kingSettled)) {
+      setKingAsked(false)
+      setKingRevealed(0)
+      setKingSettled(false)
+    } else if (step > at && !kingAsked) setKingAsked(true)
+  }, [step, NAMES, kingAsked, kingRevealed, kingSettled])
   React.useEffect(() => {
     if (!kingAsked || kingRevealed < 100 || kingSettled) return
     const timer = window.setTimeout(() => setKingSettled(true), still ? 0 : 900)
     return () => window.clearTimeout(timer)
   }, [kingAsked, kingRevealed, kingSettled, still])
-  const kingPlaying = name === "kingPlay" && kingAsked
+  const kingPlaying = (name === "kingPlay" || name === "kingCrowd") && kingAsked
   React.useEffect(() => {
     if (!kingPlaying || kingRevealed >= 100) return
     if (still) {
@@ -675,7 +679,8 @@ export const Wrong = () => {
   // ── What the stage shows at each step.
   const scene = React.useMemo(() => {
     // (the steps before the game is played show the board as it stood; "played" plays it)
-    const kind = { opponents: "observation", outcome: "decide", engine: "decide", played: "outcome", taleb: "choice", kingAsk: "kingEnd" }[name] || name
+    // (the answer's dots wait until the lone kings have played out: till then, their boards)
+    const kind = name === "kingCrowd" && !kingSettled ? "kingPlay" : { opponents: "observation", outcome: "decide", engine: "decide", played: "outcome", taleb: "choice", kingAsk: "kingEnd" }[name] || name
     const { boards, rank, lit } = QUEEN
     const chose = decision.queen ? [["you", decision.queen === "Resign" ? "You: resign" : "You: play on"]] : []
     const hidden = () => ({ x: VIEW / 2, y: 240, s: 4, o: 0 })
