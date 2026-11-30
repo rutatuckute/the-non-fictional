@@ -430,7 +430,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
     case "dial":
       return {
         head: dialHead,
-        num: { n: `${data.her.above[v.d]}%`, unit: "" },
+        num: { n: `${data.her.above[v.d]}%`, unit: "", tone: "me" }, // her numbers in clay (30 Nov, owner)
         cap: `of players at my level ${DIALS[v.d].says}`,
         tight: DIAL_BOX,
         labels: <DialLines upto={v.d} all={false} you={you} narrow={narrow} />,
@@ -443,7 +443,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
     case "all":
       return {
         head: dialHead,
-        num: { n: `${data.her.distAbove}%`, unit: "" },
+        num: { n: `${data.her.distAbove}%`, unit: "", tone: "me" },
         cap: "of players at my level are closer to typical than I am",
         tight: DIAL_BOX,
         labels: <DialLines upto={3} all you={you} narrow={narrow} />,
