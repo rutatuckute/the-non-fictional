@@ -392,7 +392,7 @@ I expected more, actually.
 
 But one thing changes the odds a lot: the other player's clock.
 
-If your opponent has less than 1 minute left, almost half of these games are saved. A queen is no use when you're running out of time.
+If your opponent has less than 1 minute left, far more of these games are saved. A queen is no use when you're running out of time.
 
 <!--step:wrong-payoff-->
 
