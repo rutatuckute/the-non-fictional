@@ -120,10 +120,14 @@ const GAME_OVER = FIRST_AT + (PLIES.length - 1) * EVERY + LASTS
 const AWAY_AT = GAME_OVER + 0.08
 const PHONE_AT = GAME_OVER + 0.2
 const CHANGE = 0.5
-const REST_AT = PHONE_AT + CHANGE + 0.1
-// Beside the chart, first the claim, "I'm not THE chess player, though", as
-// the chart and the note at its peak (about 100 minutes a day) come in: the
-// data answers it without a word. Then the words that follow.
+// the phone is held for three texts now: "Then came Chess.com.", why, and the app
+// (30 Nov, owner), a screen longer than for the one before
+const HOLD = 1
+const REST_AT = PHONE_AT + CHANGE + 0.1 + HOLD
+// Beside the chart, first the years, "For the next few years, I barely opened
+// the app", as the chart and the note at its peak (about 100 minutes a day)
+// come in. Then the words that follow. (The claim, "I'm not THE chess player",
+// is now read on the wooden board, before Chess.com: 30 Nov, owner.)
 const CLAIM_AT = REST_AT + CHANGE - 0.12
 const DRAW_AT = CLAIM_AT + 0.55
 const ASK_AT = DRAW_AT + 0.5
@@ -131,13 +135,17 @@ const ASK_AT = DRAW_AT + 0.5
 // the first stranger; the other two; then the many.
 const HANDOFF_AT = ASK_AT + 0.55
 const SEARCH_AT = HANDOFF_AT + 0.25
-export const TITLE_AT = HANDOFF_AT + 0.7
+// (+0.5 for the bridge's second line, 30 Nov, owner)
+export const TITLE_AT = HANDOFF_AT + 1.2
 // Once drawn, each picture now stays for about two thirds of a screen before
 // the next (28 Nov, owner: they changed too fast; the first held a fifth of a
 // screen, the other two half a screen in all).
 const MET = [TITLE_AT, TITLE_AT + 1.85, TITLE_AT + 3.05]
 const PICTURE_AT = [TITLE_AT + 0.85, MET[1] + 0.1, MET[2] + 0.1]
-const MANY_AT = MET[2] + 1.15
+// After the third picture has been seen on its own, it fades and the words of
+// "my own moment" come by the phone (30 Nov, owner); then the many.
+const OWN_AT = MET[2] + 1.2
+const MANY_AT = OWN_AT + 0.5
 // Read all three statistics before this same thread field begins to weave.
 const WEAVE_AT = MANY_AT + 0.9 // (was 1.9: the threads held about 2 screens, review 29 Nov)
 export const SCREENS = WEAVE_AT + 1.4
@@ -146,16 +154,26 @@ export const SCREENS = WEAVE_AT + 1.4
 const WORDS = [
   ["board", 0.05],
   ["same-game", FIRST_AT + 0.1],
-  ["possibilities", FIRST_AT + 3 * EVERY + 0.1],
-  ["chess-com", PHONE_AT + 0.35, "lead", "chess-com-aside"],
-  ["not-a-player", CLAIM_AT + 0.05],
+  // during the game, about half a screen each (order of 30 Nov, owner)
+  ["not-a-player", FIRST_AT + 0.65],
+  ["possibilities", FIRST_AT + 1.15],
+  ["atoms", GAME_OVER - 0.3],
+  ["chess-com", PHONE_AT + 0.35, "lead"],
+  ["chess-com-why", PHONE_AT + 0.35 + HOLD / 2],
+  ["chess-com-app", PHONE_AT + 0.35 + HOLD, "lead", "chess-com-aside"],
+  ["few-years", CLAIM_AT + 0.05],
   ["obsession", DRAW_AT + 0.05, "lead", "obsession-aside"],
   ["obsession-questions", ASK_AT + 0.05],
   ["people-bridge", HANDOFF_AT + 0.25],
+  ["people-bridge-more", HANDOFF_AT + 0.8],
   ["people-intro", TITLE_AT + 0.1],
   ["strangers", TITLE_AT + 1.15, "question"],
   ["strangers-where", MET[1] + 0.12, "question"],
   ["strangers-moment", MET[2] + 0.12, "question"],
+  // once the third stranger has been seen, before the many (30 Nov, owner)
+  ["own-moment", OWN_AT],
+  // as the threads weave into the club's board (30 Nov, owner)
+  ["outside-app", WEAVE_AT + 0.7],
 ]
 // All of them stand in one column, a little left of the right edge (27 Nov,
 // owner: the words after the chart as the ones before it).
@@ -346,7 +364,7 @@ export const Wooden = ({ lines }) => {
     // the strangers, pictured beside the phone, each drawing itself in
     const centre = [box.left + place[0] + (PHONE.width * k * size) / 2 - screen.left, box.top + place[1] + (tall * size) / 2 - screen.top]
     if (pictured.current) {
-      pictured.current.style.opacity = (1 - gone).toFixed(3)
+      pictured.current.style.opacity = ((1 - gone) * (1 - within(scrolled, OWN_AT - 0.45, OWN_AT - 0.25))).toFixed(3)
       pictured.current.querySelectorAll("[data-who]").forEach(node => {
         const index = Number(node.dataset.who)
         node.style.setProperty("--drawn", (still ? 1 : gently(within(scrolled, PICTURE_AT[index], PICTURE_AT[index] + 0.4))).toFixed(3))
@@ -429,7 +447,7 @@ export const Wooden = ({ lines }) => {
       played: now.played,
       // (on a phone, one at a time: each from a little before its moment;
       // none for a moment as the board becomes the phone)
-      words: scrolled >= MANY_AT || (scrolled >= PHONE_AT + 0.05 && scrolled < PHONE_AT + 0.25) ? "none" : (WORDS.filter(([, at]) => scrolled >= at - 0.3).pop() || WORDS[0])[0],
+      words: (scrolled >= MANY_AT && scrolled < WEAVE_AT + 0.3) || (scrolled >= PHONE_AT + 0.05 && scrolled < PHONE_AT + 0.25) ? "none" : (WORDS.filter(([, at]) => scrolled >= at - 0.3).pop() || WORDS[0])[0],
       who: scrolled < TITLE_AT ? -1 : MET.filter(at => scrolled >= at).length - 1,
       online: scrolled >= HANDOFF_AT,
       narrow: Boolean(narrow),

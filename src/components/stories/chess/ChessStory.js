@@ -87,8 +87,11 @@ const LINES = {
     you: [[98.5, 0, 101.5, 0], [99, 50, 101.5, 50], [98.5, 100, 101.5, 100]],
   },
   years: {
-    // (on a phone it crosses between "Life went on." and "No chess.")
-    a: [[24, 0, 103.5, 0], [44, 18, 100, 9], [64, 36, 62, 24, "grey"], [58, 54, 10, 40], [34, 78, 5, 70, "grey"], [26, 100, 5, 100]],
+    // three lines now (30 Nov, owner): "And then, I stopped." and "Life went on."
+    // at the left, "No chess." at the right. On a desktop the thread crosses to the
+    // right above the first, runs down beside both, and back under the second; on a
+    // phone it keeps to the right edge and crosses between "Life went on." and "No chess."
+    a: [[24, 0, 103.5, 0], [52, 5, 100, 12], [79, 13, 99, 34], [80, 30, 60, 42, "grey"], [70, 48, 10, 49], [52, 58, 5, 70, "grey"], [34, 80, 5, 85], [26, 100, 5, 100]],
     "other-1": [[-6, 0, -3, 0], [-7, 50, -3, 50], [-6, 100, -3, 100]],
     // it leaves by the right edge before "No chess."
     you: [[98.5, 0, 101.5, 0], [104, 30, 106, 26], [110, 64, 112, 56], [112, 100, 112, 100]],
@@ -155,6 +158,7 @@ const ChessStory = ({ steps = [], names = [], title, date, dateLabel, form, minu
               {title}
             </h1>
             <Text name="intro" look="lead" className={c("ch-intro")} />
+            <Text name="intro-more" look="lead" className={c("ch-intro", "ch-introMore")} />
           </div>
           {/* the threads come out from under the cover's lower edge */}
           <div className={c("ch-coverWrap")} data-thread-floor="">
@@ -215,6 +219,7 @@ const ChessStory = ({ steps = [], names = [], title, date, dateLabel, form, minu
             <span className={c("ch-decade")} data-reveal="" style={{ "--at": "90%", "--pat": "92%" }}>
               2020s
             </span>
+            <Text name="years-stopped" className={c("ch-yearsText", "ch-yearsStopped")} reveal />
             <Text name="years" className={c("ch-yearsText")} reveal />
             <Text name="years-none" className={c("ch-yearsText", "ch-yearsNone")} reveal />
             <Knots of={LINES.years} />

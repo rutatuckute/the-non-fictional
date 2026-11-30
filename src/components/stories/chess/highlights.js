@@ -22,7 +22,7 @@ const HIGHLIGHTS = {
   "not-a-player": [["who I am", "me"]],
   // Part II: the London System's squares turn clay on the club board
   "people-intro": [["randomly matched stranger", "crowd"]],
-  club: [["the London System", "me"]],
+  "club-prep": [["the London System", "me"]],
   "professor-quote": [["your nature", "me"]],
   "professor-maybe": [["the London System", "me"]],
   central: [["another person", "crowd"]],

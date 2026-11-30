@@ -15,6 +15,10 @@ cover: /images/uploads/chess-again-cover.jpg
 
 We think we're making choices, but they may have a pattern.
 
+<!--step:intro-more-->
+
+A game I keep coming back to. I played 2087 chess games online. I had a few questions. So I went through 4.65 million more to answer them.
+
 <!--step:opening-->
 
 Do you have that one memory your mind keeps wandering back to?
@@ -35,11 +39,17 @@ One of them.
 
 <!--step:memory-->
 
-My father taught me how to play.
+A pocket chess device that folded like a book.
+My father gave it to me and taught me how to play.
 
 <!--step:memory-aside-->
 
-Except for *en passant*. What is this rule anyway?
+Except for *en passant*. What is this rule anyway?\
+I still have questions.
+
+<!--step:years-stopped-->
+
+And then, I stopped.
 
 <!--step:years-->
 
@@ -51,37 +61,49 @@ No chess.
 
 <!--step:board-->
 
-Until I bought this compact chessboard.
+Until I bought this compact wooden chessboard. I'd play every now and then.
 
 <!--step:same-game-->
 
-Different people,\
-met by chance or by design.\
-Yet, whatever life threw at us,\
-same game.
-
-<!--step:possibilities-->
-
-I just like the strategic and analytical aspect of the game.\
-That, and its endless possibilities.
+Different people, met by chance or by design. Yet, whatever life threw at us, same game.
 
 <!--step:not-a-player-->
 
-I'm not THE chess player, though.\
-It's far from being a defining part of who I am.
+I'm not THE chess player, though. Most people probably don't even know I play.
+
+<!--step:possibilities-->
+
+I just like the strategic and analytical aspect of the game. That, and its endless possibilities.
+
+<!--step:atoms-->
+
+There are more possible chess games than atoms in the observable universe, they say.
 
 <!--step:chess-com-->
 
-Then came Chess.com.\
-My opponent resigned instantly.
+Then came Chess.com.
+
+<!--step:chess-com-why-->
+
+Someone once suggested I should be good at chess because I come from a former Soviet country. I thought of my father and that chess device. I knew the rules, sure. But knowing the rules doesn't make you a good player, does it?
+
+<!--step:chess-com-app-->
+
+It got me curious enough to download the app. My first opponent resigned after one move.
 
 <!--step:chess-com-aside-->
 
 Beginner's luck?
 
+<!--step:few-years-->
+
+The app sat on my phone for years, barely opened. Then, in 2026, I set myself a rating goal.\
+And I started playing.\
+A lot.
+
 <!--step:obsession-->
 
-And yet it brought faster dopamine, to the point of overtaking social media in screen time.
+A chess app on your phone is as addictive as anything else on it. It brought a faster dopamine hit than a physical chessboard. To the point of overtaking social media in my screen time.
 
 <!--step:obsession-aside-->
 
@@ -89,14 +111,19 @@ A winning trade-off?
 
 <!--step:obsession-questions-->
 
+The more I played, the more I started noticing.\
 More games.\
 More mistakes.\
-Yet, more persistence.\
-And thus, more questions.
+Yet more persistence.\
+And thus more questions.
 
 <!--step:people-bridge-->
 
-Though most of them weren't really about chess.
+Though most of them weren't really about chess. They were about the players. Why would anyone call themselves badatchess? Why resign over one lost piece, when the game is far from over?
+
+<!--step:people-bridge-more-->
+
+And some questions weren't about the game at all.
 
 <!--step:people-title-->
 
@@ -104,7 +131,7 @@ Though most of them weren't really about chess.
 
 <!--step:people-intro-->
 
-There's something intrinsically beautiful in playing against a randomly matched stranger from any part of the world.
+Every game starts with a randomly matched stranger, somewhere in the world. There's something intrinsically beautiful about that.
 
 <!--step:strangers-->
 
@@ -116,22 +143,33 @@ Where are they now?
 
 <!--step:strangers-moment-->
 
-Which random moment of their lives do they find themselves in?
+Which random moment of their life do they find themselves in?
+
+<!--step:own-moment-->
+
+I've played chess on trains, while rushing somewhere, even while walking to work. My opponent, too, is in their own moment.
 
 <!--step:people-many-->
 
 2087 games.\
-2017 different people.\
-1988 of them met once.
+Against 2017 different people.\
+1988 of them I played only once.
+
+<!--step:outside-app-->
+
+One encounter, though, happened outside the app.
 
 <!--step:club-->
 
-I went to a chess club in London once. I played the safest opening I knew:\
-the London System.
+Early in 2026, I went to a chess club in London. A social club, for all levels, or so it claimed. Nothing to be afraid of. And yet I was nervous.
+
+<!--step:club-prep-->
+
+I didn't want to show up unprepared. I watched YouTube videos and learned two safe openings, one for White and one for Black. For White, the London System. You build the same solid structure every time and save the deep thinking for later. So that's what I played, every time.
 
 <!--step:professor-->
 
-A professor stood nearby, watching.
+During one game, an older man stood nearby, watching. A professor. Now I was even more nervous. Great. Then he asked me a question.
 
 <!--step:professor-quote-->
 
@@ -141,26 +179,37 @@ Why are you playing the London System if aggressiveness is in your nature?
 
 How did he know?
 
+<!--step:professor-right-->
+
+He was right. I've heard it before, from people across my wooden board. "You attack too much, too early." "Why are you so aggressive?" But that day, I was playing the safest opening I knew.
+
 <!--step:professor-maybe-->
 
-Maybe he just really disliked the London System. Or maybe he genuinely saw something.
+Maybe he just really disliked the London System. Maybe, as a professor, he enjoyed stepping into strangers' games like that. Or maybe, just maybe, he saw something.
+
+<!--step:stayed-->
+
+It stayed with me. And kept me thinking, long after.
 
 <!--step:central-->
 
-How much can we understand about another person from so little?
+How much can we tell about another person from so little?
+
+<!--step:by-then-->
+
+By then, my head was already full of questions. Each of them started there, not in code.
+
+<!--step:data-work-->
+
+I work with data. I'd go looking for answers in it even if nobody paid me to.
 
 <!--step:boards-->
 
-Chess.com keeps every game.\
-So I went down the rabbit hole.
+Chess.com makes every game ever played on it public, and anyone can download them, mine included. So I went down the rabbit hole. My own 2087 games and 4.65 million more, played this summer by 12000 random players.
 
 <!--step:investigation-title-->
 
 ## Looking for answers in the data
-
-<!--step:data-intro-->
-
-Each of these questions started in my head, not in code.
 
 <!--step:you-chesscom-->
 
