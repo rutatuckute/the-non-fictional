@@ -95,7 +95,8 @@ Beginner's luck?
 
 <!--step:few-years-->
 
-The app sat on my phone for years, barely opened. Then, in 2026, I set myself a rating goal.\
+The app sat on my phone for years, barely opened. Then, in 2026, I set myself a rating goal.
+
 And I started playing.\
 A lot.
 
@@ -109,7 +110,8 @@ A winning trade-off?
 
 <!--step:obsession-questions-->
 
-The more I played, the more I started noticing.\
+The more I played, the more I started noticing.
+
 More games.\
 More mistakes.\
 Yet more persistence.\
@@ -117,7 +119,9 @@ And thus more questions.
 
 <!--step:people-bridge-->
 
-Though most of them weren't really about chess. They were about the players. Why would anyone call themselves badatchess? Why resign over one lost piece, when the game is far from over?
+Though most of them weren't really about chess. They were about the players.\
+Why would anyone call themselves badatchess?\
+Why resign over one lost piece, when the game is far from over?
 
 <!--step:people-bridge-more-->
 
@@ -155,7 +159,7 @@ I've played chess on trains, while rushing somewhere, even while walking to work
 
 <!--step:outside-app-->
 
-One encounter, though, happened outside the app.
+One encounter happened outside the app, though.
 
 <!--step:club-->
 
@@ -179,7 +183,9 @@ How did he know?
 
 <!--step:professor-right-->
 
-He was right. I've heard it before, from people across my wooden board. "You attack too much, too early." "Why are you so aggressive?" But that day, I was playing the safest opening I knew.
+He was right. I've heard it before, from people across my wooden board. "You attack too much, too early."
+
+"Why are you so aggressive?" But that day, I was playing the safest opening I knew.
 
 <!--step:professor-maybe-->
 
@@ -214,6 +220,10 @@ My own 2087 games and 4.65 million more, played this summer by 12000 random play
 <!--step:investigation-title-->
 
 ## Looking for answers in the data
+
+<!--step:data-intro-->
+
+Each of these questions started in my head, not in code.
 
 <!--step:say-message-->
 
@@ -416,7 +426,7 @@ I just believe in uncertainty, and in the beauty of it.
 
 Back to the professor at the chess club. I was playing the safest opening I knew, against my own nature. How much can you tell from someone's moves?
 
-Let's not present we can easily read someone's personality from their chess game. But I could test something simpler. If you knew how I usually play, could you recognise me in another game, without knowing it was me? Do we play in recognisable patterns?
+Let's not pretend we can easily read someone's personality from their chess game. But I could test something simpler. If you knew how I usually play, could you recognise me in another game, without knowing it was me? Do we play in recognisable patterns?
 
 First, what would a pattern look like? I picked 4 dimensions of playing style that I could measure in every game.
 
@@ -452,8 +462,6 @@ I'll take it as a compliment.
 But playing differently from others is one thing. Playing consistently enough to be recognised is another.
 
 <!--step:choose-games-->
-
-#### Find the player
 
 Let's make it a game.
 
@@ -553,7 +561,7 @@ So I ran the same experiment on those games.
 
 Back then, the computer found me 42% of the time, less often than a typical player. Now, 89%.
 
-And what gave me away back then was my grit and my habits. Never my action, the very thing the professor had pointed out.
+And what gave me away back then was my grit and my habits. Never my aggressiveness, the very thing the professor had pointed out.
 
 <!--step:choose-end-->
 
@@ -621,12 +629,12 @@ Is it still there?
 
 - **Games.** Chess.com's public data: my 2087 games to 28 November 2026 (some charts were made with those to 15 November), and the games of a random sample of 12000 players, July to September 2026 (4.65 million). No other player is named; the strangers of Part II and how I picture them are invented.
 - **Time in games.** Minutes a day from each game's recorded start and end, smoothed over about 10 days. The social media line is my own rough estimate, not a measurement.
-- **Rapid and bullet.** July–September median ratings of 1388 players with at least 20 games in each.
-- **Pace in rapid.** My 267 10-minute games in July–September, compared with 1252 players within 100 points of my median rapid rating, each with at least 20 such games. For each game lasting at least 10 moves, seconds used divided by moves played; then the median across games for each player. My 5.0 seconds against a peer median of 7.7; faster than 92.6% of peers, rounded to 93%.
+- **Rapid and bullet.** July-September median ratings of 1388 players with at least 20 games in each.
+- **Pace in rapid.** My 267 10-minute games in July-September, compared with 1252 players within 100 points of my median rapid rating, each with at least 20 such games. For each game lasting at least 10 moves, seconds used divided by moves played; then the median across games for each player. My 5.0 seconds against a peer median of 7.7; faster than 92.6% of peers, rounded to 93%.
 - **Usernames.** Names sorted into groups by 47 hand-checked rules; each group's ratings set against a typical opponent's, with 95% ranges from resampling. How lost games end: the sample's rapid losses, July to September; mine, rapid, July to 28 November (299).
-- **Losing the queen.** Every rapid game of the sample: the first queen lost from an even position, 300664 cases, each checked by Stockfish 19 (depth 12); a case counts when the engine says lost (−5 or worse), 96% of them. "Saved" = won or drew; "gave up" = resigned or left the game. "Players at my level" = rated 600–799. The other player's clock is read when the queen was lost. Rating points are Chess.com's usual ±8 between equal ratings, adjusted for the rating gap. My own games by the same rules: 111, rapid, to 28 November; my opponents' (105, to 28 November) are counted by material and shown as percentages.
-- **A lone king.** All 4.65 million games: 337234 in which one side had only its king left and the other could still checkmate. My own: rapid games. Yours, if you give your username: your rapid games of the last 12 months, by the same rule, counted in your browser. "Your level" in this part is the rating band of your current rapid rating (under 400, 400–599, 600–799, 800–999, 1000–1199, 1200–1499, 1500–1999, 2000+), with the same engine-checked numbers as mine.
-- **The 4 dimensions.** 10-minute rapid games of at least 20 half-moves. Action: the share of moves 5 to 25 that check, capture or directly threaten a piece. Speed: the share of moves from move 8 made in under 2 seconds with at least a minute on the clock. Grit: the share of lost games not ended by resigning or leaving. Habit: the share of games in a player's most common first three moves, per colour, in draws of 30 games. Mine are from my games since 23 March 2026, against the 1635 sample players rated 600–900 with at least 30 such games.
+- **Losing the queen.** Every rapid game of the sample: the first queen lost from an even position, 300664 cases, each checked by Stockfish 19 (depth 12); a case counts when the engine says lost (-5 or worse), 96% of them. "Saved" = won or drew; "gave up" = resigned or left the game. "Players at my level" = rated 600-799. The other player's clock is read when the queen was lost. Rating points are Chess.com's usual 8 points, won or lost, between equal ratings, adjusted for the rating gap. My own games by the same rules: 111, rapid, to 28 November; my opponents' (105, to 28 November) are counted by material and shown as percentages.
+- **A lone king.** All 4.65 million games: 337234 in which one side had only its king left and the other could still checkmate. My own: rapid games. Yours, if you give your username: your rapid games of the last 12 months, by the same rule, counted in your browser. "Your level" in this part is the rating band of your current rapid rating (under 400, 400-599, 600-799, 800-999, 1000-1199, 1200-1499, 1500-1999, 2000+), with the same engine-checked numbers as mine.
+- **The 4 dimensions.** 10-minute rapid games of at least 20 half-moves. Action: the share of moves 5 to 25 that check, capture or directly threaten a piece. Speed: the share of moves from move 8 made in under 2 seconds with at least a minute on the clock. Grit: the share of lost games not ended by resigning or leaving. Habit: the share of games in a player's most common first three moves, per colour, in draws of 30 games. Mine are from my games since 23 March 2026, against the 1635 sample players rated 600-900 with at least 30 such games.
 - **The game.** 5160 sample players with at least 60 games of 10 minutes: 30 at random describe them, the mystery games come from the other 30. 10 players within 75 rating points; the computer picks the smallest distance across the four dimensions, each measured against all players' spread; 8 trials per player for each number of games (41280 in all). Mine: 3000 trials each, from my games since 23 March, and from my 157 London-months games (1 February to 23 March). The first lineup shown was chosen to show the idea; the others are drawn at random.
 - **Your dimensions.** If you put your games in, the same rules run in your browser on your rated 10-minute games among your last 12 months' rapid games (up to 1000; at least 30 needed). "Your level" is the sample players within 150 rating points of your average rating in those games (wider where players are few). "Find you" draws 30 of your games for your card and 5 others as the mystery, among nine players within 75 points, not chosen to work. Your line is 1000 trials at each number of games, as far as your games allow (30 for the card, plus the mystery games). The port to the browser was checked against my games, game by game.
 

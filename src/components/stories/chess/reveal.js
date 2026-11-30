@@ -449,7 +449,8 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
       }
     case "games":
       return {
-        head: head("1 player, 60 games", ["crowd", "A game"]),
+        // "Find the player": the game's name, as the chart's title (30 Nov, owner)
+        head: head("Find the player", ["crowd", "A game"]),
         cap: "1 player · 60 games of 10 minutes",
         tight: GAMES_BOX,
         atoms: i => {
@@ -460,8 +461,8 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
       }
     case "split":
       return {
-        head: head("1 player, 60 games", ["crowd", "Known"], ["hollow", "Hidden"]),
-        cap: "",
+        head: head("Find the player", ["crowd", "Known"], ["hollow", "Hidden"]),
+        cap: "1 player · 60 games of 10 minutes",
         tight: GAMES_BOX,
         labels: (
           <Lab on>
@@ -672,7 +673,7 @@ export const Reveal = () => {
           text: (
             <>
               {/* (the question's first line opens it under its name, opening.js; the rest is here) */}
-              <Text name={name} look="lead" className={name === "choose-question" ? c("ch-afterFirst") : name === "choose-games" ? c("ch-findTitle") : ""} />
+              <Text name={name} look="lead" className={name === "choose-question" ? c("ch-afterFirst") : ""} />
               {green ? <p className={c("ch-rvSaid")}>{green}</p> : null}
               {controls(v)}
               {name === "choose-question" ? <YourDimensions {...dials} /> : null}

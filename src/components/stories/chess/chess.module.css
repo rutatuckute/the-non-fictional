@@ -2250,10 +2250,8 @@
 .ch-story .ch-part3 .ch-wrong .ch-card .ch-text + .ch-text:not(.ch-mineEnd) { margin-top: 1.2em; }
 /* "One encounter, though…" under the numbers, a line apart (30 Nov, owner) */
 .ch-story .ch-manyCopy .ch-text.ch-outsideApp { margin-top: 1.4em; }
-/* "Find the player": the game's own small heading, over its first words (30 Nov, owner) */
-.ch-story .ch-part3 .ch-card .ch-text.ch-findTitle > h4 { display: block; margin: 0 0 0.8em; color: var(--ink); font: 400 clamp(22px, 2vw, 30px) / 1.1 var(--font-title); letter-spacing: var(--tracking-display); text-transform: none; }
 /* a question's own sub-sections are h4 in the body ("And what about the others?" stays
-   unsaid in its card, as before; "Find the player" is shown, above) (30 Nov) */
+   unsaid in its card, as before) (30 Nov) */
 .ch-part3 .ch-card .ch-text > h4, .ch-part3 .ch-told .ch-text > h4 { display: none; }
 /* "Method and data" is a chapter of its own (h2 in the body), drawn as before */
 .ch-story .ch-method .ch-text > h2 { margin: 48px 0 24px; color: var(--ink); font: 700 27.648px / 1.1 var(--font-title); letter-spacing: -0.025em; text-transform: none; }
