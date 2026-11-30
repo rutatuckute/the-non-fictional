@@ -236,6 +236,8 @@
   max-width: none; justify-self: center; color: var(--ink-2);
   font-size: clamp(16px, 1.42vw, 23px); line-height: 1.35; white-space: nowrap;
 }
+/* the promise under the subtitle: same note size, but it wraps */
+.ch-text.ch-intro.ch-introMore { white-space: normal; text-align: center; max-width: 30em; }
 .ch-coverWrap { position: relative; }
 .ch-cover { width: 100%; max-height: calc(100svh - 76px - var(--bar) - 8svh); object-fit: contain; object-position: right center; }
 
@@ -330,15 +332,26 @@
 .ch-told2 { display: grid; gap: 12px; }
 .ch-device { grid-column: 2 / 6; grid-row: 2; }
 .ch-memory .ch-col { grid-column: 7 / 13; grid-row: 2; align-self: center; }
+/* the memory's words centred in the right column (owner, 30 Nov); phones keep the left edge */
+@media (min-width: 60.01rem) {
+  .ch-story .ch-memory .ch-told2 .ch-text :is(p, h2, h3, h4, blockquote, li) { text-align: center; }
+  /* the words' box centred in the column (it can be narrower than the column),
+     the button centred under them */
+  .ch-story .ch-memory .ch-told2 > .ch-text { margin-inline: auto; }
+  .ch-memory .ch-told2 .ch-ask { justify-self: center; }
+}
 /* The years between: the thread as a timeline, the decades named behind it. */
-.ch-years { position: relative; height: 72vh; height: 72svh; }
+.ch-years { position: relative; height: 95vh; height: 95svh; }
 /* the chapter's largest words, at the left as the opening's are */
 .ch-text.ch-yearsText {
-  position: absolute; left: 0; top: 20%; max-width: none;
+  position: absolute; left: 0; top: 34%; max-width: none;
   font-size: var(--t-display); line-height: 0.98; letter-spacing: var(--tracking-display);
 }
 /* "No chess.": apart from it, at the lower right */
-.ch-text.ch-yearsNone { left: auto; right: 0; top: 56%; }
+.ch-text.ch-yearsNone { left: auto; right: 0; top: 62%; }
+/* "And then, I stopped.": its own line, above "Life went on." (30 Nov, owner) */
+.ch-text.ch-yearsText.ch-yearsStopped { top: 14%; }
+.ch-story .ch-text.ch-yearsStopped p { text-align: left; }
 .ch-story[data-live="true"] .ch-years .ch-yearsText[data-reveal] {
   transform: translateY(10px); transition: opacity 420ms var(--ch-ease), transform 420ms var(--ch-ease);
 }
@@ -1158,12 +1171,13 @@
   .ch-row { grid-template-columns: minmax(0, 1fr); row-gap: 5vh; }
   .ch-row > .ch-text, .ch-row > .ch-col, .ch-row > .ch-mine, .ch-row > .ch-holder, .ch-row > .ch-picture, .ch-row > .ch-device, .ch-row > .ch-chat, .ch-row > .ch-chart { grid-column: 1 / -1; grid-row: auto; margin-top: 0; }
   /* compact on a phone: the three close together, the set soon after */
-  .ch-years { height: 55vh; height: 55svh; }
+  .ch-years { height: 70vh; height: 70svh; }
   /* and no gap of its own between the years and the wooden set */
   .ch-free:not(.ch-back) { padding-bottom: 0; }
   .ch-people:not(.ch-part3) { padding-top: 0; }
-  .ch-text.ch-yearsText { top: 2%; }
-  .ch-text.ch-yearsNone { top: 34%; }
+  .ch-text.ch-yearsText { top: 26%; }
+  .ch-text.ch-yearsText.ch-yearsStopped { top: 2%; }
+  .ch-text.ch-yearsNone { top: 50%; }
   .ch-open .ch-text, .ch-text.ch-aside, .ch-hold { max-width: none; }
   /* the first screen is the title and the cover alone: the opening question
      waits below it (60px: the site's masthead above the story) */
@@ -1574,7 +1588,7 @@
    keeps the alignment it had (centred where it was centred). Beside a pinned scene
    only the step being read is lit. */
 .ch-story {
-  --t-narr: clamp(22px, 2.5vw, 36px);
+  --t-narr: clamp(21px, 2.2vw, 32px); /* was clamp(22px, 2.5vw, 36px): slightly smaller, 30 Nov, owner */
   --t-note: clamp(17px, 1.45vw, 21px);
   --t-statement: clamp(32px, 4vw, 58px);
 }

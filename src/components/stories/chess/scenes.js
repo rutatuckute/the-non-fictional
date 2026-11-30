@@ -19,7 +19,9 @@ import { NameQuiz } from "./say"
 // is set up and the professor leans in; his question, alone; "How did he
 // know?", alone; the board again; the central question, alone; the board
 // among the thousand games.
-const VIEWS = ["club", "club", "quiet", "quiet", "club", "quiet", "many", "many", "many"]
+// (30 Nov, owner: the club first, then the London System learned before it;
+// after "How did he know?", what others had said, at the board again)
+const VIEWS = ["club", "club", "club", "quiet", "quiet", "club", "club", "club", "quiet", "club", "club", "many", "many", "many"]
 
 // How a game ended, for the tiny board under the reader's pointer.
 const LONG = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
@@ -105,17 +107,23 @@ export const People = () => {
     open
     reading
     className={c("ch-club")}
-    overlay={<Dive during={8} />}
+    overlay={<Dive during={13} />}
     label="The professor at the London chess club"
     steps={[
+      { text: <Text name="club" look="lead" /> },
       // the London System is set up on the board while this step's stretch passes
-      { text: <Text name="club" look="lead" />, rest: CLUB_REST },
-      { text: <Text name="professor" look="lead" />, place: "line" },
+      { text: <Text name="club-prep" look="lead" />, rest: CLUB_REST },
+      { text: <Text name="professor" look="lead" /> },
       // his question, then "How did he know?", then the central question: each alone, in the scene
       {},
       {},
+      { text: <Text name="professor-right" look="lead" /> },
       { text: <Text name="professor-maybe" look="lead" /> },
+      { text: <Text name="stayed" look="lead" /> },
       {},
+      // "I work with data", at the club's board alone (30 Nov, owner); then every game
+      { text: <Text name="by-then" look="lead" /> },
+      { text: <Text name="data-work" look="lead" /> },
       { text: <Text name="boards" look="lead" /> },
       // the hinge: Chess.com keeps every game, so the reader's are in there too
       { text: <YouOnChessCom where="hinge" />, rest: 0.4, mark: "your-username", place: "username" },
@@ -128,14 +136,14 @@ export const People = () => {
           {/* How the author's last 998 games ended, each a tiny board
               (scripts/stories/chess/make-boards.cjs); the middle place is the
               club's. */}
-          <Show on={step >= 6} className={c("ch-minis")}>
+          <Show on={step >= 11} className={c("ch-minis")}>
             <Boards />
           </Show>
           <div className={c("ch-boardwrap")} data-view={VIEWS[step]}>
             {/* The club: its own board, pink and white. The two players are
                 hands (club.js); the professor, who leans in once the opening is
                 played, is the scene's one figure. */}
-            <Show on={step >= 1 && step <= 5} className={c("ch-professor")}>
+            <Show on={step >= 2 && step <= 8} className={c("ch-professor")}>
               <img
                 src="/images/stories/chess/professor.webp"
                 srcSet="/images/stories/chess/professor-300.webp 300w, /images/stories/chess/professor.webp 520w"
@@ -147,7 +155,7 @@ export const People = () => {
               />
             </Show>
             <Show on className={c("ch-clubBoard")}>
-              <ClubBoard during={0} />
+              <ClubBoard during={1} />
             </Show>
             <Show on={step === 0} className={c("ch-place")}>
               <svg viewBox="0 0 10 14" aria-hidden="true">
@@ -159,15 +167,15 @@ export const People = () => {
           </div>
         </div>
         {/* the reader's dot, from the username box into their board */}
-        <YouHop during={8} />
+        <YouHop during={13} />
         {/* The turn of the story, each alone and quiet: everything else dims. */}
-        <Show on={step === 2} className={c("ch-big")}>
+        <Show on={step === 3} className={c("ch-big")}>
           <Text name="professor-quote" look="statement" />
         </Show>
-        <Show on={step === 3} className={c("ch-big")}>
+        <Show on={step === 4} className={c("ch-big")}>
           <Text name="professor-how" look="large" />
         </Show>
-        <Show on={step === 5} className={c("ch-big")}>
+        <Show on={step === 8} className={c("ch-big")}>
           <Text name="central" look="statement" />
         </Show>
       </>
