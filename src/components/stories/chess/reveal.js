@@ -380,8 +380,7 @@ const youSay = (name, you, curve) => {
   if (!you) return null
   switch (name) {
     // (no words under the four dimensions: owner, 28 Nov; the green marks say it)
-    case "choose-all":
-      return `You: further from typical than ${you.distAbove}% of players at your level.`
+    // (choose-all: the reader's "further from typical" line removed, 30 Nov, owner)
     case "choose-you": {
       if (!curve || curve.every(v => v == null)) return "Working out your line…"
       const at = [1, 10, 30].map(n => [n, curve[C.ns.indexOf(n)]]).filter(([, v]) => v != null)
