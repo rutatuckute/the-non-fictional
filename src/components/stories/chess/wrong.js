@@ -448,13 +448,24 @@ export const Wrong = () => {
     const timer = window.setTimeout(() => setSettled(true), still ? 0 : 900)
     return () => window.clearTimeout(timer)
   }, [revealed, settled, still])
-  // the lone king's hundred play out on their own once their step is reached (no guess),
-  // three games a beat; scrolled past, they are there played out
+  // the lone king's hundred: no guess; they play out when the reader asks ("Let's see"),
+  // three games a beat, then fold into the answer's dots (30 Nov, owner: give them time);
+  // scrolled past, they are there played out
+  const [kingAsked, setKingAsked] = React.useState(false)
   const [kingRevealed, setKingRevealed] = React.useState(0)
+  const [kingSettled, setKingSettled] = React.useState(false)
   React.useEffect(() => {
-    if (kingRevealed < 100 && step > NAMES.indexOf("kingPlay")) setKingRevealed(100)
+    if (kingRevealed < 100 && step > NAMES.indexOf("kingPlay")) {
+      setKingAsked(true)
+      setKingRevealed(100)
+    }
   }, [kingRevealed, step, NAMES])
-  const kingPlaying = name === "kingPlay"
+  React.useEffect(() => {
+    if (!kingAsked || kingRevealed < 100 || kingSettled) return
+    const timer = window.setTimeout(() => setKingSettled(true), still ? 0 : 900)
+    return () => window.clearTimeout(timer)
+  }, [kingAsked, kingRevealed, kingSettled, still])
+  const kingPlaying = name === "kingPlay" && kingAsked
   React.useEffect(() => {
     if (!kingPlaying || kingRevealed >= 100) return
     if (still) {
@@ -644,6 +655,14 @@ export const Wrong = () => {
         {/* (no buttons: the answer comes on the next scroll; 30 Nov, owner) */}
       </div>
     ),
+    // the hundred lone kings: one button, and they play out (30 Nov, owner)
+    kingPlay: (
+      <div className={c("ch-guess")}>
+        <button type="button" disabled={kingAsked} onClick={() => setKingAsked(true)}>
+          Let’s see
+        </button>
+      </div>
+    ),
     kingCrowd: (
       <>
         <Text name="wrong-king-crowd" look="lead" />
@@ -719,7 +738,8 @@ export const Wrong = () => {
         // it was saved (owner, 29 Nov); the queen's 13 dashed over them
         // the hundred lone kings at her level, as the queen's: each board when only the king
         // was left, played out to its last position; saved lit, lost dimmed (30 Nov, owner)
-        case "kingPlay": {
+        // (once they have played out, they fold into the answer's dots: on to "kingCrowd")
+        case "kingPlay": if (!kingSettled) {
           const K = KING_HUNDRED.boards
           return {
             head: { title: title("Players at my level", "crowd", "lone king"), chips: [["board", "Saved"], ["boardDim", "Lost"]], noNum: true },
@@ -736,6 +756,7 @@ export const Wrong = () => {
             notes: [{ key: "king-play", at: [0, VIEW + 6], children: <p className={c("ch-stageFine")}>Each board is a real game, when only the king was left.</p> }],
           }
         }
+        // falls through
         case "kingCrowd":
           return {
             head: {
@@ -912,7 +933,7 @@ export const Wrong = () => {
       </>
     )
     return out
-  }, [name, decision, queenAt, kingAt, guess, guessed, asked, revealed, settled, kingRevealed, you, atYours, yoursData, LVL, yourBand])
+  }, [name, decision, queenAt, kingAt, guess, guessed, asked, revealed, settled, kingRevealed, kingSettled, you, atYours, yoursData, LVL, yourBand])
 
   return (
     <Pinned

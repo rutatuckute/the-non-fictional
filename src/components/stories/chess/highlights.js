@@ -72,11 +72,10 @@ const HIGHLIGHTS = {
   "wrong-payoff": [["Resign now", "faint"], ["Or play on", "crowd"], ["More upside", "crowd"]],
   "wrong-mine-end": [["I just almost always stay", "me"]],
   "wrong-king-ask": [["More or less", "you"]],
-  "wrong-king-crowd": [["Over a quarter", "crowd"]],
   "wrong-you": [["I almost never resign", "me"]],
 
   // (30 Nov, owner) the question, the dimensions' names, the turns of Q3, the ending
-  "choose-question": [["Do we play in recognisable patterns", "other"]],
+  "choose-question": [["against my own nature", "me"], ["Do we play in recognisable patterns", "other"]],
   "choose-contact": [["Action", "other"]],
   "choose-pace": [["Speed", "other"]],
   "choose-persistence": [["Grit", "other"]],

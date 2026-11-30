@@ -1122,6 +1122,8 @@
   color: var(--ink); font: 500 12.5px / 1 var(--font-mono); transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 .ch-guess button:hover { border-color: var(--ink); }
+/* once pressed and the games are playing, the button rests (the lone king, 30 Nov) */
+.ch-guess button:disabled { opacity: 0.35; cursor: default; border-color: var(--line, currentColor); }
 .ch-guess button[aria-pressed="true"] { background: var(--form-data); border-color: var(--form-data); color: var(--void); }
 .ch-unknown { z-index: 3; border-top: 1px solid var(--rule); background: var(--void); }
 .ch-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 8vh; }

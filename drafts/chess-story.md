@@ -438,7 +438,7 @@ More or less often than after losing a queen?
 
 <!--step:wrong-king-crowd-->
 
-More, actually. Over a quarter of these games end in a draw.
+More, actually.
 
 You can't win with a lone king. But your opponent can still run out of time or make a mistake that leads to a draw.
 
@@ -464,7 +464,7 @@ I just believe in uncertainty, and in the beauty of it.
 
 I was playing the safest opening I knew, against my own nature. How much can you tell from someone's moves?
 
-Let's not pretend we can easily read someone's personality from their chess game. But I could test something simpler. If you knew how I usually play, could you recognise me in another game, without knowing it was me? Do we play in recognisable patterns?
+Let's not pretend we can easily read someone's personality from their chess game. But we could test something simpler. If we knew how someone usually plays, could we recognise them in another game, without knowing who it was? Do we play in recognisable patterns?
 
 First, what would a pattern look like? I picked 4 dimensions of playing style that I could measure in every game.
 
