@@ -380,8 +380,7 @@ const youSay = (name, you, curve) => {
   if (!you) return null
   switch (name) {
     // (no words under the four dimensions: owner, 28 Nov; the green marks say it)
-    case "choose-all":
-      return `You: further from typical than ${you.distAbove}% of players at your level.`
+    // (choose-all: the reader's "further from typical" line removed, 30 Nov, owner)
     case "choose-you": {
       if (!curve || curve.every(v => v == null)) return "Working out your line…"
       const at = [1, 10, 30].map(n => [n, curve[C.ns.indexOf(n)]]).filter(([, v]) => v != null)
@@ -430,7 +429,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
     case "dial":
       return {
         head: dialHead,
-        num: { n: `${data.her.above[v.d]}%`, unit: "" },
+        num: { n: `${data.her.above[v.d]}%`, unit: "", tone: "me" }, // her numbers in clay (30 Nov, owner)
         cap: `of players at my level ${DIALS[v.d].says}`,
         tight: DIAL_BOX,
         labels: <DialLines upto={v.d} all={false} you={you} narrow={narrow} />,
@@ -443,7 +442,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
     case "all":
       return {
         head: dialHead,
-        num: { n: `${data.her.distAbove}%`, unit: "" },
+        num: { n: `${data.her.distAbove}%`, unit: "", tone: "me" },
         cap: "of players at my level are closer to typical than I am",
         tight: DIAL_BOX,
         labels: <DialLines upto={3} all you={you} narrow={narrow} />,
