@@ -95,7 +95,8 @@ Beginner's luck?
 
 <!--step:few-years-->
 
-The app sat on my phone for years, barely opened. Then, in 2026, I set myself a rating goal.\
+The app sat on my phone for years, barely opened. Then, in 2026, I set myself a rating goal.
+
 And I started playing.\
 A lot.
 
@@ -109,7 +110,8 @@ A winning trade-off?
 
 <!--step:obsession-questions-->
 
-The more I played, the more I started noticing.\
+The more I played, the more I started noticing.
+
 More games.\
 More mistakes.\
 Yet more persistence.\
@@ -117,7 +119,9 @@ And thus more questions.
 
 <!--step:people-bridge-->
 
-Though most of them weren't really about chess. They were about the players. Why would anyone call themselves badatchess? Why resign over one lost piece, when the game is far from over?
+Though most of them weren't really about chess. They were about the players.\
+Why would anyone call themselves badatchess?\
+Why resign over one lost piece, when the game is far from over?
 
 <!--step:people-bridge-more-->
 
@@ -155,7 +159,7 @@ I've played chess on trains, while rushing somewhere, even while walking to work
 
 <!--step:outside-app-->
 
-One encounter, though, happened outside the app.
+One encounter happened outside the app, though.
 
 <!--step:club-->
 
@@ -179,7 +183,9 @@ How did he know?
 
 <!--step:professor-right-->
 
-He was right. I've heard it before, from people across my wooden board. "You attack too much, too early." "Why are you so aggressive?" But that day, I was playing the safest opening I knew.
+He was right. I've heard it before, from people across my wooden board. "You attack too much, too early."
+
+"Why are you so aggressive?" But that day, I was playing the safest opening I knew.
 
 <!--step:professor-maybe-->
 
@@ -214,6 +220,10 @@ My own 2087 games and 4.65 million more, played this summer by 12000 random play
 <!--step:investigation-title-->
 
 ## Looking for answers in the data
+
+<!--step:data-intro-->
+
+Each of these questions started in my head, not in code.
 
 <!--step:say-message-->
 
@@ -416,7 +426,7 @@ I just believe in uncertainty, and in the beauty of it.
 
 Back to the professor at the chess club. I was playing the safest opening I knew, against my own nature. How much can you tell from someone's moves?
 
-Let's not present we can easily read someone's personality from their chess game. But I could test something simpler. If you knew how I usually play, could you recognise me in another game, without knowing it was me? Do we play in recognisable patterns?
+Let's not pretend we can easily read someone's personality from their chess game. But I could test something simpler. If you knew how I usually play, could you recognise me in another game, without knowing it was me? Do we play in recognisable patterns?
 
 First, what would a pattern look like? I picked 4 dimensions of playing style that I could measure in every game.
 
@@ -452,8 +462,6 @@ I'll take it as a compliment.
 But playing differently from others is one thing. Playing consistently enough to be recognised is another.
 
 <!--step:choose-games-->
-
-#### Find the player
 
 Let's make it a game.
 
@@ -553,7 +561,7 @@ So I ran the same experiment on those games.
 
 Back then, the computer found me 42% of the time, less often than a typical player. Now, 89%.
 
-And what gave me away back then was my grit and my habits. Never my action, the very thing the professor had pointed out.
+And what gave me away back then was my grit and my habits. Never my aggressiveness, the very thing the professor had pointed out.
 
 <!--step:choose-end-->
 

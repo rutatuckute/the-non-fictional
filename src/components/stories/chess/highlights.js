@@ -19,6 +19,16 @@ import { ENDINGS } from "./endings"
 const HIGHLIGHTS = {
   // Part I: the thread takes the story's clay here (Chess.com and social media unmarked since 28 Nov, owner)
   mine: [["This is mine", "me"]],
+  // (30 Nov, owner: more of the story's turns marked; me clay, the others slate)
+  "chess-com-why": [["I knew the rules, sure.", "me"]],
+  "obsession-questions": [["I started noticing", "me"]],
+  "own-moment": [["My opponent", "crowd"]],
+  "outside-app": [["One encounter", "crowd"]],
+  club: [["I was nervous", "me"]],
+  professor: [["I was even more nervous", "me"]],
+  "professor-right": [["You attack too much", "crowd"], ["so aggressive", "crowd"]],
+  stayed: [["kept me thinking", "me"]],
+  boards: [["So I went down the rabbit hole", "me"]],
   "not-a-player": [["who I am", "me"]],
   // Part II: the London System's squares turn clay on the club board
   "people-intro": [["randomly matched stranger", "crowd"]],
@@ -49,10 +59,20 @@ const HIGHLIGHTS = {
   "wrong-king-crowd": [["Over a quarter", "crowd"]],
   "wrong-you": [["I almost never resign", "me"]],
 
+  // (30 Nov, owner) the question, the dimensions' names, the turns of Q3, the ending
+  "choose-question": [["Do we play in recognisable patterns", "other"]],
+  "choose-contact": [["Action", "other"]],
+  "choose-pace": [["Speed", "other"]],
+  "choose-persistence": [["Grit", "other"]],
+  "choose-habit": [["Habit", "other"]],
+  "choose-all": [["Further than 96% of players at my level", "me"]],
+  "choose-club": [["I stopped playing the London System", "me"]],
+  "choose-end": [["tame my impulsiveness", "me"]],
+  "wrong-taleb": [["optionality", "crowd"], ["why not take your chance at the upside", "you"]],
   "choose-split": [["These make up the player’s card", "crowd"], ["The other 30 games we keep hidden", "hollow"]],
   "choose-round-1": [["Your turn", "you"]],
   "choose-curve": [["more than half the time", "other"]],
-  "choose-me": [["89% of the time", "me"]],
+  "choose-me": [["And me?", "me"], ["89% of the time", "me"]],
   "choose-findme": [["find me", "me"]],
   "choose-findyou": [["now you", "you"]],
   "choose-disguise": [["February and March", "meFaint"]],
@@ -65,6 +85,7 @@ const HIGHLIGHTS = {
   // Part IV: her message, and the reader's own thread
   encounter: [["my message", "me"]],
   "last-chess": [["your chess", "you"]],
+  yours: [["Is it still there?", "you"]],
 }
 
 // Terms explained where they first come up, long before "How a game can end"

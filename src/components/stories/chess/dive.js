@@ -54,6 +54,8 @@ export const Dive = ({ during }) => {
     <div className={c("ch-dive")} ref={root} data-boards="false" data-into="false" aria-label="The data">
       <div className={c("ch-diveThree")}>
         <Text name="investigation-title" look="partTitle" className={c("ch-diveTitle")} />
+        {/* back under the title (30 Nov, owner) */}
+        <Text name="data-intro" look="quiet" className={c("ch-diveWords")} />
         <ol className={c("ch-diveBoards")}>
           {INVESTIGATIONS.map((q, i) => (
             <li key={q.id} data-opening={i === 0 ? "0" : undefined}>

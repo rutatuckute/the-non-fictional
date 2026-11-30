@@ -445,9 +445,6 @@ export const Wrong = () => {
       </button>
     </div>
   ) : null
-  const choose = (key, options, label) => (
-    <Guess label={label} options={options} value={decision[key]} onChange={v => setDecision(all => ({ ...all, [key]: v }))} />
-  )
   const texts = {
     // (its first line opens the question under its name, opening.js; the rest is here)
     // (YourQueens draws nothing: it counts the reader's lost queens once their games are read)
@@ -608,7 +605,7 @@ export const Wrong = () => {
       <div className={c("ch-kingBeat")}>
         <Text name="wrong-king-wonder" look="lead" />
         <Text name="wrong-king-ask" look="lead" />
-        {choose("king", ["Less", "More"], "Your answer")}
+        {/* (no buttons: the answer comes on the next scroll; 30 Nov, owner) */}
       </div>
     ),
     kingCrowd: (
