@@ -414,7 +414,9 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
   switch (v.view) {
     case "cloud":
       return {
-        head: head("Players at my level", ["crowd", "A player"], ["me", "Me"]),
+        // just the dots and the professor: no title, no chips (30 Nov, owner)
+        head: null,
+        label: "Players at my level, and me among them",
         cap: "",
         professor: true,
         tight: [150, 270, 650, 610],

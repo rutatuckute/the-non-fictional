@@ -83,7 +83,7 @@ Then came Chess.com.
 
 <!--step:chess-com-why-->
 
-Someone once suggested I should be good at chess because I come from a former Soviet country. I thought of my father and that chess device. I knew the rules, sure. But knowing the rules doesn't make you a good player, does it?
+Someone once suggested I should be good at chess because I come from a *"former Soviet country"*. I thought of my father and that chess device. I knew the rules, sure. But knowing the rules doesn't make you a good player, does it?
 
 <!--step:chess-com-app-->
 
@@ -119,8 +119,11 @@ And thus more questions.
 
 <!--step:people-bridge-->
 
-Though most of them weren't really about chess. They were about the players.\
-Why would anyone call themselves badatchess?\
+Though most of them weren't really about chess. They were about the players.
+
+<!--step:people-bridge-aside-->
+
+Why would anyone call themselves *badatchess*?\
 Why resign over one lost piece, when the game is far from over?
 
 <!--step:people-bridge-more-->
@@ -163,11 +166,12 @@ One encounter happened outside the app, though.
 
 <!--step:club-->
 
-Early in 2026, I went to a chess club in London. A social club, for all levels, or so it claimed. Nothing to be afraid of. And yet I was nervous.
+Early in 2026, I went to a chess club in London. A social club, for all levels, or so it claimed. Nothing to be afraid of.\
+And yet I was nervous.
 
 <!--step:club-prep-->
 
-I didn't want to show up unprepared. I watched YouTube videos and learned two safe openings, one for White and one for Black. For White, the London System. You build the same solid structure every time and save the deep thinking for later. So that's what I played, every time.
+I didn't want to show up unprepared. I watched YouTube videos and learned two safe openings: one for Black, and the London System for White. You build the same solid structure every time and save the deep thinking for later. So that's what I played, every time.
 
 <!--step:professor-->
 
@@ -183,9 +187,10 @@ How did he know?
 
 <!--step:professor-right-->
 
-He was right. I've heard it before, from people across my wooden board. "You attack too much, too early."
-
-"Why are you so aggressive?" But that day, I was playing the safest opening I knew.
+He was right. I've heard it before, from people across my wooden board.\
+“You attack too much, too early.”\
+“Why are you so aggressive?”\
+But that day, I was playing the safest opening I knew.
 
 <!--step:professor-maybe-->
 
@@ -233,7 +238,11 @@ Before *judging* others, I'll start with myself.
 
 <!--step:say-claim-->
 
-Back in May, someone asked me whether I played blitz. "Soooo bad at blitz", I said. The thing is, I hadn't even tried it. I already didn't think I was any good and fast chess gives you even less time to think.
+Back in May, someone asked me whether I played blitz.
+
+"Soooo bad at blitz", I said.
+
+The thing is, I hadn't even tried it. I already didn't think I was any good and fast chess gives you even less time to think.
 
 Bullet, actually. Blitz, bullet, *bref*. In human terms, that's just fast chess.
 
@@ -279,7 +288,9 @@ Are they rated better or worse than a typical opponent? Guess first.
 
 <!--step:say-behave-->
 
-The blunder jokers and the future grandmasters are rated higher. Knowing the jargon gives you away. Saying you're bad or good barely changes a thing. Both are rated below a typical opponent, even the chessmasters.
+The blunder jokers and the future grandmasters are rated higher. Knowing the jargon gives you away.
+
+Saying you're bad or good barely changes a thing. Both are rated below a typical opponent, even the *chessmasters*.
 
 So their ratings can't tell them apart. And what about the way they lose?
 
@@ -290,15 +301,15 @@ But there's more than one way to lose. You can give up, by resigning or simply l
 
 <!--step:say-giveup-->
 
-The players calling themselves bad weren't **that much worse than** everyone else. But they were a little more likely to give up.
+The players calling themselves bad weren't that much worse than everyone else. But they were a little more likely to give up.
 
 <!--step:say-giveup-us-->
 
-And then there's me. At some point, I almost completely stopped resigning. Since July, I've given up in only 4% of my lost games.
+And then there's me. At some point, I almost completely stopped resigning.
 
 <!--step:say-giveup-us-you-->
 
-And then there's me. At some point, I almost completely stopped resigning. Since July, I've given up in only 4% of my lost games.
+And then there's me. At some point, I almost completely stopped resigning.
 
 <!--step:say-why-->
 
@@ -322,7 +333,8 @@ And I kept thinking: why are you resigning? I could blunder my queen too.
 
 Here's one of my games where it happened the other way around.
 
-We were in an even position. And then I lost my queen. Told you, I make mistakes too.
+We were in an even position. And then I lost my queen.\
+Told you, I make mistakes too.
 
 <!--step:wrong-decide-->
 
@@ -350,7 +362,7 @@ We played on. In the end, it was my opponent who resigned.
 
 <!--step:wrong-guess-ask-->
 
-So I looked at every game where a player lost their queen in an even position and the engine said the game was lost. Of the players at my level who played on, what percentage do you think saved the game, with a win or a draw?
+So I looked at every game where a player lost their queen in an even position and the engine said the game was lost. Of the players who played on, what percentage do you think saved the game, with a win or a draw?
 
 <!--step:wrong-play-->
 
@@ -360,11 +372,13 @@ I expected more, actually.
 
 But one thing changes the odds a lot: the other player's clock.
 
-If your opponent has less than a minute left, almost half of these games are saved. A queen is no use when you're running out of time.
+If your opponent has less than 1 minute left, almost half of these games are saved. A queen is no use when you're running out of time.
 
 <!--step:wrong-payoff-->
 
-A queen down, I have two options. Resign now, and I know exactly what I'm getting: a loss, and about 8 rating points gone. Or play on. I might lose the same 8 points anyway. But I might also draw, or even win. Same downside. More upside.
+A queen down, you have two options. Resign now, and you know exactly what you're getting: a loss, and about 8 rating points gone.\
+Or play on. You might lose the same 8 points anyway. But you might also draw, or even win.\
+Same downside. More upside.
 
 <!--step:wrong-taleb-->
 
@@ -377,7 +391,7 @@ For a 13% chance of saving the game.
 
 <!--step:wrong-bridge-->
 
-It can get worse than losing your queen.
+It can get worse than losing your queen, though.
 
 <!--step:wrong-king-->
 
@@ -409,22 +423,25 @@ You can't win with a lone king. But your opponent can still run out of time or m
 
 <!--step:wrong-mine-->
 
-I play from terrible positions so often. Surely all that practice has made me better at getting out of them? Apparently not. I save about 13% of these games, just like everyone else at my level.
+I play from terrible positions so often. Surely all that practice has made me better at getting out of them?\
+Apparently not. I save these games about as often as anyone else at my level.
 
 <!--step:wrong-mine-end-->
 
-I'm not particularly good at coming back. I just almost always stay.
+I'm not particularly good at coming back.\
+I just almost always stay.
 
 <!--step:wrong-you-->
 
-I almost never resign. Not out of overconfidence. If anything, I'm quite the opposite.\
+So, I almost never resign.\
+Not out of overconfidence. If anything, I'm quite the opposite.\
 I just believe in uncertainty, and in the beauty of it.
 
 <!--step:choose-question-->
 
 ### What our *choices* reveal
 
-Back to the professor at the chess club. I was playing the safest opening I knew, against my own nature. How much can you tell from someone's moves?
+I was playing the safest opening I knew, against my own nature. How much can you tell from someone's moves?
 
 Let's not pretend we can easily read someone's personality from their chess game. But I could test something simpler. If you knew how I usually play, could you recognise me in another game, without knowing it was me? Do we play in recognisable patterns?
 
@@ -433,26 +450,30 @@ First, what would a pattern look like? I picked 4 dimensions of playing style th
 <!--step:choose-contact-->
 
 **Action.**\
-What percentage of your moves early in the game are checks, captures or threats? Some build. Others attack.
+What percentage of your moves early in the game are checks, captures or threats?\
+Some build. Others attack.
 
 <!--step:choose-pace-->
 
 **Speed.**\
-What percentage of your moves do you make in under 2 seconds, while you still have at least a minute on the clock? Some take their time. Others, like me, don't.
+What percentage of your moves do you make in under 2 seconds, while you still have at least a minute on the clock?\
+Some take their time. Others, like me, don't.
 
 <!--step:choose-persistence-->
 
 **Grit.**\
-Of the games you lose, what percentage do you play to the end rather than giving up? Some give up. Others play on.
+Of the games you lose, what percentage do you play to the end rather than giving up?\
+Some give up. Others play on.
 
 <!--step:choose-habit-->
 
 **Habit.**\
-How often do you start your games with the same first 3 moves? Some explore different openings. Others keep coming back to the same ones.
+How often do you start your games with the same first 3 moves?\
+Some explore different openings. Others keep coming back to the same ones.
 
 <!--step:choose-all-->
 
-Put these 4 measurements together and you get a small profile of how someone plays.
+Put these 4 dimensions together and you get a small profile of how someone plays.
 
 I knew I played fast. I knew I liked attacking. And by now, we all know how I feel about resigning.
 
@@ -527,8 +548,6 @@ From 30 of my games, the computer finds me 89% of the time.
 
 Being unusual makes me more recognizable.
 
-Funny. Every game feels like a fresh set of *choices*.
-
 <!--step:choose-findme-->
 
 You've seen my card. Let's see if you can find me too.
@@ -560,8 +579,6 @@ But I still had my games from February and March, when I was playing the London 
 So I ran the same experiment on those games.
 
 Back then, the computer found me 42% of the time, less often than a typical player. Now, 89%.
-
-And what gave me away back then was my grit and my habits. Never my aggressiveness, the very thing the professor had pointed out.
 
 <!--step:choose-end-->
 
@@ -595,7 +612,7 @@ Remember my message about blitz? I never told you what I was answering.
 
 The person I answered has a lot to do with this story coming to life.
 
-That's another add-on to the chess thread. Born out of randomness and optionality.
+That's another add-on to the chess thread. Born out of randomness and optionalities.
 
 <!--step:continuing-->
 
@@ -605,7 +622,7 @@ Still playing.
 
 Still asking questions.
 
-Still getting things both wrong and right. Only now, I have the data and the scale to test some of them.
+Still getting things both wrong and right. Only now, I have the data and the scale to actually test some of them.
 
 <!--step:last-question-->
 
@@ -627,12 +644,12 @@ Is it still there?
 
 ## Method and data
 
-- **Games.** Chess.com's public data: my 2087 games to 28 November 2026 (some charts were made with those to 15 November), and the games of a random sample of 12000 players, July to September 2026 (4.65 million). No other player is named; the strangers of Part II and how I picture them are invented.
+- **Games.** Chess.com's public data: my 2087 games to 28 November 2026, and the games of a random sample of 12000 players, July to September 2026 (4.65 million).
 - **Time in games.** Minutes a day from each game's recorded start and end, smoothed over about 10 days. The social media line is my own rough estimate, not a measurement.
 - **Rapid and bullet.** July-September median ratings of 1388 players with at least 20 games in each.
-- **Pace in rapid.** My 267 10-minute games in July-September, compared with 1252 players within 100 points of my median rapid rating, each with at least 20 such games. For each game lasting at least 10 moves, seconds used divided by moves played; then the median across games for each player. My 5.0 seconds against a peer median of 7.7; faster than 92.6% of peers, rounded to 93%.
+- **Pace in rapid.** My 267 10-minute games in July-September, compared with 1252 players within 100 points of my median rapid rating, each with at least 20 such games. For each game lasting at least 10 moves, seconds used divided by moves played; then the median across games for each player.
 - **Usernames.** Names sorted into groups by 47 hand-checked rules; each group's ratings set against a typical opponent's, with 95% ranges from resampling. How lost games end: the sample's rapid losses, July to September; mine, rapid, July to 28 November (299).
-- **Losing the queen.** Every rapid game of the sample: the first queen lost from an even position, 300664 cases, each checked by Stockfish 19 (depth 12); a case counts when the engine says lost (-5 or worse), 96% of them. "Saved" = won or drew; "gave up" = resigned or left the game. "Players at my level" = rated 600-799. The other player's clock is read when the queen was lost. Rating points are Chess.com's usual 8 points, won or lost, between equal ratings, adjusted for the rating gap. My own games by the same rules: 111, rapid, to 28 November; my opponents' (105, to 28 November) are counted by material and shown as percentages.
+- **Losing the queen.** Every rapid game of the sample: the first queen lost from an even position, 300664 cases, each checked by Stockfish 19 (depth 12); a case counts when the engine says lost (-5 or worse), 96% of them. "Saved" = won or drew; "gave up" = resigned or left the game. The other player's clock is read when the queen was lost. Rating points are Chess.com's usual 8 points, won or lost, between equal ratings, adjusted for the rating gap. My own games by the same rules: 111, rapid, to 28 November; my opponents' (105, to 28 November) are counted by material and shown as percentages.
 - **A lone king.** All 4.65 million games: 337234 in which one side had only its king left and the other could still checkmate. My own: rapid games. Yours, if you give your username: your rapid games of the last 12 months, by the same rule, counted in your browser. "Your level" in this part is the rating band of your current rapid rating (under 400, 400-599, 600-799, 800-999, 1000-1199, 1200-1499, 1500-1999, 2000+), with the same engine-checked numbers as mine.
 - **The 4 dimensions.** 10-minute rapid games of at least 20 half-moves. Action: the share of moves 5 to 25 that check, capture or directly threaten a piece. Speed: the share of moves from move 8 made in under 2 seconds with at least a minute on the clock. Grit: the share of lost games not ended by resigning or leaving. Habit: the share of games in a player's most common first three moves, per colour, in draws of 30 games. Mine are from my games since 23 March 2026, against the 1635 sample players rated 600-900 with at least 30 such games.
 - **The game.** 5160 sample players with at least 60 games of 10 minutes: 30 at random describe them, the mystery games come from the other 30. 10 players within 75 rating points; the computer picks the smallest distance across the four dimensions, each measured against all players' spread; 8 trials per player for each number of games (41280 in all). Mine: 3000 trials each, from my games since 23 March, and from my 157 London-months games (1 February to 23 March). The first lineup shown was chosen to show the idea; the others are drawn at random.

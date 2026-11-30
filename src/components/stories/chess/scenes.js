@@ -124,8 +124,8 @@ export const People = () => {
       // "I work with data", at the club's board alone (30 Nov, owner); then every game
       { text: <Text name="by-then" look="lead" /> },
       { text: <Text name="data-work" look="lead" /> },
-      // the numbers said quieter, under the rabbit hole (30 Nov, owner)
-      { text: <><Text name="boards" look="lead" /><Text name="boards-note" look="aside" className={c("ch-boardsNote")} /></> },
+      // the numbers under the rabbit hole, in the same look again (30 Nov, owner)
+      { text: <><Text name="boards" look="lead" /><Text name="boards-note" look="lead" className={c("ch-boardsNote")} /></> },
       // the hinge: Chess.com keeps every game, so the reader's are in there too
       { text: <YouOnChessCom where="hinge" />, rest: 0.4, mark: "your-username", place: "username" },
       { mark: "the-investigation", rest: narrow ? 1.7 : 2.6 },

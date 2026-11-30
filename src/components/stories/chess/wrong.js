@@ -476,9 +476,10 @@ export const Wrong = () => {
     // the guess beside the real number, what it means, "Try again"
     guess: (
       <>
-        <Text name="wrong-guess" look="lead" />
+        {/* "1 game, though." only leads into the question, not over the answer (30 Nov, owner) */}
         {!asked ? (
           <div className={c("ch-guessAsk")}>
+            <Text name="wrong-guess" look="lead" />
             <Text name="wrong-guess-ask" look="lead" />
             <label className={c("ch-guessBig")}>
               <span>

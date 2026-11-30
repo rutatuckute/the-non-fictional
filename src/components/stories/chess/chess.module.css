@@ -438,6 +438,8 @@
 }
 /* a note said in passing under the words, as "Nothing major…" at the opening */
 .ch-woodenWords .ch-text.ch-wordsAside { max-width: 26ch; margin: 0.55em auto 0; }
+/* the two questions under "about the players": a line apart (30 Nov, owner) */
+.ch-woodenWords [data-thread-copy="people-bridge"] .ch-text.ch-wordsAside { margin-top: 1.5em; }
 /* A question asked of the strangers: a statement's size. */
 .ch-text.ch-question { font-size: var(--t-second); line-height: 1.12; letter-spacing: var(--tracking-display); text-wrap: balance; }
 /* The words beside the scene share one place, each there for its part of it. */

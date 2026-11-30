@@ -410,11 +410,11 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
           </g>
         </g>
         <g opacity={scatterOpacity} visibility={gone(scatterOpacity)} aria-hidden="true" data-layer="scatter">
-          {/* the grid and its numbers carry "Two ratings. One player."; once the other players come
-              in they go (as on the ratings chart), leaving the diagonal and the axis names */}
+          {/* the rating numbers on both axes stay through the whole scatter (30 Nov, owner: brought back
+              after they had faded out when the other players came in); no grid lines */}
           <line className={c("ch-ratingGrid")} x1={left} x2={right} y1={bottom} y2={bottom} />
           <line className={c("ch-ratingGrid")} x1={left} x2={left} y1={top} y2={bottom} />
-          <g opacity={1 - smooth((at - 4.55) / 0.4)}>
+          <g>
           {WORLD_TICKS.map(v => {
             const x = sx(v), y = sy(v)
             const xAlpha = v % 1000 === 0 ? 1 : mix(clamp(((right - left) / (xMax - xMin) * 200 - 60) / 30), 1, focus)
