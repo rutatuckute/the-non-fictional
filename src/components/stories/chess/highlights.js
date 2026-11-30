@@ -21,13 +21,17 @@ const HIGHLIGHTS = {
   mine: [["This is mine", "me"]],
   // (30 Nov, owner: more of the story's turns marked; me clay, the others slate)
   "chess-com-why": [["I knew the rules, sure.", "me"]],
+  "same-game": [["Different people", "crowd"]],
+  "few-years": [["I set myself a rating goal", "me"]],
   "obsession-questions": [["I started noticing", "me"]],
+  "people-bridge": [["about the players", "crowd"]],
   "own-moment": [["My opponent", "crowd"]],
   "outside-app": [["One encounter", "crowd"]],
   club: [["I was nervous", "me"]],
   professor: [["I was even more nervous", "me"]],
-  "professor-right": [["You attack too much", "crowd"], ["so aggressive", "crowd"]],
+  "professor-right": [["You attack too much", "me"], ["so aggressive", "me"]],
   stayed: [["kept me thinking", "me"]],
+  "data-work": [["I work with data", "me"]],
   boards: [["So I went down the rabbit hole", "me"]],
   "not-a-player": [["who I am", "me"]],
   // Part II: the London System's squares turn clay on the club board
@@ -38,21 +42,29 @@ const HIGHLIGHTS = {
   central: [["another person", "crowd"]],
 
   "say-claim": [["Soooo bad", "me"]],
+  "say-isolation": [["my past self", "me"]],
   "say-prediction": [["soooo bad", "me"]],
   "say-crowd": [["the fast chess rating is lower", "crowd"]],
   "say-perspective": [["that’s me", "me"]],
   "say-pace": [["play like I'm in a rush", "me"]],
-  "say-hurry": [["93% of players", "crowd"]],
+  "say-hurry": [["93% of players", "crowd"], ["So what was I so afraid of?", "me"]],
   "say-others": [["my claim", "me"], ["Other people", "crowd"]],
   "say-guess": [["better or worse", "you"]],
+  "say-endings": [["You can give up", "crowd"], ["you can play to the end", "hollow"]], // as the chart's two labels
   "say-giveup": [["a little more likely to give up", "crowd"]],
+  "say-giveup-us": [["there's me", "me"]],
+  "say-giveup-us-you": [["there's me", "me"]],
 
   "wrong-observation": [["they resign, instantly", "crowd"]],
+  "wrong-thinking": [["I kept thinking", "me"]],
+  "wrong-game": [["I make mistakes too", "me"]],
+  "wrong-played": [["my opponent who resigned", "crowd"]],
   "wrong-decide-ask": [["Would you resign?", "you"]],
   "wrong-outcome": [["I didn’t", "me"]],
   "wrong-guess-ask": [["you think", "you"]],
   "wrong-play-note": [["perfect opponent", "faint"], ["humans aren’t", "crowd"]],
   "wrong-price": [["about 3 minutes", "faint"], ["13%", "crowd"]],
+  "wrong-clock": [["the other player's clock", "crowd"]],
   "wrong-payoff": [["about 8 rating points gone", "faint"], ["More upside", "crowd"]],
   "wrong-mine-end": [["I just almost always stay", "me"]],
   "wrong-king-ask": [["More or less", "you"]],
@@ -66,16 +78,15 @@ const HIGHLIGHTS = {
   "choose-persistence": [["Grit", "other"]],
   "choose-habit": [["Habit", "other"]],
   "choose-all": [["Further than 96% of players at my level", "me"]],
-  "choose-club": [["I stopped playing the London System", "me"]],
+  "choose-club": [["I stopped playing the London System", "me"], ["why play against it?", "me"]],
   "choose-end": [["tame my impulsiveness", "me"]],
-  "wrong-taleb": [["optionality", "crowd"], ["why not take your chance at the upside", "you"]],
+  "wrong-taleb": [["optionality", "crowd"], ["why not take your chance at the upside", "crowd"]],
   "choose-split": [["These make up the player’s card", "crowd"], ["The other 30 games we keep hidden", "hollow"]],
   "choose-round-1": [["Your turn", "you"]],
   "choose-curve": [["more than half the time", "other"]],
   "choose-me": [["And me?", "me"], ["89% of the time", "me"]],
   "choose-findme": [["find me", "me"]],
   "choose-findyou": [["now you", "you"]],
-  "choose-disguise": [["February and March", "meFaint"]],
 
   // the recaps: her answer, as she says it
   "hub-what-we-say": [["Soooo bad? No: ordinary.", "me"]],
@@ -83,7 +94,8 @@ const HIGHLIGHTS = {
   "hub-what-we-choose": [["Recognisable, even in disguise.", "me"]],
 
   // Part IV: her message, and the reader's own thread
-  encounter: [["my message", "me"]],
+  // (30 Nov, owner) in the same blue as "optionality" at Taleb
+  encounter: [["my message", "me"], ["randomness and optionalities", "crowd"]],
   "last-chess": [["your chess", "you"]],
   yours: [["Is it still there?", "you"]],
 }

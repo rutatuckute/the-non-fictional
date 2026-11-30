@@ -164,7 +164,8 @@ const WORDS = [
   ["few-years", CLAIM_AT + 0.05],
   ["obsession", DRAW_AT + 0.05, "lead", "obsession-aside"],
   ["obsession-questions", ASK_AT + 0.05],
-  ["people-bridge", HANDOFF_AT + 0.25],
+  // the two questions said quietly under "about the players", a line apart (30 Nov, owner)
+  ["people-bridge", HANDOFF_AT + 0.25, "lead", "people-bridge-aside"],
   ["people-bridge-more", HANDOFF_AT + 0.8],
   ["people-intro", TITLE_AT + 0.1],
   ["strangers", TITLE_AT + 1.15, "question"],
