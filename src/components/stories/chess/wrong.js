@@ -630,7 +630,7 @@ export const Wrong = () => {
             <p className={c("ch-text", "ch-lead")}><mark className={c("ch-hl", "ch-hl-you")}>{yourLine(decision.queen, you)}</mark></p>
             {/* (the note on how their games were counted removed, 30 Nov, owner; too few lone kings is still said) */}
             {you.king && you.king.cases < MIN_KINGS ? (
-              <p className={c("ch-text", "ch-guessNote")}>{`Only ${you.king.cases} lone king${you.king.cases === 1 ? "" : "s"}: too few to draw.`}</p>
+              <p className={c("ch-text", "ch-guessNote")}>{`Only ${you.king.cases} lone king${you.king.cases === 1 ? "" : "s"}: too few to show.`}</p>
             ) : null}
           </>
         ) : found ? (
