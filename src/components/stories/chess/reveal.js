@@ -45,7 +45,7 @@ import data from "./choose.json"
 // closely (its `tight` box) and moves with the marks, as in Q2.
 
 const DIALS = [
-  { name: "Action", what: "checks, captures, threats", lo: "builder", hi: "attacker", says: "force less often than I do" },
+  { name: "Action", what: "checks, captures, threats", lo: "builder", hi: "attacker", says: "attack less often than I do" },
   { name: "Speed", what: "moves made in under 2 seconds", lo: "deep thinker", hi: "blitz thinker", says: "move more slowly" },
   { name: "Grit", what: "lost games played to the end", lo: "gives up", hi: "plays on", says: "give up more often" },
   { name: "Habit", what: "the same first 3 moves", lo: "explorer", hi: "creature of habit", says: "vary their openings more" },

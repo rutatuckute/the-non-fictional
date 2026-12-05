@@ -372,7 +372,7 @@ const sayDials = (state, month) => {
     case "few":
       return state.games
         ? `Only ${state.games} rated 10-minute games in your last 12 months on Chess.com: the dimensions need ${MIN_DIALS}.`
-        : "No rated 10-minute games in your last 12 months on Chess.com, so no dimensions to draw."
+        : "No rated 10-minute games in your last 12 months on Chess.com, so no dimensions to show."
     case "missing":
       return `Chess.com has no games for “${state.username}”.`
     case "busy":
