@@ -143,6 +143,8 @@ const Head = ({ head, num, cap }) => (
       {/* (a mark for the travelling dot, travellers.js, beside the title of her own games) */}
       {head?.dot ? <b className={c("ch-dotMark", "ch-dotInline")} data-dot={head.dot} /> : null}
       {head?.title}
+      {/* the small line kept under every title, as Q1's, so the chips sit where Q1's do */}
+      <span className={c("ch-ratingSub")}>{"\u00a0"}</span>
     </p>
     <div className={c("ch-ratingChips")} aria-hidden="true">
       {(head?.chips || []).filter(([tone]) => tone !== "scale").map(HeadChip)}
@@ -151,8 +153,9 @@ const Head = ({ head, num, cap }) => (
       <p className={c("ch-stageNum")} data-tone={num?.tone} data-on={num ? "true" : "false"} aria-live="polite">
         {num ? (
           <>
-            {num.n}
-            <small>{num.unit}</small>
+            {/* (each % smaller, as Q1's "63%") */}
+            {String(num.n).split("%").flatMap((part, i) => (i ? [<span key={i} className={c("ch-stagePct")}>%</span>, part] : [part]))}
+            {num.unit ? <small>{num.unit}</small> : null}
           </>
         ) : (
           " "

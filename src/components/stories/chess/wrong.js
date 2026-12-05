@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { useStill } from "./follow"
-import { c, Guess, Pinned, Show, Text, Words } from "./parts"
+import { c, Guess, Pinned, Show, Text, useNarrow, Words } from "./parts"
 import { highlight } from "./highlights"
 import prose from "../../../styles/blog-post.module.css"
 import { useReader, useTell } from "./reader"
@@ -132,6 +132,9 @@ const savedRank = boards => {
 }
 // her opponents: the hundred dots at the left, the numbers beside them (as Q1's "How their
 // lost games end")
+// one size for every hundred dots, as Q1's first squares (crowd.js): a cell of 26 px,
+// the dot 0.72 of it. Each scene of a hundred dots asks for that scale (`most`).
+const Q1_CELL = 26, Q1_DOT = 0.72
 const OB = { cell: 34, numX: 384 }
 const OG = E.opponentsGave
 const obXY = i => [(i % 10 + 0.5) * OB.cell, (Math.floor(i / 10) + 0.5) * OB.cell]
@@ -243,15 +246,23 @@ const ChoiceLabelsDrawn = ({ minutes }) => (
   </>
 )
 // the clock: a hundred for each of the other player's clocks, the saved lit
-const ClockLabelsDrawn = ({ values }) =>
+const ClockLabelsDrawn = ({ values, narrow }) =>
   values.map((n, k) => {
     const [x0, y0] = CL.at[k]
     return (
       <g key={CL.names[k]}>
-        <T x={x0} y={y0 - 14} dy="-2.8em" kind="note">{CL.names[k]}</T>
-        <T x={x0} y={y0 - 14} kind="num">{n}<tspan className={c("ch-stageUnit")}>% saved</tspan></T>
+        {/* read as Q1's pair of squares: whose above, the number under (crowd.js) */}
+        {narrow ? (
+          <>
+            <T x={x0} y={y0 - 16} dy="-1.15em" kind="name">{CL.names[k].split(": ")[0]}:</T>
+            <T x={x0} y={y0 - 16} kind="name">{CL.names[k].split(": ")[1]}</T>
+          </>
+        ) : (
+          <T x={x0} y={y0 - 16} kind="name">{CL.names[k]}</T>
+        )}
+        <T x={x0} y={y0 + 10 * CL.cell + 44} kind="big">{n}<tspan className={c("ch-stagePct")}>%</tspan><tspan className={c("ch-stageBigUnit")} dx="0.4em">saved</tspan></T>
         {Array.from({ length: 100 }, (_, i) => (
-          <rect key={i} x={x0 + (i % 10) * CL.cell + 2} y={y0 + Math.floor(i / 10) * CL.cell + 2} width={CL.cell - 4} height={CL.cell - 4} rx={(CL.cell - 4) / 2} className={c("ch-stageDot")} data-on={i < n ? "true" : "false"} />
+          <rect key={i} x={x0 + (i % 10 + 0.14) * CL.cell} y={y0 + (Math.floor(i / 10) + 0.14) * CL.cell} width={CL.cell * Q1_DOT} height={CL.cell * Q1_DOT} rx={(CL.cell * Q1_DOT) / 2} className={c("ch-stageDot")} data-on={i < n ? "true" : "false"} />
         ))}
       </g>
     )
@@ -279,7 +290,7 @@ const ObservationNumbers = () => (
   <div className={c("ch-obsNums")}>
     {OB_ROWS.map(r => (
       <div key={r.name} data-tone={r.tone}>
-        <b>{r.n}%</b>
+        <b>{r.n}<small>%</small></b>
         <span>{r.name}</span>
       </div>
     ))}
@@ -304,7 +315,7 @@ const LedgerSquare = ({ v }) => (
   <svg viewBox="0 0 100 100" className={c("ch-ledgerSquare")} aria-hidden="true">
     {Array.from({ length: 100 }, (_, i) => {
       const kind = i < v.saved ? "saved" : i < v.saved + v.lost ? "lost" : "gave"
-      return <circle key={i} cx={(i % 10) * 10 + 5} cy={Math.floor(i / 10) * 10 + 5} r={3.5} data-kind={kind} vectorEffect="non-scaling-stroke" />
+      return <circle key={i} cx={(i % 10) * 10 + 5} cy={Math.floor(i / 10) * 10 + 5} r={10 * Q1_DOT / 2} data-kind={kind} vectorEffect="non-scaling-stroke" />
     })}
   </svg>
 )
@@ -318,8 +329,9 @@ const Ledger = ({ sections, quiet }) => (
             <span className={c("ch-ledgerWho")}>{r.label}</span>
             <LedgerSquare v={r.v} />
             <span className={c("ch-ledgerCount")}>
-              <span data-tone="saved"><b>{r.v.saved}%</b> saved</span>
-              <span>{r.v.gave}% gave up</span>
+              {/* read as Q1's: the big number, its % smaller, its name in its colour; the other count smaller, grey */}
+              <span data-tone="saved"><b>{r.v.saved}<small>%</small></b> saved</span>
+              <span><i>{r.v.gave}%</i> gave up</span>
             </span>
           </div>
         ))}
@@ -371,6 +383,8 @@ const yourLine = (choice, q) => {
 }
 
 export const Wrong = () => {
+  // (on a phone the clock's two names take two lines each: side by side they would meet)
+  const narrow = useNarrow()
   const lastScroll = React.useRef(-Infinity)
   React.useEffect(() => {
     const moved = () => {
@@ -717,11 +731,11 @@ export const Wrong = () => {
             label: "My opponents, queen down",
             box: [0, 0, VIEW, grid + 60],
             scaleAt: grid,
-            most: 0.95,
+            most: Q1_CELL / OB.cell,
             atoms: i => {
               if (i >= o.cases) return null
               const [x, y] = obXY(i)
-              return { x, y, s: 24, role: i < o.atOnce ? "crowd" : i < o.atOnce + o.later ? "later" : "dim", delay: i * 5 }
+              return { x, y, s: OB.cell * Q1_DOT, role: i < o.atOnce ? "crowd" : i < o.atOnce + o.later ? "later" : "dim", delay: i * 5 }
             },
             notes: [
               { key: "obs-nums", at: [OB.numX, 0], w: VIEW - OB.numX, h: grid, children: <ObservationNumbers /> },
@@ -769,21 +783,22 @@ export const Wrong = () => {
               chips: [["ivory", "Saved"], ["lost", "Lost"], ["ghost", `${LVL.lit}%, a queen down`], ...(decision.king ? [["you", `You: ${decision.king.toLowerCase()}`]] : []), ["scale", "1%"]],
             },
             // its share said large, as the other charts (owner, 30 Nov)
-            num: { n: `${yoursData ? LVL.king.saved : KING_SAVED}%`, unit: "" },
+            num: { n: `${yoursData ? LVL.king.saved : KING_SAVED}%`, unit: "", tone: "crowd" },
             cap: "saved with a lone king, by playing on",
             label: `Players at ${lvlWho}, lone king, played on`,
             box: [0, 0, VIEW, VIEW + 30],
             scaleAt: VIEW,
+            most: Q1_CELL / CELL,
             atoms: i => {
               if (i >= 100) return null
               // (at her level, the same marks as the boards just played, folded: saved first)
               if (!yoursData) {
                 const b = KING_HUNDRED.boards[i]
                 const [x, y] = G(KING_HUNDRED.rank[i])
-                return { x, y, s: 32, role: b.saved ? "crowd" : "lost", b: 0, bs: 32, fen: b.final, flip: b.flip, delay: KING_HUNDRED.rank[i] * 4 }
+                return { x, y, s: CELL * Q1_DOT, role: b.saved ? "crowd" : "lost", b: 0, bs: 32, fen: b.final, flip: b.flip, delay: KING_HUNDRED.rank[i] * 4 }
               }
               const [x, y] = G(i)
-              return { x, y, s: 32, role: i < LVL.king.saved ? "crowd" : "lost", delay: i * 4 }
+              return { x, y, s: CELL * Q1_DOT, role: i < LVL.king.saved ? "crowd" : "lost", delay: i * 4 }
             },
           }
         case "guess": {
@@ -820,16 +835,18 @@ export const Wrong = () => {
             label,
             box: [0, 0, VIEW, VIEW + 70],
             scaleAt: VIEW,
+            // (the boards as large as they were; folded into dots, Q1's size)
+            ...(fold ? { most: Q1_CELL / CELL } : {}),
             atoms: i => {
               if (i >= 100) return null
               const b = boards[i]
               if (yoursData) {
                 const [x, y] = G(i)
-                return { x, y, s: 38, role: i < LVL.lit ? "crowd" : "lost", b: 0, bs: 38, fen: b.final, flip: b.flip, delay: i * 6 }
+                return { x, y, s: CELL * Q1_DOT, role: i < LVL.lit ? "crowd" : "lost", b: 0, bs: 38, fen: b.final, flip: b.flip, delay: i * 6 }
               }
               if (fold) {
                 const [x, y] = G(rank[i])
-                return { x, y, s: 38, role: b.saved ? "crowd" : "lost", b: 0, bs: 38, fen: b.final, flip: b.flip, delay: rank[i] * 6 }
+                return { x, y, s: CELL * Q1_DOT, role: b.saved ? "crowd" : "lost", b: 0, bs: 38, fen: b.final, flip: b.flip, delay: rank[i] * 6 }
               }
               const [x, y] = G(i)
               const over = AFTER.get(i) < revealed
@@ -863,9 +880,9 @@ export const Wrong = () => {
           return {
             head: { title: title(`Players at ${lvlWho}`, "crowd", "queen down, by the other player’s clock"), chips: [["ivory", "Saved"], ["lost", "Lost"], ["scale", "1%"]], noNum: true },
             label: `Players at ${lvlWho}, queen down, played on, by the other player's clock`,
-            box: [30, -10, 590, 340],
-            scaleAt: 332,
-            most: 0.95,
+            box: [30, narrow ? -10 : 40, 590, 400], // (room for the names' two lines on a phone)
+            scaleAt: 92 + 10 * CL.cell + 62,
+            most: Q1_CELL / CL.cell,
             atoms: () => null,
           }
         // every 100 times: her and players at her level (and her last words over her strips);
@@ -926,7 +943,7 @@ export const Wrong = () => {
           <ChoiceLabels minutes={LVL.minutes} />
         </Labels>
         <Labels on={on("clock")}>
-          <ClockLabels values={yoursData ? LVL.clock : E.clock.slice(0, 2).map(g => Math.round(g.notLost * 100))} />
+          <ClockLabels narrow={narrow} values={yoursData ? LVL.clock : E.clock.slice(0, 2).map(g => Math.round(g.notLost * 100))} />
         </Labels>
         <Labels on={on("guess") && asked && (settled || yoursData) && guessed}>
           <Ring guess={guess} at={G} r={24} />

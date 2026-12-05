@@ -1718,19 +1718,28 @@
 .ch-wrongScene { display: block; }
 .ch-stage2 { position: absolute; inset: 0; display: flex; flex-direction: column; margin: 0; color: var(--ink); }
 .ch-stageHead { flex: none; }
+/* the chips where Q1's sit (its head row: 26 px tall, 10 px above, 8 below) */
+.ch-story .ch-stageHead > .ch-ratingChips { margin: 13.5px 0 11.5px; }
 .ch-story .ch-stageTitle { margin: 0; min-height: 1.15em; }
 /* the big number, as Q1's ("52 in 100"): the same type and size */
-.ch-story .ch-stageNum { margin: 2px 0 10px; min-height: 1em; color: var(--ink); font: 500 clamp(26px, 3.2vw, 40px) / 1 var(--font-sans, ui-sans-serif); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; transition: opacity 350ms ease; }
+.ch-story .ch-stageNum { margin: 2px 0 10px; min-height: 1em; color: var(--ink); font: 400 44px / 1 var(--font-sans, ui-sans-serif); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; transition: opacity 350ms ease; }
 .ch-stageNum[data-on="false"] { opacity: 0; }
 .ch-stageNum[data-tone="you"] { color: var(--form-data); }
 .ch-stageNum[data-tone="me"] { color: var(--thread); }
+.ch-stageNum[data-tone="crowd"] { color: var(--them); }
+/* the % at Q1's size: 0.55 of the number */
+.ch-stagePct { font-size: 0.55em; }
 .ch-stageNum small { margin-left: 8px; color: var(--ink-2); font: 400 15px / 1 var(--font-mono); letter-spacing: 0; }
 .ch-stage2 svg { flex: 1 1 auto; min-height: 0; width: 100%; overflow: visible; }
 .ch-story .ch-boardCaption { position: absolute; left: 0; right: 0; margin: 0; color: var(--ink-2); text-align: center; font: 400 13px / 1.4 var(--font-mono); text-wrap: balance; }
 /* on a wide screen, Q1's frame: as tall as Q1's figure (title, keys, at most 600 px of
    chart) and centred the same way, so the title sits where Q1's titles do */
 @media (min-width: 60.01rem) {
-  .ch-stage2 { inset: auto 0; top: 50%; height: min(677px, calc(100% - 73px)); transform: translateY(-50%); }
+  .ch-stage2 { inset: auto 0; top: 50%; height: min(697px, calc(100% - 74px)); transform: translateY(-50%); }
+  /* the drawing starts where Q1's do: the same air under the chips as Q1's frame */
+  .ch-stage2 > svg { margin-top: 58px; }
+  /* (a head with a big number is taller by about the same: less air, so the marks start level with the others) */
+  .ch-stage2:has(> .ch-stageHead .ch-stageNum) > svg { margin-top: 24px; }
 }
 .ch-ratingChip[data-tone="ivory"] { background: var(--them); color: #0d1219; }
 .ch-ratingChip[data-tone="faint"] { background: var(--them-mid); color: #eef2f8; }
@@ -1787,6 +1796,8 @@
 .ch-stageText[data-kind="note"] { fill: var(--ink-2); }
 .ch-stageText[data-kind="name"] { fill: var(--ink-2); font: 400 calc(17px * var(--u, 1)) / 1 var(--font-title); }
 .ch-stageText[data-kind="num"] { fill: var(--ink); font: 500 calc(34px * var(--u, 1)) / 1 var(--font-sans, ui-sans-serif); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ch-stageText[data-kind="big"] { fill: var(--them); font: 400 calc(44px * var(--u, 1)) / 1 var(--font-sans, ui-sans-serif); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ch-stageText .ch-stageBigUnit { font: 400 calc(12px * var(--u, 1)) / 1 var(--font-sans, ui-sans-serif); letter-spacing: 0; }
 .ch-stageText .ch-stageUnit { fill: var(--ink-2); font: 400 calc(15px * var(--u, 1)) / 1 var(--font-mono); letter-spacing: 0; }
 .ch-stageText[data-kind="me"] { fill: var(--thread); }
 .ch-stageText[data-kind="you"] { fill: var(--form-data); }
@@ -1800,7 +1811,7 @@
 .ch-stageYou circle[data-kind="lost"] { fill: color-mix(in srgb, var(--form-data) 28%, var(--void)); }
 .ch-stageYou circle[data-kind="gave"] { fill: none; stroke: var(--form-data); stroke-width: 1.2; }
 @media (max-width: 60rem) {
-  .ch-story .ch-stageNum { font-size: 30px; margin-bottom: 6px; }
+  .ch-story .ch-stageNum { font-size: 28px; margin-bottom: 6px; }
   .ch-stageNum small { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1819,15 +1830,19 @@
 .ch-story .ch-rvHow, .ch-story .ch-rvHow p { margin: 0; color: var(--ink-2); font: 400 12.5px / 1.45 var(--font-sans, ui-sans-serif); max-width: 46em; }
 /* her opponents' numbers, beside the dots: large, in their dots' colour */
 .ch-obsNums { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; justify-content: space-around; padding-left: 6px; }
-.ch-obsNums > div { display: grid; gap: 6px; justify-items: start; }
-.ch-obsNums b { color: var(--ink); font: 300 clamp(32px, 3.4vw, 46px) / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ch-obsNums > div { display: flex; align-items: baseline; gap: 8px; color: var(--ink-2); }
+.ch-obsNums [data-tone="crowd"] { color: var(--them); }
+.ch-obsNums [data-tone="later"] { color: #97a3c0; }
+.ch-obsNums b { color: inherit; font: 400 44px / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .ch-obsNums [data-tone="crowd"] b { color: var(--them); }
 .ch-obsNums [data-tone="later"] b { color: #97a3c0; }
-.ch-obsNums span { color: var(--ink-2); font: 400 12.5px / 1.2 var(--font-sans, ui-sans-serif); }
+.ch-obsNums b small { font-size: 0.55em; }
+.ch-obsNums span { color: inherit; font: 400 12px / 1.2 var(--font-sans, ui-sans-serif); white-space: nowrap; }
 @media (max-width: 40rem) {
   .ch-obsNums b { font-size: 28px; }
-  .ch-obsNums > div { gap: 3px; }
-  .ch-obsNums span { font-size: 11px; }
+  /* (on a phone the name under its number: beside it there is no room) */
+  .ch-obsNums > div { display: grid; gap: 3px; }
+  .ch-obsNums span { font-size: 11px; white-space: normal; }
 }
 /* the guess, at the right: the number large in the reader's green, the slider, the button;
    then the guess beside the real number */
@@ -2160,14 +2175,17 @@
 .ch-ledgerCell[data-who="me"] { --savedC: var(--thread); --lostC: #6c473b; }
 .ch-ledgerCell[data-who="you"] { --savedC: var(--form-data); --lostC: color-mix(in srgb, var(--form-data) 36%, var(--void)); }
 .ch-ledgerCell[data-quiet="true"] { opacity: 0.2; }
-.ch-ledgerCell .ch-ledgerWho { color: var(--savedC); font: 400 14px / 1.2 var(--font-sans, ui-sans-serif); }
+.ch-ledgerCell .ch-ledgerWho { color: var(--savedC); font: 400 17px / 1.2 var(--font-title); }
 .ch-ledgerSquare { display: block; width: min(100%, 150px); height: auto; overflow: visible; }
 .ch-ledgerSquare circle[data-kind="saved"] { fill: var(--savedC); }
 .ch-ledgerSquare circle[data-kind="lost"] { fill: var(--lostC); }
 .ch-ledgerSquare circle[data-kind="gave"] { fill: none; stroke: var(--ring); stroke-width: 1px; }
 .ch-ratingChip[data-tone="dimFill"] { background: color-mix(in srgb, var(--ink) 18%, var(--void)); color: var(--ink); }
 .ch-ledgerCell .ch-ledgerCount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--ink-2); font: 400 13px / 1.2 var(--font-sans, ui-sans-serif); }
-.ch-ledgerCell .ch-ledgerCount b { color: var(--savedC); font: 400 28px / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ch-ledgerCell .ch-ledgerCount b small { font-size: 0.55em; }
+.ch-ledgerCell .ch-ledgerCount [data-tone="saved"] { color: var(--savedC); }
+.ch-ledgerCell .ch-ledgerCount i { color: var(--ink-2); font: 400 17px / 1 var(--font-sans, ui-sans-serif); font-style: normal; font-variant-numeric: tabular-nums; }
+.ch-ledgerCell .ch-ledgerCount b { color: var(--savedC); font: 400 44px / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 @media (max-width: 40rem) {
   .ch-ledgerCell { margin-bottom: 10px; gap: 4px; }
   .ch-ledgerSquare { width: min(100%, 118px); }
@@ -2236,7 +2254,7 @@
 }
 .ch-priceBig .ch-text { color: var(--ink); }
 /* (the stage's own drawing takes the room; the ledger's squares keep their size) */
-.ch-stage2 svg.ch-ledgerSquare { flex: none; width: min(100%, 150px); margin: 0; }
+.ch-stage2 svg.ch-ledgerSquare { flex: none; width: min(100%, 160px); margin: 0; } /* Q1's squares of four: a cell of 16 px */
 @media (max-width: 40rem) { .ch-stage2 svg.ch-ledgerSquare { width: min(100%, 118px); } }
 
 /* A chart's scale under it, at its left: "● = 10 players" (owner, 29 Nov) */

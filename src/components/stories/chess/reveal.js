@@ -543,7 +543,7 @@ const sceneOf = (v, { you, curve, game, setGame, narrow }) => {
           ...(has("you") ? [["you", "You"]] : []),
           ...(has("disguise") ? [["meHollow", "Me, playing the London System"]] : []),
         ),
-        num: club ? null : { n: num.n, unit: num.unit },
+        num: club ? null : { n: num.n, unit: num.unit, tone: { typical: "crowd", her: "me", you: "you", disguise: "me" }[latest] },
         cap: club ? "" : num.cap,
         professor: club,
         tight: [92, 172, 790, 748],
