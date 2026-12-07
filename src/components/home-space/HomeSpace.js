@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 
 import Masthead from "../masthead"
+import NewsletterSignup from "../newsletter-signup"
 import SiteFooter from "../site-footer"
 import styles from "./home-space.module.css"
 
@@ -173,11 +174,13 @@ const HomeSpace = ({ space }) => {
                 (un)structured <b>reflections</b>, the stories <b>data</b> can
                 tell, and <b>photographs</b> on film. I never felt like writing
                 anything fictional - only questioning, starting with myself.
-                <br />
+              </p>
+              <div className={styles.heroActions}>
                 <Link className={styles.argue} href="/about/">
                   Argue with me.
                 </Link>
-              </p>
+                <NewsletterSignup />
+              </div>
               <p className={styles.cue} data-hs="cue" aria-hidden="true">
                 <span>↓</span>
               </p>

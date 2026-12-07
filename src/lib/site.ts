@@ -9,6 +9,7 @@ export const site = {
   description: 'Personal space dedicated to photography and writings.',
   url: siteUrl,
   locale: 'en_GB',
+  newsletterFormEndpoint: 'https://app.loops.so/api/newsletter-form/cmxd3o17o1t7p0kzkvt4uovb2',
   author: {
     name: 'Rūta Tučkutė',
     summary: 'I never felt like writing anything fictional.',

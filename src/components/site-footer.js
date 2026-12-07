@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import styles from "./site-footer.module.css"
+import NewsletterSignup from "./newsletter-signup"
 
 // The name and the year, and a nod to the portfolio the design grew from.
 // The menu at the top of every page already links to each section, and feed
@@ -10,6 +11,9 @@ export default function SiteFooter() {
 
   return (
     <footer className={styles.footer}>
+      <div className={styles.newsletter}>
+        <NewsletterSignup />
+      </div>
       <span>© {currentYear} Rūta Tučkutė</span>
       <span className={styles.sep} aria-hidden="true">
         ·
