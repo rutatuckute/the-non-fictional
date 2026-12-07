@@ -1,4 +1,11 @@
-.action {
+.subscriptionOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.action:is(button, :any-link) {
   --highlight: var(--action-accent, var(--accent));
   display: inline-flex;
   align-items: center;
@@ -40,13 +47,13 @@
 }
 
 @media (pointer: coarse) and (hover: none) {
-  .action {
+  .action:is(button, :any-link) {
     min-height: 44px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .action {
+  .action:is(button, :any-link) {
     transition: none;
   }
 }

@@ -21,12 +21,8 @@
 }
 
 .subscription {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
   margin-inline-start: auto;
-  color: var(--text-primary);
 }
 
 /* A link in a line of text: its own colour, underlined in the accent. */

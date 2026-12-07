@@ -1,5 +1,6 @@
-.submit {
+.dialog .submit {
   min-height: 44px;
+  margin-top: 0.75rem;
   padding: 0.55rem 1rem;
   border: 1px solid var(--accent);
   border-radius: 2px;
@@ -9,12 +10,12 @@
   cursor: pointer;
 }
 
-.submit:hover {
+.dialog .submit:hover {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
 }
 
-.submit:disabled {
+.dialog .submit:disabled {
   opacity: 0.7;
   cursor: wait;
 }
@@ -47,7 +48,7 @@
   letter-spacing: var(--tracking-title);
 }
 
-.close {
+.dialog .close {
   position: absolute;
   top: 0.35rem;
   right: 0.35rem;
@@ -61,11 +62,11 @@
   cursor: pointer;
 }
 
-.close:hover {
+.dialog .close:hover {
   color: var(--text-primary);
 }
 
-.description {
+.dialog .description {
   margin: 0.75rem 0 1.25rem;
   color: var(--text-secondary);
   font-size: 0.9375rem;
@@ -77,7 +78,7 @@
   font-size: 0.875rem;
 }
 
-.input {
+.dialog .input {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -91,24 +92,20 @@
   font: inherit;
 }
 
-.input:focus {
+.dialog .input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-.submit {
-  margin-top: 0.75rem;
-}
-
-.feedback {
+.dialog .feedback {
   margin: 0.75rem 0 0;
   font-size: 0.875rem;
 }
 
-.feedback:empty {
+.dialog .feedback:empty {
   margin: 0;
 }
 
-.feedback[data-kind="error"] {
+.dialog .feedback[data-kind="error"] {
   color: var(--destructive);
 }

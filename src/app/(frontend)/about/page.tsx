@@ -4,6 +4,7 @@ import Link from "next/link"
 
 import Masthead from "../../../components/masthead"
 import SiteFooter from "../../../components/site-footer"
+import SubscriptionOptions from "../../../components/subscription-options"
 import { imageUrl } from "../../../lib/images"
 import { site } from "../../../lib/site"
 
@@ -218,6 +219,7 @@ export default function AboutPage() {
                 decoding="async"
               />
             </figure>
+            <SubscriptionOptions className="mt-4" />
           </aside>
         </div>
       </main>

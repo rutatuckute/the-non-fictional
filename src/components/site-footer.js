@@ -1,8 +1,4 @@
-import { Rss } from "lucide-react"
-
-import { rssPath } from "../lib/site"
-import actionStyles from "../styles/site-action.module.css"
-import NewsletterSignup from "./newsletter-signup"
+import SubscriptionOptions from "./subscription-options"
 import styles from "./site-footer.module.css"
 
 export default function SiteFooter() {
@@ -27,13 +23,7 @@ export default function SiteFooter() {
           </a>
         </span>
       </div>
-      <div className={styles.subscription} role="group" aria-label="Subscription options">
-        <NewsletterSignup />
-        <a className={actionStyles.action} href={rssPath} type="application/rss+xml">
-          <Rss aria-hidden="true" focusable="false" strokeWidth={1.4} />
-          RSS
-        </a>
-      </div>
+      <SubscriptionOptions className={styles.subscription} />
     </footer>
   )
 }
