@@ -1,4 +1,8 @@
 .footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
   width: var(--wide-width);
   margin: 0 auto;
   padding: 1.5rem 0 2.5rem;
@@ -16,8 +20,13 @@
   margin: 0 0.5em;
 }
 
+.subscription {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
 /* A link in a line of text: its own colour, underlined in the accent. */
-.credit {
+.link {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -26,7 +35,7 @@
   transition: color 150ms ease;
 }
 
-.credit:hover,
-.credit:focus-visible {
+.link:hover,
+.link:focus-visible {
   color: var(--text-primary);
 }

@@ -446,33 +446,11 @@
 
 /* Code and Share: compact, side by side. */
 .actions {
+  --action-accent: var(--form);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 0;
-}
-
-.actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--rule-strong);
-  color: var(--ink);
-  font: 500 13px / 1 var(--font-mono);
-  text-decoration: none;
-  transition:
-    color 150ms ease,
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.actions a:hover,
-.actions a:focus-visible {
-  border-color: var(--form);
-  background: color-mix(in srgb, var(--form) 8%, transparent);
-  color: var(--form);
 }
 
 /* Prose is 19px editorial serif at a 68-character measure. */
@@ -838,7 +816,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .actions a,
   .contents a,
   .contentsNo,
   .cardCover img {
@@ -1008,11 +985,5 @@
   .prose :global(.quote-words)::before {
     left: -6px;
     font-size: 56px;
-  }
-}
-
-@media (pointer: coarse) and (hover: none) {
-  .actions a {
-    min-height: 44px;
   }
 }

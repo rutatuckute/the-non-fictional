@@ -9,6 +9,7 @@ export const site = {
   description: 'Personal space dedicated to photography and writings.',
   url: siteUrl,
   locale: 'en_GB',
+  newsletterFormEndpoint: 'https://app.loops.so/api/newsletter-form/cmxd3o17o1t7p0kzkvt4uovb2',
   author: {
     name: 'Rūta Tučkutė',
     summary: 'I never felt like writing anything fictional.',
@@ -22,6 +23,12 @@ export const site = {
     twitter: '@rutatuckute',
   },
 } as const
+
+export const rssPath = '/rss.xml'
+
+export const rssAlternates = {
+  'application/rss+xml': [{ url: rssPath, title: `${site.title} — RSS` }],
+}
 
 // Absolute URL for a site-root path. Every path on this site ends in a slash.
 export const absolute = (path: string): string => {

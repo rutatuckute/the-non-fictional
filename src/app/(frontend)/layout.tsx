@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Inter, Newsreader } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 
-import { site, siteUrl } from "../../lib/site"
+import { rssAlternates, site, siteUrl } from "../../lib/site"
 import "../../styles/globals.css"
 
 // Both faces are self-hosted by next/font, served from this origin and
@@ -46,11 +46,7 @@ export const metadata: Metadata = {
   publisher: site.author.name,
   alternates: {
     canonical: "/",
-    types: {
-      "application/rss+xml": [
-        { url: "/rss.xml", title: `${site.title} — RSS` },
-      ],
-    },
+    types: rssAlternates,
   },
   openGraph: {
     type: "website",
