@@ -21,6 +21,7 @@ import { Glyph } from '../../../components/redesign/FieldKey'
 import SiteFooter from '../../../components/site-footer'
 import { StoryBlock, StoryFigure } from '../../../components/stories/StoryBlock'
 import styles from '../../../styles/blog-post.module.css'
+import actionStyles from '../../../styles/site-action.module.css'
 import ArticleContents from './article-contents'
 import CodeBlocks from './code-blocks'
 
@@ -219,7 +220,7 @@ const Note = ({ note, className = '' }: { note: SideNote; className?: string }) 
 const Actions = ({ link, share }: { link: string | null; share: string }) => (
   <p className={styles.actions}>
     {link ? (
-      <a href={link} rel="noopener noreferrer" target="_blank">
+      <a className={actionStyles.action} href={link} rel="noopener noreferrer" target="_blank">
         <Icon>
           <path d="M8 7l-5 5 5 5" />
           <path d="M16 7l5 5-5 5" />
@@ -228,7 +229,7 @@ const Actions = ({ link, share }: { link: string | null; share: string }) => (
         Code
       </a>
     ) : null}
-    <a href={share} rel="noopener noreferrer" target="_blank">
+    <a className={actionStyles.action} href={share} rel="noopener noreferrer" target="_blank">
       <Icon>
         <path d="M4 4h4.5L20 20h-4.5z" />
         <path d="M19.5 4l-6.7 7.3" />

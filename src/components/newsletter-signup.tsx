@@ -1,8 +1,10 @@
 "use client"
 
+import { Mail } from "lucide-react"
 import { useId, useRef, useState, type FormEvent } from "react"
 
 import { site } from "../lib/site"
+import actionStyles from "../styles/site-action.module.css"
 import styles from "./newsletter-signup.module.css"
 
 type Feedback = { kind: "success" | "error"; message: string }
@@ -61,7 +63,8 @@ export default function NewsletterSignup() {
 
   return (
     <>
-      <button type="button" className={styles.trigger} onClick={open} aria-haspopup="dialog">
+      <button type="button" className={actionStyles.action} onClick={open} aria-haspopup="dialog">
+        <Mail aria-hidden="true" focusable="false" strokeWidth={1.4} />
         Subscribe
       </button>
       <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId}>
