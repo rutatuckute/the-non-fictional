@@ -1,6 +1,6 @@
 import { getPosts } from '../../lib/content'
 import { renderMarkdown } from '../../lib/markdown'
-import { absolute, site } from '../../lib/site'
+import { absolute, rssPath, site } from '../../lib/site'
 
 // Replaces gatsby-plugin-feed, at the same URL it published to, so anything
 // already subscribed keeps working.
@@ -45,7 +45,7 @@ export async function GET() {
     <link>${absolute('/')}</link>
     <description>${escape(site.description)}</description>
     <language>en</language>
-    <atom:link href="${absolute('/rss.xml')}" rel="self" type="application/rss+xml" />
+    <atom:link href="${absolute(rssPath)}" rel="self" type="application/rss+xml" />
 ${items.join('\n')}
   </channel>
 </rss>

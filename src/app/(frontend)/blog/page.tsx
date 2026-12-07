@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { getLibraryEntry, getPosts } from '../../../lib/content'
+import { rssAlternates } from '../../../lib/site'
 import WritingsIndex from './writings-index'
 
 const description =
@@ -9,7 +10,7 @@ const description =
 export const metadata: Metadata = {
   title: 'Writings',
   description,
-  alternates: { canonical: '/blog/' },
+  alternates: { canonical: '/blog/', types: rssAlternates },
   openGraph: {
     title: 'Writings',
     description,

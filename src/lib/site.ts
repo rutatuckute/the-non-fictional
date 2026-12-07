@@ -24,6 +24,12 @@ export const site = {
   },
 } as const
 
+export const rssPath = '/rss.xml'
+
+export const rssAlternates = {
+  'application/rss+xml': [{ url: rssPath, title: `${site.title} — RSS` }],
+}
+
 // Absolute URL for a site-root path. Every path on this site ends in a slash.
 export const absolute = (path: string): string => {
   if (/^https?:\/\//.test(path)) return path
