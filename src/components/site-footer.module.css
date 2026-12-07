@@ -16,8 +16,12 @@
   margin: 0 0.5em;
 }
 
+.subscription {
+  white-space: nowrap;
+}
+
 /* A link in a line of text: its own colour, underlined in the accent. */
-.credit {
+.link {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -26,7 +30,7 @@
   transition: color 150ms ease;
 }
 
-.credit:hover,
-.credit:focus-visible {
+.link:hover,
+.link:focus-visible {
   color: var(--text-primary);
 }

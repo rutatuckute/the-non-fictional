@@ -1,10 +1,8 @@
 import * as React from "react"
 
+import { rssPath } from "../lib/site"
 import styles from "./site-footer.module.css"
 
-// The name and the year, and a nod to the portfolio the design grew from.
-// The menu at the top of every page already links to each section, and feed
-// readers find the feed from the page head, so the footer repeats neither.
 export default function SiteFooter() {
   const currentYear = new Date().getFullYear()
 
@@ -17,12 +15,20 @@ export default function SiteFooter() {
       <span>
         Design inspired by{" "}
         <a
-          className={styles.credit}
+          className={styles.link}
           href="https://hamedmp.com/p/portfolio-of-projects"
           target="_blank"
           rel="noopener"
         >
           hamedmp
+        </a>
+      </span>
+      <span className={styles.subscription}>
+        <span className={styles.sep} aria-hidden="true">
+          ·
+        </span>
+        <a className={styles.link} href={rssPath}>
+          RSS
         </a>
       </span>
     </footer>
