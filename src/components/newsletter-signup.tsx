@@ -72,7 +72,7 @@ export default function NewsletterSignup() {
           ×
         </button>
         <h2 id={titleId}>The Non Fictional newsletter</h2>
-        <p className={styles.description}>New essays, reflections, data stories, and film photographs in your inbox.</p>
+        <p className={styles.description}>New essays, reflections and data stories in your inbox.</p>
         <form onSubmit={subscribe} aria-busy={pending}>
           <label htmlFor={emailId} className={styles.label}>Email address</label>
           <input
