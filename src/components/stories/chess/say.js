@@ -35,7 +35,7 @@ export const NameQuiz = ({ guesses, onGuess }) => {
   if (!shown) {
     return (
       <div className={c("ch-nameQuiz")} data-done="true">
-        <p className={c("ch-nameQuizScore")} role="status">You called {correct} of {GROUPS.length}.</p>
+        <p className={c("ch-nameQuizScore")} role="status">{correct} out of {GROUPS.length}</p>
       </div>
     )
   }
