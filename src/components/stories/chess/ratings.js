@@ -342,7 +342,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
       : mode === "crowd" ? []
         : mode === "pace" ? [["me", "Me"], ["crowd", atYours ? "Players at your level" : "Players at my level"], ...(yourPace !== null ? [youChip] : [])]
           : step >= 5 ? [["me", "Me"], ["crowd", "Other players"], ...(you ? [youChip] : [])]
-            : [["rapid", "Normal chess", true, "Rapid · 10-minute games"], ["bullet", "Fast chess", at >= 2.35, "Bullet · 2-minute games"]]
+            : [["rapid", "Normal chess", true, "Rapid · usually 10 min each"], ["bullet", "Fast chess", at >= 2.35, "Bullet · usually 1–2 min each"]]
   const END_WORDS = { gave: "gave up (resigned or left)", checkmated: "checkmated", timeout: "out of time" }
   const endsWords = key => { const n = endsOf(key, yourResign); return Object.keys(END_WORDS).map(end => `${n[end]} ${END_WORDS[end]}`).join(", ") }
   const label = mode === "giveup" ? `How 100 lost rapid games ended. Players whose names say they are bad: ${endsWords("bad")}. Everyone else: ${endsWords("everyone")}.${stage === "us" ? ` Me, ${MY_RESIGN.losses} losses scaled to 100: ${endsWords("me")}.${yourResign ? ` You, ${yourResign.losses} losses scaled to 100: ${endsWords("you")}.` : ""}` : ""}`
@@ -350,8 +350,8 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
     : mode === "names" ? `Rapid ratings by what usernames say, against a typical opponent at ${TYPICAL}. ${GROUPS.filter(g => revealed[g.key]).map(g => `${g.label}: ${diffWords(g)}`).join(". ")}`
       : mode === "crowd" ? "The pace chart's axis goes; its dots become a crowd of other players, some wearing usernames."
         : step >= 7 ? `My pace: 5 seconds per move. Typical peer: 7.7 seconds. Faster than 93% of a separate sample of peers.${yourPace !== null ? ` You, in green: ${yourPace} seconds.` : ""}${atYours ? ` Shown: ${level.seconds.length} players rated ${level.from}–${level.to}, typical ${level.median} seconds${yourShare !== null ? `; you are faster than ${yourShare}% of them` : ""}.` : ""}`
-      : step >= 4 ? `Normal chess (10-minute) rating is horizontal; fast chess (2-minute) rating is vertical. ${step >= 5 ? "87% of sampled players are rated lower in fast chess." : ""} ${step === 6 ? "My gap is about typical at my level." : ""}`
-        : "My rating through 2026, last rating each day: normal chess (rapid, 10-minute games), then fast chess (bullet, 2-minute games) from July."
+      : step >= 4 ? `Rapid rating is on the horizontal axis and bullet rating is on the vertical axis. ${step >= 5 ? "87% of sampled players are rated lower in fast chess." : ""} ${step === 6 ? "My gap is about typical at my level." : ""}`
+        : "My last rating each day through 2026: normal chess (rapid, usually 10 minutes each), then fast chess (bullet, usually 1–2 minutes each) from July."
   const fullLabel = you && (step === 5 || step === 6) ? `${label} You, in green: rapid ${you.rapid}, bullet ${you.bullet}, ${gapWords(you)}.` : label
   const chartStyle = { opacity: entry }
   // A layer at no opacity is still painted, and on a phone its hundreds of dots
