@@ -232,7 +232,7 @@ So I went down the rabbit hole.
 
 <!--step:boards-note-->
 
-My own 2087 games and 4.65 million more, played this summer by 12000 random players.
+My own 2087 games and 4.65 million more, played by a random sample of players between July and September 2026.
 
 <!--step:investigation-title-->
 
