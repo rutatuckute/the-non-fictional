@@ -300,23 +300,23 @@ const ObservationNumbers = () => (
 // "Every 100 times": a square of 100 for each (saved, played on and lost, gave up), hers
 // beside players at her level, a queen down and a lone king (review and owner, 29 Nov)
 const L = E.ledger
-const per100 = parts => {
-  const total = Object.values(parts).reduce((a, b) => a + b, 0) || 1
-  const raw = Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, (100 * v) / total]))
-  const out = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.floor(v)]))
-  const left = 100 - Object.values(out).reduce((a, b) => a + b, 0)
-  Object.keys(raw).sort((a, b) => raw[b] - out[b] - (raw[a] - out[a])).slice(0, left).forEach(k => (out[k] += 1))
-  return out
-}
-// Two columns, a queen down and a lone king; in each, a square of 100 for each player,
-// read as Q1's squares (owner, 29 Nov): saved filled in whose colour, played on and lost
-// a dim dot, gave up a ring (as the choice); under each, how many were saved and gave up.
+const ledgerStats = (cases, on, savedOfOn) => ({
+  on,
+  saved: Math.round(on * savedOfOn),
+  savedDots: Math.round(100 * savedOfOn),
+  savedRate: (100 * savedOfOn).toFixed(1),
+  gaveRate: (100 * (cases - on) / cases).toFixed(1),
+})
+const ledgerForReader = ({ cases, on, saved }) => ledgerStats(cases, on, on ? saved / on : 0)
+const ledgerCount = new Intl.NumberFormat("en-GB")
+
+// Every dot is one percentage point among games played on. The share that
+// gave up at once is shown separately, out of all qualifying games.
 const LedgerSquare = ({ v }) => (
-  <svg viewBox="0 0 100 100" className={c("ch-ledgerSquare")} aria-hidden="true">
-    {Array.from({ length: 100 }, (_, i) => {
-      const kind = i < v.saved ? "saved" : i < v.saved + v.lost ? "lost" : "gave"
-      return <circle key={i} cx={(i % 10) * 10 + 5} cy={Math.floor(i / 10) * 10 + 5} r={10 * Q1_DOT / 2} data-kind={kind} vectorEffect="non-scaling-stroke" />
-    })}
+  <svg viewBox="0 0 100 100" className={c("ch-ledgerSquare")} role="img" aria-label={`Among those who played on. ${v.savedDots} of 100 dots filled for games saved by a win or draw. ${100 - v.savedDots} dark dots for games played on and lost.`}>
+    {Array.from({ length: 100 }, (_, i) => (
+      <circle key={i} cx={(i % 10) * 10 + 5} cy={Math.floor(i / 10) * 10 + 5} r={10 * Q1_DOT / 2} data-kind={i < v.savedDots ? "saved" : "lost"} />
+    ))}
   </svg>
 )
 const Ledger = ({ sections, quiet }) => (
@@ -325,13 +325,20 @@ const Ledger = ({ sections, quiet }) => (
       <section key={s.name}>
         <h3>{s.name}</h3>
         {s.rows.map(r => (
-          <div key={r.label} className={c("ch-ledgerCell")} data-who={r.who} data-quiet={quiet && r.who !== "me" ? "true" : "false"} aria-label={`${s.name}, ${r.label}: saved ${r.v.saved}%, played on and lost ${r.v.lost}%, gave up ${r.v.gave}%`}>
+          <div key={r.label} className={c("ch-ledgerCell")} data-who={r.who} data-quiet={quiet && r.who !== "me" ? "true" : "false"} role="group" aria-label={`${s.name}, ${r.label}`}>
             <span className={c("ch-ledgerWho")}>{r.label}</span>
-            <LedgerSquare v={r.v} />
-            <span className={c("ch-ledgerCount")}>
-              {/* read as Q1's: the big number, its % smaller, its name in its colour; the other count smaller, grey */}
-              <span data-tone="saved"><b>{r.v.saved}<small>%</small></b> saved</span>
-              <span><i>{r.v.gave}%</i> gave up</span>
+            <span className={c("ch-ledgerScope")}>Among those who played on</span>
+            {r.v.on > 0 ? (
+              <>
+                <LedgerSquare v={r.v} />
+                <span className={c("ch-ledgerCount")}>
+                  <b>{r.v.savedRate}<small>%</small></b>
+                  <span>{ledgerCount.format(r.v.saved)} of {ledgerCount.format(r.v.on)} saved</span>
+                </span>
+              </>
+            ) : <span className={c("ch-ledgerCount")}>No games played on</span>}
+            <span className={c("ch-ledgerGave")}>
+              Gave up at once <b>{r.v.gaveRate}%</b> of all cases
             </span>
           </div>
         ))}
@@ -341,21 +348,21 @@ const Ledger = ({ sections, quiet }) => (
     <ScaleKey text="1%" />
   </div>
 )
-// players at a level (a band of wrong-engine.json), every 100 times: a queen down and a lone king
+// Exact case totals paired with the exported conditional save rates by rating band.
 const ledgerAt = b => {
-  const q = E.levels[b], k = E.byBand[b].king
+  const q = E.byBand[b], k = q.king
   return {
-    queen: per100({ gave: q.gave, lost: q.onLost, saved: q.onSaved }),
-    king: per100({ gave: k.gave, lost: (1 - k.gave) * (1 - k.savedOfOn), saved: (1 - k.gave) * k.savedOfOn }),
+    queen: ledgerStats(E.levels[b].n, q.on, q.savedOfOn),
+    king: ledgerStats(k.n, k.on, k.savedOfOn),
   }
 }
+const ledgerMine = kind => ledgerStats(L.me.cases[kind], L.me.on[kind], L.me.savedOfOn[kind])
+const myLevel = ledgerAt(MY_BAND)
 const LEDGER_ME = [
-  { name: "A queen down", rows: [{ who: "me", label: "Me", v: L.me.queen }, { who: "them", label: "Players at my level", v: L.level.queen }] },
-  { name: "A lone king", rows: [{ who: "me", label: "Me", v: L.me.king }, { who: "them", label: "Players at my level", v: L.level.king }] },
+  { name: "A queen down", rows: [{ who: "me", label: "Me", v: ledgerMine("queen") }, { who: "them", label: "Players at my level", v: myLevel.queen }] },
+  { name: "A lone king", rows: [{ who: "me", label: "Me", v: ledgerMine("king") }, { who: "them", label: "Players at my level", v: myLevel.king }] },
 ]
-// (the same marks as the choice: saved lit, played on and lost a dim dot, gave up a ring;
-// the keys neutral, the rows' names in whose colour)
-const LEDGER_KEY = [["filled", "Saved"], ["dimFill", "Played on, lost"], ["ring", "Gave up"]]
+const LEDGER_KEY = [["filled", "Saved"], ["dimFill", "Played on, lost"]]
 // (fewer lone kings than this in the reader's games: said in words, not drawn)
 const MIN_KINGS = 10
 // The price of staying, said large over the choice (owner, 29 Nov): what playing on
@@ -891,16 +898,16 @@ export const Wrong = () => {
         case "you":
         case "yours": {
           const me = kind !== "yours"
-          const yourV = you?.cases ? per100({ gave: you.resigned + you.left, lost: you.on - you.saved, saved: you.saved }) : null
+          const yourV = you?.cases ? ledgerForReader(you) : null
           // their lone kings, counted the same way as hers (queens.js; owner, 29 Nov)
           const yk = you?.king
-          const yourK = yk && yk.cases >= MIN_KINGS ? per100({ gave: yk.gave, lost: yk.on - yk.saved, saved: yk.saved }) : null
+          const yourK = yk && yk.cases >= MIN_KINGS ? ledgerForReader(yk) : null
           const yourLevel = ledgerAt(yourBand ?? MY_BAND)
           return {
             head: me
               ? { title: <><Who tone="me">Me</Who> and <Who tone="crowd">players at my level</Who></>, chips: LEDGER_KEY, noNum: true }
               : { title: yourV ? <><Who tone="you">You</Who> and <Who tone="crowd">players at your level</Who></> : <Who tone="you">You</Who>, chips: yourV ? LEDGER_KEY : [], noNum: true },
-            label: me ? "Me and players at my level, every 100 times" : "You",
+            label: me ? "Me and players at my level. Outcomes among those who played on." : yourV ? "You and players at your level. Outcomes among those who played on." : "You",
             box: [0, 0, VIEW, 520],
             align: "start",
             most: 0.95,

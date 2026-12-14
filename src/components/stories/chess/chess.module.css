@@ -2169,28 +2169,32 @@
 /* Me and players at my level: two columns (a queen down, a lone king), a square of 100
    for each player, read as Q1's squares (owner, 29 Nov). */
 .ch-story .ch-ledger { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); column-gap: clamp(28px, 4vw, 56px); padding-top: 6px; }
+.ch-stage2:has(.ch-ledger) > svg { margin-top: 12px; }
 .ch-story .ch-ledger section { margin: 0; padding: 0; border: 0; }
 .ch-story .ch-ledger h3 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
-.ch-ledgerCell { --ring: var(--rule-strong); --savedC: var(--them); --lostC: var(--them-faint); display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0 0 18px; transition: opacity 500ms ease; }
+.ch-ledgerCell { --savedC: var(--them); --lostC: var(--them-faint); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 6px 10px; margin: 0 0 18px; transition: opacity 500ms ease; }
+.ch-ledgerCell :is(.ch-ledgerWho, .ch-ledgerScope, .ch-ledgerGave) { grid-column: 1 / -1; }
 .ch-ledgerCell[data-who="me"] { --savedC: var(--thread); --lostC: #6c473b; }
 .ch-ledgerCell[data-who="you"] { --savedC: var(--form-data); --lostC: color-mix(in srgb, var(--form-data) 36%, var(--void)); }
 .ch-ledgerCell[data-quiet="true"] { opacity: 0.2; }
 .ch-ledgerCell .ch-ledgerWho { color: var(--savedC); font: 400 17px / 1.2 var(--font-title); }
-.ch-ledgerSquare { display: block; width: min(100%, 150px); height: auto; overflow: visible; }
+.ch-stage2 svg.ch-ledgerSquare { display: block; flex: none; width: min(100%, clamp(72px, 16svh, 150px)); height: auto; margin: 0; overflow: visible; }
 .ch-ledgerSquare circle[data-kind="saved"] { fill: var(--savedC); }
 .ch-ledgerSquare circle[data-kind="lost"] { fill: var(--lostC); }
-.ch-ledgerSquare circle[data-kind="gave"] { fill: none; stroke: var(--ring); stroke-width: 1px; }
 .ch-ratingChip[data-tone="dimFill"] { background: color-mix(in srgb, var(--ink) 18%, var(--void)); color: var(--ink); }
-.ch-ledgerCell .ch-ledgerCount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--ink-2); font: 400 13px / 1.2 var(--font-sans, ui-sans-serif); }
+.ch-ledgerScope, .ch-ledgerGave { color: var(--ink-2); font: 400 12px / 1.25 var(--font-sans, ui-sans-serif); }
+.ch-ledgerGave b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.ch-ledgerCell .ch-ledgerCount { display: flex; flex-direction: column; align-items: baseline; gap: 4px; color: var(--ink-2); font: 400 13px / 1.2 var(--font-sans, ui-sans-serif); }
+.ch-ledgerCount > span { max-width: 100%; white-space: normal; }
 .ch-ledgerCell .ch-ledgerCount b small { font-size: 0.55em; }
-.ch-ledgerCell .ch-ledgerCount [data-tone="saved"] { color: var(--savedC); }
-.ch-ledgerCell .ch-ledgerCount i { color: var(--ink-2); font: 400 17px / 1 var(--font-sans, ui-sans-serif); font-style: normal; font-variant-numeric: tabular-nums; }
-.ch-ledgerCell .ch-ledgerCount b { color: var(--savedC); font: 400 44px / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-@media (max-width: 40rem) {
-  .ch-ledgerCell { margin-bottom: 10px; gap: 4px; }
-  .ch-ledgerSquare { width: min(100%, 118px); }
+.ch-ledgerCell .ch-ledgerCount b { color: var(--savedC); font: 400 clamp(24px, 2.5vw, 36px) / 1 var(--font-sans, ui-sans-serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+@media (max-width: 60rem) {
+  .ch-ledgerCell { margin-bottom: 10px; gap: 4px 6px; }
+  .ch-stage2 svg.ch-ledgerSquare { width: min(100%, clamp(70px, 12svh, 118px)); }
+  .ch-ledgerCell .ch-ledgerWho { font-size: 15px; }
+  .ch-ledgerScope, .ch-ledgerGave { font-size: 11px; }
   .ch-ledgerCell .ch-ledgerCount b { font-size: 22px; }
-  .ch-ledgerCell .ch-ledgerCount { font-size: 11.5px; gap: 2px 10px; }
+  .ch-ledgerCell .ch-ledgerCount { font-size: 11px; gap: 3px; }
   .ch-story .ch-ledger h3 { font-size: 18px; margin-bottom: 8px; }
 }
 
@@ -2253,10 +2257,6 @@
   .ch-method .ch-text li { break-inside: avoid; }
 }
 .ch-priceBig .ch-text { color: var(--ink); }
-/* (the stage's own drawing takes the room; the ledger's squares keep their size) */
-.ch-stage2 svg.ch-ledgerSquare { flex: none; width: min(100%, 160px); margin: 0; } /* Q1's squares of four: a cell of 16 px */
-@media (max-width: 40rem) { .ch-stage2 svg.ch-ledgerSquare { width: min(100%, 118px); } }
-
 /* A chart's scale under it, at its left: "● = 10 players" (owner, 29 Nov) */
 .ch-ratings .ch-crowdMarks .ch-scaleMark text { fill: var(--ink-2); font: 400 11px / 1 var(--font-mono); }
 .ch-scaleMark circle { fill: var(--ink-2); }
