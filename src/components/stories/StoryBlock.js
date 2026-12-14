@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 
+import StoryTracking from "../analytics/story-tracking"
 import styles from "../../styles/blog-post.module.css"
 
 // Every story and figure, by the name the body gives it. Each is loaded only
@@ -29,10 +30,20 @@ const Fallback = ({ intro = "", steps = [], closing = "" }) => (
 
 export const StoryBlock = ({ name, ...props }) => {
   const Story = STORIES[name]
-  return Story ? <Story {...props} /> : <Fallback {...props} />
+  return Story ? (
+    <StoryTracking name={name} kind="story">
+      <Story {...props} />
+    </StoryTracking>
+  ) : (
+    <Fallback {...props} />
+  )
 }
 
 export const StoryFigure = ({ name }) => {
   const Figure = FIGURES[name]
-  return Figure ? <Figure /> : null
+  return Figure ? (
+    <StoryTracking name={name} kind="figure">
+      <Figure />
+    </StoryTracking>
+  ) : null
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useOnce } from "../../analytics/track"
 import { storyHeight } from "./viewport"
 
 import { c } from "./parts"
@@ -35,6 +36,7 @@ export const Chapters = ({ chapters }) => {
   const panelId = React.useId()
   const [at, setAt] = React.useState({ chapter: chapters[0].id, part: null })
   const [open, setOpen] = React.useState(false)
+  const once = useOnce()
 
   // Where the reader is: which chapter, which part of it, and how far the line has filled.
   React.useEffect(() => {
@@ -81,6 +83,12 @@ export const Chapters = ({ chapters }) => {
       const next = reached + 1 < rows.length ? dot(rows[reached + 1]) : last + tail
       return () => {
         setAt(before => (before.chapter === chapters[now].id && before.part === part ? before : { chapter: chapters[now].id, part }))
+        // for PostHog: each chapter, and each part of one, the first time it is read
+        // (from the opening's mark on, so the cover alone counts as none)
+        if (now || y >= lands[0] - 1) {
+          once(chapters[now].id, "story_chapter_reached", { story: "chess", chapter: chapters[now].id })
+          if (part) once(part, "story_chapter_reached", { story: "chess", chapter: chapters[now].id, part })
+        }
         box.current.style.setProperty("--done", done.toFixed(4))
         list.current.style.setProperty("--line-top", `${first}px`)
         list.current.style.setProperty("--line-long", `${last + tail - first}px`)
@@ -101,7 +109,7 @@ export const Chapters = ({ chapters }) => {
       observer.disconnect()
       cancelScrollFrame(update)
     }
-  }, [chapters])
+  }, [chapters, once])
 
   // The list, opened from the bar: Escape or a touch elsewhere closes it, and
   // so does scrolling on; focus goes to the chapter being read.

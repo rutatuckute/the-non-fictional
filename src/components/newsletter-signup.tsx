@@ -1,6 +1,7 @@
 "use client"
 
 import { Mail } from "lucide-react"
+import posthog from "posthog-js"
 import { useId, useRef, useState, type FormEvent } from "react"
 
 import { site } from "../lib/site"
@@ -21,6 +22,7 @@ export default function NewsletterSignup() {
   function open() {
     dialog.current?.showModal()
     emailInput.current?.focus()
+    posthog.capture("newsletter_opened")
   }
 
   async function subscribe(event: FormEvent<HTMLFormElement>) {
@@ -43,6 +45,7 @@ export default function NewsletterSignup() {
       })
 
       if (response.status === 429) {
+        posthog.capture("newsletter_subscribed", { outcome: "busy" })
         setFeedback({ kind: "error", message: "Too many signups. Please try again in a minute." })
         return
       }
@@ -52,8 +55,11 @@ export default function NewsletterSignup() {
       }
 
       form.reset()
+      // whether it went through, never the address
+      posthog.capture("newsletter_subscribed", { outcome: "success" })
       setFeedback({ kind: "success", message: "Thanks for signing up!" })
     } catch {
+      posthog.capture("newsletter_subscribed", { outcome: "error" })
       setFeedback({ kind: "error", message: "We couldn’t submit your signup. Please try again." })
     } finally {
       submitting.current = false

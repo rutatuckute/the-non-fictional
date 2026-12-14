@@ -2,7 +2,10 @@
 
 import * as React from "react"
 import Link from "next/link"
+import posthog from "posthog-js"
 import { useRouter } from "next/navigation"
+
+import { useOnce } from "../analytics/track"
 
 import Masthead from "../masthead"
 import NewsletterSignup from "../newsletter-signup"
@@ -49,6 +52,7 @@ const Arrow = ({ d }) => (
 const HomeSpace = ({ space }) => {
   const rootRef = React.useRef(null)
   const router = useRouter()
+  const once = useOnce()
 
   React.useEffect(() => {
     let destroy = null
@@ -57,7 +61,16 @@ const HomeSpace = ({ space }) => {
     import("./engine").then(({ createHomeSpace }) => {
       if (cancelled || !rootRef.current) return
       destroy = createHomeSpace(rootRef.current, space, {
-        navigate: href => router.push(href),
+        navigate: href => {
+          posthog.capture("home_work_opened", { href })
+          router.push(href)
+        },
+        // for PostHog: each of the five steps, and the first time the reader
+        // moves about the room, once
+        tell: (what, value) => {
+          if (what === "step") once(`step-${value}`, "home_step_reached", { step: value })
+          if (what === "moved") once("moved", "home_room_explored", { how: value })
+        },
       })
     })
 
@@ -65,7 +78,7 @@ const HomeSpace = ({ space }) => {
       cancelled = true
       destroy?.()
     }
-  }, [space, router])
+  }, [space, router, once])
 
   return (
     <div className={styles.root} ref={rootRef}>
