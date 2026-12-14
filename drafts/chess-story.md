@@ -552,7 +552,7 @@ Try another player if you like. Sometimes even 30 games aren't enough.
 
 <!--step:choose-curve-->
 
-I had the computer play this game with 5160 different players, 8 rounds each, for every number of games.
+I had the computer play this game with 5160 different players, several rounds each, for every number of games.
 
 How much does seeing more games help?
 
@@ -676,9 +676,16 @@ Is it still there?
 
   My own 111 queen losses follow the same method. My opponents’ 105 queen losses are identified by material alone and shown as percentages. Both cover my rapid games up to 28 November 2026.
 - **A lone king.** The first position in which a player is left with only their king against a queen, rook, pawn or at least two minor pieces in the sample’s rated rapid games (161842 cases). “Saved” means won or drew; “gave up” means resigned or left within 5 half-moves of losing the last piece. Early timeouts count as leaving if the player still had at least a minute on their clock when they lost that piece.
-- **Your level.** The same rules are applied to up to 1,000 of your rapid games from the last 12 calendar months. The queen-loss and lone-king charts compare your results with those of the sample within your current rapid rating band [<400, 400–599, 600–799, 800–999, 1,000–1199, 1200–1499, 1500–1999, 2,000+].
-- **The 4 dimensions.** 10-minute rapid games of at least 20 half-moves. Action: the share of moves 5 to 25 that check, capture or directly threaten a piece. Speed: the share of moves from move 8 made in under 2 seconds with at least a minute on the clock. Grit: the share of lost games not ended by resigning or leaving. Habit: the share of games in a player's most common first 3 moves, per colour, in samples of 30 games. Mine are from my games since 23 March 2026, against the 1635 sample players rated 600–900 with at least 30 such games.
-- **The game.** 5160 sample players with at least 60 games of 10 minutes: 30 at random describe them, the mystery games come from the other 30. 10 players within 75 rating points; the computer picks the smallest distance across the 4 dimensions, each measured against all players' spread; 8 trials per player for each number of games (41280 in all). Mine: 3000 trials each, from my games since 23 March, and from my 157 games from the London months (1 February to 23 March). The first lineup shown was chosen to show the idea; the others are drawn at random.
+- **The 4 dimensions.** Rated 10-minute rapid games (no increment), with at least 10 moves per player.
+  - **Action.** Share of moves 5–25 that give check, capture a piece or directly threaten an undefended or higher-value piece.
+  - **Speed.** Share of moves made in under 2 seconds, from move 8 onwards, with at least 1 minute left on the clock at the start of the move.
+  - **Grit.** Share of losses by checkmate or timeout.
+  - **Habit.** Share of games following the player’s most common first 3 moves for each colour. Calculated from a random sample of 30 games per player. My own score is averaged across 500 such samples.
+- **The game.** 5160 sampled players with at least 60 10-minute games. A random set of 30 games defines each player’s profile; the mystery games come from the remaining 30. Each lineup consists of 10 players within 75 rating points of the player to identify. The computer picks the closest match across the 4 dimensions, standardised across players. 8 trials per player for each number of mystery games (41280 trials per game count, 288960 in total). For my own results, 3000 trials per game count.
 - **Your dimensions.** If you put your games in, the same rules run in your browser on your rated 10-minute games among your last 12 months' rapid games (up to 1000; at least 30 needed). "Your level" is the sample players within 150 rating points of your average rating in those games (wider where players are few). "Find you" draws 30 of your games for your card and 5 others as the mystery, among 9 players within 75 points, not hand-picked. Your line is 1000 trials at each number of games, as far as your games allow (30 for the card, plus the mystery games). The port to the browser was checked against my games, game by game.
+- **Your data.** The same rules are applied to up to 1000 of your rapid games from the last 12 calendar months, directly in your browser.
+  - **Queen and lone king.** Your results are compared with those of the sample within your current rapid rating band [<400, 400–599, 600–799, 800–999, 1000–1199, 1200–1499, 1500–1999, 2000+].
+  - **Your dimensions.** Rated 10-minute games only (at least 30). Your comparison group consists of sampled players within 150 points of your average rating in those games (a wider range where needed).
+  - **Find you.** 30 randomly selected games define your profile; 5 others serve as the mystery games. The other 9 players are randomly drawn within 75 rating points of you. Your recognition curve is based on 1000 trials per game count, up to the number of games available after setting aside 30 for your profile.
 
 <!--/story-->

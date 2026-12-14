@@ -1648,6 +1648,9 @@
 .ch-method .ch-text li { margin: 0 0 0.8em; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
 .ch-method .ch-text li > p + p { margin-top: 0.6em; }
 .ch-method .ch-text li strong { color: var(--ink); }
+/* A note's own sub-points (the 4 dimensions, Your data; 14 Dec, owner): tucked under it, a little closer together. */
+.ch-method .ch-text li > ul { margin: 0.6em 0 0; }
+.ch-method .ch-text li li { margin-bottom: 0.4em; }
 .ch-method .ch-storyMeta { max-width: 44rem; margin-inline: 0; }
 
 /* ── A phone: the words scroll over the picture (27 Nov, owner: as on The
@@ -2260,6 +2263,7 @@
   .ch-method .ch-text { max-width: none; }
   .ch-method .ch-text ul { columns: 2; column-gap: clamp(32px, 4vw, 64px); }
   .ch-method .ch-text li { break-inside: avoid; }
+  .ch-method .ch-text li > ul { columns: auto; }
 }
 .ch-priceBig .ch-text { color: var(--ink); }
 /* A chart's scale under it, at its left: "● = 10 players" (owner, 29 Nov) */
