@@ -52,6 +52,17 @@ const nextConfig = {
     "/**": ["./src/app/_og/*.ttf", "./drafts/*.md"],
   },
 
+  // PostHog's requests go to this site's /ingest and are forwarded to its EU
+  // region, so blockers that stop requests to posthog.com do not drop them
+  // (src/instrumentation-client.ts). The scripts come from the assets host.
+  async rewrites() {
+    return [
+      { source: "/ingest/static/:path*", destination: "https://eu-assets.i.posthog.com/static/:path*" },
+      { source: "/ingest/array/:path*", destination: "https://eu-assets.i.posthog.com/array/:path*" },
+      { source: "/ingest/:path*", destination: "https://eu.i.posthog.com/:path*" },
+    ]
+  },
+
   async redirects() {
     return [
       // The redesign prototype was folded into the homepage.

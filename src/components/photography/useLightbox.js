@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import posthog from "posthog-js"
 
 // Opening, stepping and deep-linking a frame, over whatever sequence the view
 // hands it.
@@ -33,6 +34,7 @@ export const useLightbox = (sequence) => {
   const open = React.useCallback((frame) => {
     setOpenRef(frame.ref)
     window.history.pushState({}, "", `?frame=${encodeURIComponent(frame.ref)}`)
+    posthog.capture("photo_lightbox_opened")
   }, [])
 
   const close = React.useCallback(() => {

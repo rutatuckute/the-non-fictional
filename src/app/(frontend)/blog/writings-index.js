@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import posthog from "posthog-js"
 
 import Masthead from "../../../components/masthead"
 import PhotoImage from "../../../components/photo-image"
@@ -131,7 +132,15 @@ const FilterGroup = ({ icon, label, options, value, onChange, marks = false }) =
             data-form={form}
             data-on={value === id ? "true" : "false"}
             aria-pressed={value === id}
-            onClick={() => onChange(id)}
+            onClick={() => {
+              onChange(id)
+              if (id !== value) {
+                posthog.capture("writings_filter_changed", {
+                  filter_type: marks ? "form" : "inquiry",
+                  filter_value: id,
+                })
+              }
+            }}
           >
             {form ? <Mark form={form} /> : null}
             {name}
@@ -157,7 +166,11 @@ const Library = ({ entry }) => (
     </h2>
 
     {/* The piece itself, in its own words. */}
-    <a className={`${styles.piece} ${styles.reading}`} href={entry.url}>
+    <a
+      className={`${styles.piece} ${styles.reading}`}
+      href={entry.url}
+      onClick={() => posthog.capture("library_link_clicked")}
+    >
       <p className={`${styles.label} ${styles.quiet}`}>{entry.kind}</p>
       <p className={styles.label}>
         {entry.source}
