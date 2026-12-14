@@ -139,7 +139,11 @@ const OB = { cell: 34, numX: 384 }
 const OG = E.opponentsGave
 const obXY = i => [(i % 10 + 0.5) * OB.cell, (Math.floor(i / 10) + 0.5) * OB.cell]
 // the choice: resign at the left, play on at the right, a row per outcome
-const CH = { resX: 20, playX: 330, rows: { won: 110, drew: 200, lost: 290 }, cell: 25 }
+const CH = { resX: 20, playX: 330, rows: { won: 110, drew: 200, lost: 290 }, cell: 22, dot: 17 }
+const choicePosition = (left, kind, i) => ({
+  x: left + (i % 10 + 0.5) * CH.cell,
+  y: CH.rows[kind] + Math.floor(i / 10) * CH.cell + (kind === "lost" ? 2 : 0),
+})
 const choiceOf = b => (b.end === "lost" ? "lost" : b.end === "won" ? "won" : "drew")
 // the clock: two hundreds side by side, their clock under a minute or more time left
 const CL = { at: [[40, 92], [330, 92]], cell: 24, names: ["Their clock: under 1 minute", "Their clock: more time left"] }
@@ -149,7 +153,7 @@ const CHOICE_PLACE = (() => {
   return engineBoards().map(b => {
     const kind = choiceOf(b)
     const j = seen[kind]++
-    return { kind, j, x: CH.playX + (j % 10 + 0.5) * CH.cell, y: CH.rows[kind] + Math.floor(j / 10) * CH.cell + (kind === "lost" ? 2 : 0) }
+    return { kind, j, ...choicePosition(CH.playX, kind, j) }
   })
 })()
 // The reader's level (owner, 29 Nov: "My level / Your level"): every band's numbers,
@@ -172,7 +176,7 @@ const placesFor = (won, drew) =>
   Array.from({ length: 100 }, (_, i) => {
     const kind = i < won ? "won" : i < won + drew ? "drew" : "lost"
     const j = kind === "won" ? i : kind === "drew" ? i - won : i - won - drew
-    return { kind, j, x: CH.playX + (j % 10 + 0.5) * CH.cell, y: CH.rows[kind] + Math.floor(j / 10) * CH.cell + (kind === "lost" ? 2 : 0) }
+    return { kind, j, ...choicePosition(CH.playX, kind, j) }
   })
 // the queen's hundred, those not lost first
 const QUEEN = (() => {
@@ -240,9 +244,11 @@ const ChoiceLabelsDrawn = ({ minutes }) => (
     <T x={CH.resX} y={CH.rows.lost - 22}>every game: −8</T>
     {/* (the line her words point to: everything above it is a chance) */}
     <line x1={CH.resX} x2={590} y1={CH.rows.lost - 42} y2={CH.rows.lost - 42} className={c("ch-stageLine")} />
-    {Array.from({ length: 100 }, (_, i) => (
-      <rect key={i} x={CH.resX + (i % 10) * 22 + 3} y={CH.rows.lost - 9 + Math.floor(i / 10) * 22 + 3} width={16} height={16} rx={8} className={c("ch-stageDot")} data-kind="ring" vectorEffect="non-scaling-stroke" />
-    ))}
+    {Array.from({ length: 100 }, (_, i) => {
+      const { x, y } = choicePosition(CH.resX, "lost", i)
+      // The 1-unit stroke brings the ring to the same diameter as the filled dot.
+      return <circle key={i} cx={x} cy={y} r={(CH.dot - 1) / 2} className={c("ch-stageDot")} data-kind="ring" />
+    })}
   </>
 )
 // the clock: a hundred for each of the other player's clocks, the saved lit
@@ -872,7 +878,7 @@ export const Wrong = () => {
             atoms: i => {
               if (i >= 100) return null
               const p = (yoursData ? placesFor(LVL.won, LVL.drew) : CHOICE_PLACE)[i]
-              return { x: p.x, y: p.y, s: 17, role: p.kind === "lost" ? "lost" : "crowd", delay: p.j * 6 }
+              return { x: p.x, y: p.y, s: CH.dot, role: p.kind === "lost" ? "lost" : "crowd", delay: p.j * 6 }
             },
           }
         // the same players, by the other player's clock (players at her level only, owner 29 Nov)
