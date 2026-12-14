@@ -666,7 +666,7 @@ Is it still there?
 
 ## Method and data
 
-- **Games.** Chess.com's public data: my 2087 games to 28 November 2026, and the games of a random sample of 12000 players, July to September 2026 (4.65 million).
+- **Games.** Chess.com public data: my 2087 games up to 28 November 2026, and 4.65 million games played by 12000 randomly sampled players between July and September 2026.
 - **Time in games.** Minutes a day from each game's recorded start and end, smoothed over about 10 days. The social media line is my own rough estimate, not a measurement.
 - **Rapid and bullet.** July to September median ratings of 1388 players with at least 20 games in each.
 - **Pace in rapid.** My 267 games of 10 minutes from July to September, compared with 1252 players within 100 points of my median rapid rating, each with at least 20 such games. For each game lasting at least 10 moves, seconds used divided by moves played; then the median across games for each player.
