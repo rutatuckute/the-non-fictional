@@ -1646,6 +1646,7 @@
 .ch-story .ch-method .ch-text :is(p, h2, h3, h4, li) { text-align: left; }
 .ch-method .ch-text ul { padding-left: 1.1em; }
 .ch-method .ch-text li { margin: 0 0 0.8em; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+.ch-method .ch-text li > p + p { margin-top: 0.6em; }
 .ch-method .ch-text li strong { color: var(--ink); }
 .ch-method .ch-storyMeta { max-width: 44rem; margin-inline: 0; }
 
