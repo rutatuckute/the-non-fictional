@@ -24,6 +24,7 @@ import styles from '../../../styles/blog-post.module.css'
 import actionStyles from '../../../styles/site-action.module.css'
 import ArticleContents from './article-contents'
 import CodeBlocks from './code-blocks'
+import ReadDepth from '../../../components/analytics/read-depth'
 
 // The piece is set as a front page sets its lead: an opening spread of title
 // and cover, then three columns — what it is and what it draws on, the text,
@@ -412,6 +413,7 @@ export default async function ArticlePage({
 
         <main className={styles.main}>
           <article itemScope itemType="http://schema.org/Article">
+            <ReadDepth form={form} />
             <StoryBlock
               name={whole.name}
               intro={whole.intro}
@@ -454,6 +456,7 @@ export default async function ArticlePage({
 
       <main className={styles.main}>
         <article itemScope itemType="http://schema.org/Article">
+          <ReadDepth form={form} />
           {/* The opening: the words on the left, the cover on the right, both
               standing on one hairline across the page. */}
           <header className={styles.spread}>

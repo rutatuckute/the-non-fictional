@@ -18,10 +18,11 @@ ColorManagement.enabled = false
 // scrolling lays the same prints out as the five ideas, and the reader can
 // look around and walk in each. Nothing moves unless the reader moves it.
 //
-// createHomeSpace(root, data, { navigate }) wires the room into the markup
-// rendered by HomeSpace (elements are found by data-hs) and returns a
-// function that takes it all down again.
-export function createHomeSpace(root, DATA, { navigate }) {
+// createHomeSpace(root, data, { navigate, tell }) wires the room into the
+// markup rendered by HomeSpace (elements are found by data-hs) and returns a
+// function that takes it all down again. `tell` hears what the reader does, for
+// the site's analytics: ("step", n) and ("moved", how).
+export function createHomeSpace(root, DATA, { navigate, tell = () => {} }) {
 const $ = name => root.querySelector(`[data-hs="${name}"]`)
 const cleanups = []
 const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)) }
@@ -701,7 +702,10 @@ const readScroll = () => {
   stepEls.forEach((el, i) => (el.dataset.active = String(i === s)))
   if (narrow) stepEls.forEach((el, i) => (el.querySelector("[data-hs=inner]").style.opacity = i === s ? 1 : 0))
   cue.style.opacity = s < 0 ? 1 : 0
-  if (s !== sceneIndex) setScene(s)
+  if (s !== sceneIndex) {
+    setScene(s)
+    if (s >= 0) tell("step", s + 1)
+  }
 }
 
 // ---- Motion -------------------------------------------------------------------------------------
@@ -896,6 +900,7 @@ on(canvas, "pointermove", e => {
     const d = Math.hypot(a.x - b.x, a.y - b.y)
     stepAlong(camera.getWorldDirection(tmp), (d - pinch) * 0.04)
     pinch = d
+    tell("moved", "pinch")
   } else if (drag && e.pointerId === drag.id) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y
     drag.moved += Math.abs(dx) + Math.abs(dy)
@@ -904,6 +909,7 @@ on(canvas, "pointermove", e => {
     if (drag.moved > 4 && canMove()) {
       canvas.setPointerCapture(e.pointerId)
       canvas.classList.add("is-dragging")
+      tell("moved", "drag")
       if (layoutIndex === TIME && !ringMode) {
         // The straight line stays flat: dragging slides it sideways along the
         // years, exactly like ← →. Nothing turns, nothing rises or sinks.
@@ -953,6 +959,7 @@ on(canvas, "dblclick", e => {
   setPointer(e)
   raycaster.setFromCamera(pointer, camera)
   stepAlong(raycaster.ray.direction, 5)
+  tell("moved", "double-click")
 })
 // Keys walk while the pile is on screen: ↑↓ / W S move, ← → / A D turn.
 const keys = new Set()
@@ -965,6 +972,7 @@ on(window, "keydown", e => {
     if (k.startsWith("arrow") && document.activeElement !== canvas) return
     e.preventDefault()
     keys.add(k)
+    if (canMove()) tell("moved", "keys")
     wake()
   }
 })
@@ -992,13 +1000,14 @@ const applyKeys = dt => {
 padEl.querySelectorAll("button[data-move]").forEach(b => {
   const move = b.dataset.move
   const stop = () => held.delete(move)
-  on(b, "pointerdown", e => { e.preventDefault(); held.add(move); b.setPointerCapture(e.pointerId); wake() })
+  on(b, "pointerdown", e => { e.preventDefault(); held.add(move); b.setPointerCapture(e.pointerId); tell("moved", "pad"); wake() })
   on(b, "pointerup", stop)
   on(b, "pointercancel", stop)
   on(b, "lostpointercapture", stop)
   on(b, "keydown", e => {
     if (e.key !== "Enter" && e.key !== " ") return
     e.preventDefault()
+    tell("moved", "pad")
     if (move === "fwd" || move === "back") stepAlong(camera.getWorldDirection(tmp), move === "fwd" ? 1.5 : -1.5)
     else sideStep(move === "left" ? -1.5 : 1.5)
   })

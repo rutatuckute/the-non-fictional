@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import posthog from "posthog-js"
 
 // The code blocks arrive as rendered HTML (see withCodeFrames in
 // src/lib/markdown.ts). This folds the long ones and makes Copy and Show all
@@ -24,9 +25,11 @@ const CodeBlocks = () => {
         } catch {
           copy.textContent = "Press ⌘C"
         }
+        const copied = copy.textContent === "Copied"
         window.setTimeout(() => {
           copy.textContent = "Copy"
         }, 1600)
+        if (copied && code) posthog.capture("article_code_copied")
         return
       }
 

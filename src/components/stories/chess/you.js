@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import posthog from "posthog-js"
 import { storyHeight } from "./viewport"
 import { createPortal } from "react-dom"
 
@@ -150,7 +151,11 @@ export const YouOnChessCom = ({ where }) => {
     setState({ kind: "asking" })
     try {
       const result = await lookUp(typed, asking.signal)
-      if (!asking.signal.aborted) setState(result)
+      if (asking.signal.aborted) return
+      setState(result)
+      // Only whether it worked, never the name: the reader is told nothing
+      // is sent to this site.
+      posthog.capture("chess_username_looked_up", { outcome: result.kind })
     } catch {
       // a newer search took over
     }
