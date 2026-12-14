@@ -667,7 +667,7 @@ Is it still there?
 ## Method and data
 
 - **Games.** Chess.com public data: my 2087 games up to 28 November 2026, and 4.65 million games played by 12000 randomly sampled players between July and September 2026.
-- **Time in games.** Minutes played per day, calculated from game start and end times, smoothed over roughly 10 days. Time spent on social media is my own estimate, not actual data.
+- **Time in games.** Minutes played per day, calculated from the recorded start and end times of my live games. Daily totals are smoothed using a Gaussian-weighted average (σ = 10 days). Time spent on social media is my own estimate, not measured data. (Instagram did not provide it. I did try, though.)
 - **Rapid and bullet.** July to September median ratings of 1388 players with at least 20 games in each.
 - **Pace in rapid.** My 267 games of 10 minutes from July to September, compared with 1252 players within 100 points of my median rapid rating, each with at least 20 such games. For each game lasting at least 10 moves, seconds used divided by moves played; then the median across games for each player.
 - **Usernames.** Names sorted into groups by 47 hand-checked rules; each group's ratings set against a typical opponent's, with 95% ranges from resampling. How lost games end: the sample's rapid losses, July to September; mine, rapid, July to 28 November (299).
