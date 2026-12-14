@@ -306,15 +306,13 @@ const ObservationNumbers = () => (
 // "Every 100 times": a square of 100 for each (saved, played on and lost, gave up), hers
 // beside players at her level, a queen down and a lone king (review and owner, 29 Nov)
 const L = E.ledger
+// Saved: of those who played on; gave up: of all cases. Whole numbers, as before
+// 14 Dec (owner: the old layout, the new numbers rounded).
 const ledgerStats = (cases, on, savedOfOn) => ({
-  on,
-  saved: Math.round(on * savedOfOn),
   savedDots: Math.round(100 * savedOfOn),
-  savedRate: (100 * savedOfOn).toFixed(1),
-  gaveRate: (100 * (cases - on) / cases).toFixed(1),
+  gave: cases ? Math.round((100 * (cases - on)) / cases) : 0,
 })
 const ledgerForReader = ({ cases, on, saved }) => ledgerStats(cases, on, on ? saved / on : 0)
-const ledgerCount = new Intl.NumberFormat("en-GB")
 
 // Every dot is one percentage point among games played on. The share that
 // gave up at once is shown separately, out of all qualifying games.
@@ -331,20 +329,13 @@ const Ledger = ({ sections, quiet }) => (
       <section key={s.name}>
         <h3>{s.name}</h3>
         {s.rows.map(r => (
-          <div key={r.label} className={c("ch-ledgerCell")} data-who={r.who} data-quiet={quiet && r.who !== "me" ? "true" : "false"} role="group" aria-label={`${s.name}, ${r.label}`}>
+          <div key={r.label} className={c("ch-ledgerCell")} data-who={r.who} data-quiet={quiet && r.who !== "me" ? "true" : "false"} role="group" aria-label={`${s.name}, ${r.label}: of those who played on, ${r.v.savedDots}% saved; ${r.v.gave}% gave up at once`}>
             <span className={c("ch-ledgerWho")}>{r.label}</span>
-            <span className={c("ch-ledgerScope")}>Among those who played on</span>
-            {r.v.on > 0 ? (
-              <>
-                <LedgerSquare v={r.v} />
-                <span className={c("ch-ledgerCount")}>
-                  <b>{r.v.savedRate}<small>%</small></b>
-                  <span>{ledgerCount.format(r.v.saved)} of {ledgerCount.format(r.v.on)} saved</span>
-                </span>
-              </>
-            ) : <span className={c("ch-ledgerCount")}>No games played on</span>}
-            <span className={c("ch-ledgerGave")}>
-              Gave up at once <b>{r.v.gaveRate}%</b> of all cases
+            <LedgerSquare v={r.v} />
+            {/* read as Q1's: the big number, its % smaller, its name in its colour; the other count smaller, grey */}
+            <span className={c("ch-ledgerCount")}>
+              <span data-tone="saved"><b>{r.v.savedDots}<small>%</small></b> saved</span>
+              <span><i>{r.v.gave}%</i> gave up</span>
             </span>
           </div>
         ))}
@@ -699,8 +690,9 @@ export const Wrong = () => {
         {/* (no buttons: the answer comes on the next scroll; 30 Nov, owner) */}
       </div>
     ),
-    // the hundred lone kings: one button, and they play out (30 Nov, owner)
-    kingPlay: kingSettled ? (narrow ? null : kingComparison) : (
+    // the hundred lone kings: one button, and they play out (30 Nov, owner);
+    // once played, the numbers show only with "More, actually." (14 Dec, owner)
+    kingPlay: kingSettled ? null : (
       <div className={c("ch-guess")}>
         <button type="button" disabled={kingAsked} onClick={() => setKingAsked(true)}>
           Let’s see

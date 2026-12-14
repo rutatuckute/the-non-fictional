@@ -304,8 +304,10 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   const withYou = Boolean(yourResign)
   const layout = React.useMemo(() => crowdLayout({ total: pace.peers.players, left, right, top: top + 22, bottom: crowdBottom, width: w, you: withYou }), [w, left, right, crowdBottom, withYou])
   const active = activeKind(guesses)
-  const targets = React.useMemo(() => stage ? Array.from({ length: pace.peers.players }, (_, i) => dotAt(layout, i, { stage, you: yourResign })) : null,
-    [layout, stage, yourResign])
+  const revealKey = GROUPS.map(g => (revealed[g.key] ? 1 : 0)).join("")
+  const targets = React.useMemo(() => stage ? Array.from({ length: pace.peers.players }, (_, i) => dotAt(layout, i, { stage, revealed, you: yourResign, active })) : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [layout, stage, revealKey, yourResign, active])
   const revealDate = mix(time(T.bulletFirst), END, smooth((at - 2.35) / 0.65))
   const rapid = T.rapid.filter(q => time(q[0]) <= revealDate).at(-1)
   const bullet = T.bullet.filter(q => time(q[0]) <= revealDate).at(-1)
@@ -330,7 +332,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   // the squares of lost games: a filled dot gave up (resigned or left), a ring played to the end (review, 29 Nov)
   const chips = stage === "mine" ? [["me", "Gave up"], ["ring", "Played to the end"]]
     : mode === "giveup" ? [["resignedKey", "Gave up"], ["ring", "Played to the end"]]
-    : mode === "names" ? [["scale", "1 account"]]
+    : mode === "names" ? []
     : mode === "endings" ? []
       : mode === "crowd" ? []
         : mode === "pace" ? [["me", "Me"], ["crowd", atYours ? "Players at your level" : "Players at my level"], ...(yourPace !== null ? [youChip] : [])]
@@ -340,7 +342,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
   const endsWords = key => { const n = endsOf(key, yourResign); return Object.keys(END_WORDS).map(end => `${n[end]} ${END_WORDS[end]}`).join(", ") }
   const label = mode === "giveup" ? `How 100 lost rapid games ended. Players whose names say they are bad: ${endsWords("bad")}. Everyone else: ${endsWords("everyone")}.${stage === "us" ? ` Me, ${MY_RESIGN.losses} losses scaled to 100: ${endsWords("me")}.${yourResign ? ` You, ${yourResign.losses} losses scaled to 100: ${endsWords("you")}.` : ""}` : ""}`
     : mode === "endings" ? `How a game of chess can end. The result: a win and a loss (1–0 or 0–1), or a draw (½–½). How it ends, when one player loses: ${ENDINGS.filter(e => e.group === "lose").map(e => `${e.name}: ${e.line}`).join(" ")} Nobody wins: ${ENDINGS.filter(e => e.group === "draw").map(e => `${e.name}: ${e.line}`).join(" ")}`
-    : mode === "names" ? `Median rapid ratings by username group for ${NAME_ACCOUNTS.toLocaleString("en-GB")} accounts. One dot per account. The dashed line marks the median for everyone else, ${TYPICAL}. Solid blue bars mark group medians. ${GROUPS.filter(g => revealed[g.key]).map(g => `${g.label}, ${g.ratings.length.toLocaleString("en-GB")} accounts, median ${g.median}.`).join(" ")}`
+    : mode === "names" ? `Median rapid ratings by username group for ${NAME_ACCOUNTS.toLocaleString("en-GB")} accounts. One dot per 10 accounts. The dashed line marks the median for everyone else, ${TYPICAL}. Solid blue bars mark group medians. ${GROUPS.filter(g => revealed[g.key]).map(g => `${g.label}, ${g.ratings.length.toLocaleString("en-GB")} accounts, median ${g.median}.`).join(" ")}`
       : mode === "crowd" ? "The pace chart's axis goes; its dots become a crowd of other players, some wearing usernames."
         : step >= 7 ? `My pace: 5 seconds per move. Typical peer: 7.7 seconds. Faster than 93% of a separate sample of peers.${yourPace !== null ? ` You, in green: ${yourPace} seconds.` : ""}${atYours ? ` Shown: ${level.seconds.length} players rated ${level.from}–${level.to}, typical ${level.median} seconds${yourShare !== null ? `; you are faster than ${yourShare}% of them` : ""}.` : ""}`
       : step >= 4 ? `Rapid rating is on the horizontal axis and bullet rating is on the vertical axis. ${step >= 5 ? "87% of sampled players are rated lower in fast chess." : ""} ${step === 6 ? "My gap is about typical at my level." : ""}`
@@ -361,7 +363,7 @@ export const RatingStory = ({ step, revealed = {}, guesses = {} }) => {
       <figcaption className={c("ch-ratingTitle")} style={chartStyle} aria-hidden={step < 2}>{title}<span className={c("ch-ratingSub")}>{subtitle}</span></figcaption>
       {/* the legend, and at its right the view switch (where a chart has one), close to the chart */}
       <div className={c("ch-ratingHeadRow")} style={chartStyle} inert={step < 2} aria-hidden={step < 2}>
-        <Chips chips={chips} extra={mode === "names" && <span className={c("ch-crowdMedianKey")}><i />Group median</span>} />
+        <Chips chips={chips} />
         <div className={c("ch-ratingExplore")} inert={!(step === 6 || (paceStep && level))} aria-hidden={!(step === 6 || (paceStep && level))} data-visible={step === 6 || Boolean(paceStep && level)}>
           <div role="group" aria-label={paceStep ? "Pace chart view" : "Rating chart view"} className={c("ch-ratingViews")}>
             <button type="button" aria-pressed={view !== "all" && view !== "yours"} onClick={e => chooseView("mine", e)}>My level</button>
