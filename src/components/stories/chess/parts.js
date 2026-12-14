@@ -82,6 +82,11 @@ export const stepLine = node =>
 // Narration cards stay in normal document flow on every screen.
 export const stepBox = node => node?.firstElementChild || node
 
+export const dotPath = (x, y, rx, ry = rx) => {
+  const n = value => value.toFixed(2)
+  return `M${n(x - rx)},${n(y)}a${n(rx)},${n(ry)} 0 1 0 ${n(rx * 2)},0a${n(rx)},${n(ry)} 0 1 0 ${n(-rx * 2)},0z`
+}
+
 // The steps of the pinned scene a graphic stands in, by number: for a graphic
 // that follows the scroll within a step (club.js) to find that step's card.
 export const PinSteps = React.createContext(null)

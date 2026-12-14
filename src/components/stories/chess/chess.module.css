@@ -1018,19 +1018,21 @@
   .ch-ratings svg text { font-size: 11px; }
   .ch-ratingViews button { padding-inline: 8px; }
   .ch-ratingHeadRow { padding-right: 0; }
+  .ch-sayGraphics:has(.ch-ratings[data-mode="names"]) { align-self: start; padding-top: 8px; }
+  .ch-ratings[data-mode="names"] .ch-ratingSub { display: none; }
+  .ch-ratings[data-mode="names"] .ch-ratingHeadRow { margin-block: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ch-ratingPeers use, .ch-paceCloud circle { transition: none; }
 }
 .ch-saySection { position: relative; z-index: 3; background: var(--void); }
-/* The names: the crowd of the pace chart, sorted by what usernames say (crowd.js). */
+/* The pace crowd, the username distributions, and the lost-game charts. */
 .ch-ratings[data-compact="true"] .ch-ratingTitle { margin-bottom: 6px; }
 .ch-paceCloud circle, .ch-crowdDot { transition: opacity 240ms ease; }
 .ch-paceCloud[data-crowd="true"] circle, .ch-crowdDot[data-settled="true"], .ch-crowdDot[data-tone] {
   transition: transform 1100ms var(--ch-ease), opacity 500ms ease, fill 500ms ease;
 }
 .ch-ratings circle[data-tone="quiet"] { fill: var(--them); }
-.ch-ratings circle[data-tone="plain"] { fill: var(--them); }
 /* lost games: the resigned ones lit in whose they are (players slate, me clay, you green), the rest dim */
 .ch-ratings circle[data-tone="resign"] { fill: var(--them); }
 .ch-ratings circle[data-tone="me"] { fill: var(--thread); }
@@ -1049,9 +1051,11 @@
 .ch-ratings .ch-crowdLabel { fill: var(--ink-2); }
 .ch-ratings .ch-crowdLabelLit { fill: var(--ink); }
 .ch-ratings .ch-crowdExample { fill: var(--ink-2); opacity: 0.8; }
-.ch-crowdMedian { transition: opacity 600ms ease 500ms; }
+.ch-crowdAccounts { fill: var(--ink-2); }
+.ch-crowdMedian { transition: opacity 300ms ease; }
 .ch-crowdMedian line { stroke: var(--them); stroke-width: 2; }
-.ch-crowdShift { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.6; }
+.ch-crowdMedianKey { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; color: var(--ink-2); font: 400 11px / 1 var(--font-mono); white-space: nowrap; }
+.ch-crowdMedianKey i { width: 2px; height: 11px; background: var(--them); }
 .ch-crowdMe { stroke: var(--thread); stroke-width: 1.5; }
 .ch-crowdYou { stroke: var(--form-data); stroke-width: 1.5; }
 .ch-paceYouLine { stroke: var(--form-data); stroke-width: 1.5; }
@@ -1106,7 +1110,7 @@
   .ch-nameMore { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ch-paceCloud circle, .ch-crowdDot, .ch-crowdFade, .ch-crowdMarks > g, .ch-crowdTag, .ch-ratingMe, .ch-nameVerdict { transition: none !important; }
+  .ch-paceCloud circle, .ch-crowdDot, .ch-crowdFade, .ch-crowdMarks > g, .ch-crowdTag, .ch-crowdMedian, .ch-ratingMe, .ch-nameVerdict { transition: none !important; }
 }
 .ch-rows { display: grid; gap: 9px; }
 .ch-rows div { display: flex; height: 22px; }
