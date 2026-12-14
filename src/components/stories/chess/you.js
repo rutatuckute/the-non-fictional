@@ -264,7 +264,7 @@ export const YouOnChessCom = ({ where }) => {
           </button>
         </div>
         <p id={`${id}-note`} className={c("ch-youNote")} hidden={!told}>
-          Read from Chess.com’s public data, in your browser. Nothing is sent to this site or saved: it’s gone when you close the page. Any public username works. It reads your rapid games of the last 12 months (up to 1000: a few megabytes) to count your lost queens and your dimensions later.
+          Your latest rapid and bullet ratings and up to 1000 rapid games from the past 12 months are used to analyse your play throughout the story. Some results require a minimum number of games. All chess data is retrieved directly from Chess.com and processed in your browser. Nothing is sent to this site or stored. Close the page, and it's gone.
         </p>
       </form>
     </section>

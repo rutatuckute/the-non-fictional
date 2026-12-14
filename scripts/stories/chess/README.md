@@ -338,14 +338,16 @@ opponent's arm from the far side.
   `--asked` says how many have appeared. Both numbers are written on the chart
   by the scene it stands in (`wooden.js`).
 
-- `src/components/stories/chess/say.json`: the numbers of the first question,
-  made by `chess-story/analysis/export_say.py` (from `names_vs_rating.py`).
+- `src/components/stories/chess/say.json`: the numbers of the first question.
+  The fast-chess and game-ending figures come from `chess-story/analysis/export_say.py`.
   The author's bullet rating against her rapid, July to September 2026, and the
   same gap for the 242 sampled players at her rapid level (gaps only, rounded,
-  shuffled). Then usernames sorted by what they say about their owner's chess,
-  against the ratings of the opponents you meet: each opponent counted once per
-  game against the sample, at the rating shown beside their name then. The
-  examples are patterns, never anyone's username.
+  shuffled). For the username chart, `chess-story/analysis/names_vs_rating.py`
+  classifies the accounts in `list_b.parquet`. Each group's `ratings` array
+  contains one median rapid rating per account, sorted with no account identifiers.
+  Group medians and the comparison median use these account-level ratings with
+  equal weight. The 95% ranges use 2,000 resamples of the accounts in each group.
+  The examples are username patterns.
 
 ## State of the build
 

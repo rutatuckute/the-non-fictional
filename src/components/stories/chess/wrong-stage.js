@@ -149,6 +149,7 @@ const Head = ({ head, num, cap }) => (
     <div className={c("ch-ratingChips")} aria-hidden="true">
       {(head?.chips || []).filter(([tone]) => tone !== "scale").map(HeadChip)}
     </div>
+    {head?.summary}
     {head?.noNum ? null : (
       <p className={c("ch-stageNum")} data-tone={num?.tone} data-on={num ? "true" : "false"} aria-live="polite">
         {num ? (

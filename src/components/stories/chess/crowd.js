@@ -2,29 +2,24 @@
 
 import * as React from "react"
 
-import { c } from "./parts"
+import { c, dotPath } from "./parts"
 import { EndingMark, EndingsMap } from "./endings"
 import say from "./say.json"
 
-// After the pace chart, its 1,252 dots stay on stage. They first lose their
-// axis and become a crowd of other players, then four rows of them sort out by
-// what their usernames say (a guessing game: each row waits as a pile on the
-// typical opponent's line until the reader says lower or higher), then the
-// lost games: a hundred for those who say they are bad, a hundred for everyone
-// else, and last, hers and the reader's.
-// The dots of the pace chart are not the people of the username rows: the
-// axis goes first, so a dot means nothing in particular before it means
-// something new. Rows are drawn at one dot for ten players.
+// After the pace chart, its dots gather into a crowd wearing example usernames.
+// The quiz reveals four distributions from the username sample, one dot per
+// account. The pace dots return for the separate lost-games charts.
 
 export const NAMES = say.names
 export const GROUPS = NAMES.groups
 export const TYPICAL = NAMES.typical
 export const MY_RAPID = say.fast.rapid
 export const MY_RESIGN = NAMES.me
-export const RATING_MAX = 2500
+const RATING_MAX = Math.ceil(Math.max(...GROUPS.map(g => g.ratings.at(-1))) / 500) * 500
+export const NAME_ACCOUNTS = GROUPS.reduce((total, g) => total + g.ratings.length, 0)
 
 // Every kind is clearly lower or clearly higher than a typical opponent.
-export const truth = g => (g.high < 0.5 ? "lower" : "higher")
+export const truth = g => (g.median < TYPICAL ? "lower" : "higher")
 
 // From the steps of the "what we say" scene (scenes.js) to what the crowd shows:
 // step 9 the crowd, 10 the guesses (one kind at a time, answered beside the chart),
@@ -50,17 +45,8 @@ const random = seed => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 }
-const between = (spread, p) => {
-  const at = p * (spread.length - 1), i = Math.floor(at)
-  return i >= spread.length - 1 ? spread.at(-1) : spread[i] + (spread[i + 1] - spread[i]) * (at - i)
-}
-// n evenly spaced values with the group's shape: nobody's rating, the group's spread.
-const sample = (spread, n) => Array.from({ length: n }, (_, i) => between(spread, (i + 0.5) / n))
-
-// Which pace dot goes where: a fixed shuffle, so each row is drawn from the
-// whole swarm and the sorting reads as a crowd pulling apart. The dots no row
-// takes wait, unseen, for the lost games.
-export const assignRows = total => {
+// Fixed pools give the crowd's example names and the lost-game dots stable positions.
+const assignRows = total => {
   const order = Array.from({ length: total }, (_, i) => i)
   const next = random(2026)
   for (let i = total - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
@@ -74,25 +60,46 @@ export const assignRows = total => {
   return { rows, spare: order.slice(at) }
 }
 
-// A beeswarm in a band: x is the value, y only keeps dots apart.
-const pack = (xs, radius, top, bottom) => {
-  const d = radius * 2 + 0.4, centre = (top + bottom) / 2
-  const placed = []
-  const out = new Array(xs.length)
-  xs.map((x, i) => ({ x, i })).sort((a, b) => a.x - b.x).forEach(({ x, i }) => {
-    const near = []
-    for (let k = placed.length - 1; k >= 0 && x - placed[k].x < d; k--) near.push(placed[k])
-    let offset = 0
-    for (let k = 0; k < 400; k++) {
-      offset = k === 0 ? 0 : Math.ceil(k / 2) * d * (k % 2 ? 1 : -1)
-      if (near.every(q => (x - q.x) ** 2 + (centre + offset - q.y) ** 2 >= d * d - 0.01)) break
-    }
-    const q = { x, y: centre + offset }
-    placed.push(q); out[i] = q
+// Ratings arrive sorted. Use the first lane with horizontal clearance, so a
+// dot can move vertically without ever shifting away from its account's rating.
+const stack = (xs, gap, height) => {
+  const capacity = Math.floor(height / gap)
+  const laneEnds = []
+  const lanes = []
+  for (const x of xs) {
+    let lane = 0
+    while (lane < laneEnds.length && x - laneEnds[lane] < gap) lane++
+    if (lane >= capacity) return null
+    laneEnds[lane] = x
+    lanes.push(lane)
+  }
+  return { lanes, count: laneEnds.length }
+}
+
+const accountPaths = (bands, rx) => {
+  const rows = bands.map(b => ({
+    xs: b.group.ratings.map(rx),
+    height: b.bandBottom - b.bandTop,
+    center: (b.bandTop + b.bandBottom) / 2,
+  }))
+  // Choose one dot size across all groups, even if the densest row needs
+  // smaller dots on a short or narrow screen.
+  let low = Math.min(...rows.map(row => row.height / row.xs.length)) / 2
+  let high = 3.3
+  for (let i = 0; i < 9; i++) {
+    const gap = (low + high) / 2
+    if (rows.every(row => stack(row.xs, gap, row.height))) low = gap
+    else high = gap
+  }
+  return rows.map(({ xs, height, center }) => {
+    const { lanes, count } = stack(xs, low, height)
+    return xs.map((x, i) => {
+      const lane = lanes[i]
+      const offset = Math.ceil(lane / 2) * (lane % 2 ? 1 : -1)
+      const y = center + (offset - (count % 2 === 0 ? 0.5 : 0)) * low
+      return dotPath(x, y, low * 0.42)
+    }).join("")
   })
-  const extent = Math.max(1, ...out.map(q => Math.abs(q.y - centre)))
-  const squeeze = Math.min(1, ((bottom - top) / 2 - radius) / extent)
-  return out.map(q => ({ x: q.x, y: centre + (q.y - centre) * squeeze }))
 }
 
 // The hundred lost games of a group as a square of ten by ten (owner's reference,
@@ -176,8 +183,7 @@ const cellAt = (g, i) => ({ x: g.x + (i % 10) * g.cell + g.cell / 2, y: g.y + Ma
 export const crowdLayout = ({ total, left, right, top, bottom, width, you }) => {
   const { rows, spare } = assignRows(total)
   const narrow = width < 560
-  const radius = width < 400 ? 1 : 1.6
-  const rx = v => left + (Math.min(RATING_MAX, Math.max(0, v)) / RATING_MAX) * (right - left)
+  const rx = v => left + (v / RATING_MAX) * (right - left)
   const typicalX = rx(TYPICAL)
 
   // the crowd: a loose oval, no axis
@@ -189,26 +195,16 @@ export const crowdLayout = ({ total, left, right, top, bottom, width, you }) => 
     return { x: cx + Math.cos(a) * r * ax, y: cy + Math.sin(a) * r * ay }
   })
 
-  // the rows: a name above, the dots under it; no taller than they need to be
-  const rowH = Math.min((bottom - top) / rows.length, narrow ? 96 : 108)
-  const rowsBottom = top + rowH * rows.length
-  const shown = new Array(total), waiting = new Array(total), rowOf = new Array(total)
-  const bands = rows.map((row, k) => {
-    const rowTop = top + k * rowH
-    const bandTop = rowTop + Math.min(38, rowH * 0.34), bandBottom = rowTop + rowH - 10
-    const values = sample(row.group.spread, row.indices.length)
-    const spots = pack(values.map(rx), radius, bandTop, bandBottom)
-    // before the guess: a tight pile on the typical opponent's line, saying nothing yet
-    const d = radius * 2 + 0.9
-    const perColumn = Math.max(1, Math.floor((bandBottom - bandTop) / d))
-    const columns = Math.ceil(row.indices.length / perColumn)
-    const pileLeft = typicalX - (columns * d) / 2
-    row.indices.forEach((index, i) => {
-      shown[index] = spots[i]
-      waiting[index] = { x: pileLeft + Math.floor(i / perColumn) * d + radius, y: bandTop + (i % perColumn) * d + radius }
-      rowOf[index] = row.key
-    })
-    return { key: row.key, group: row.group, top: rowTop, bandTop, bandBottom, pileLeft, pileRight: pileLeft + columns * d }
+  const namesTop = 28
+  const namesHeight = bottom - namesTop
+  const captionSpace = width < 400 ? Math.min(28, namesHeight * 0.1) : 0
+  const rowH = Math.min((namesHeight - captionSpace) / GROUPS.length, narrow ? 96 : 108)
+  const rowsBottom = namesTop + rowH * GROUPS.length
+  const bands = GROUPS.map((group, i) => {
+    const rowTop = namesTop + i * rowH
+    const bandTop = rowTop + Math.min(27, rowH * 0.4)
+    const bandBottom = rowTop + rowH - Math.min(8, rowH * 0.12)
+    return { group, bandTop, bandBottom }
   })
 
   // the lost games: two squares, then (with hers, and the reader's) three or four
@@ -236,7 +232,7 @@ export const crowdLayout = ({ total, left, right, top, bottom, width, you }) => 
   })
 
   const mine = mineAlone({ left, right, top, bottom, narrow })
-  return { rows, bands, crowd, shown, waiting, rowOf, lostAt, lost, lostFirst, mine, mineSet: { me: mine }, tags, rx, radius, typicalX, narrow, rowsBottom }
+  return { bands, crowd, lostAt, lost, lostFirst, mine, mineSet: { me: mine }, tags, rx, typicalX, narrow, rowsBottom }
 }
 
 // How a group's lost games ended (shares or counts, by ending).
@@ -265,11 +261,9 @@ export const endsOf = (key, you) => {
 }
 
 // Where one dot is, and how it looks, at a stage.
-export const dotAt = (layout, index, { stage, revealed, you, active }) => {
+export const dotAt = (layout, index, { stage, you }) => {
   if (!layout || !stage) return null
   if (stage === "crowd") return { ...layout.crowd[index], opacity: 0.55, tone: "quiet" }
-  // while the endings are told, the dots wait, unseen, where the rows left them
-  if (stage === "endings" || stage === "focus") return { ...(layout.rowOf[index] ? layout.shown[index] : layout.crowd[index]), opacity: 0, tone: "quiet" }
   const lost = layout.lostAt[index]
   if (stage === "mine") {
     // only mine stay, alone and larger; everyone else's go where they were
@@ -279,7 +273,7 @@ export const dotAt = (layout, index, { stage, revealed, you, active }) => {
     }
     const square = lost && layout.lost[lost.key]
     if (square) return { ...cellAt(square, lost.i), opacity: 0, tone: "kept", r: square.cell * 0.36 }
-    return { ...(layout.rowOf[index] ? layout.shown[index] : layout.crowd[index]), opacity: 0, tone: "quiet" }
+    return { ...layout.crowd[index], opacity: 0, tone: "quiet" }
   }
   if (LOST_STAGES.includes(stage)) {
     const set = stage === "us" ? layout.lost : layout.lostFirst
@@ -288,19 +282,14 @@ export const dotAt = (layout, index, { stage, revealed, you, active }) => {
     if (!shown) {
       // hers and the reader's wait, unseen, at the middle of their square-to-be
       if (square) return { x: square.x + square.square / 2, y: square.y + square.square / 2, opacity: 0, tone: "kept", r: 0.5 }
-      const at = layout.rowOf[index] ? layout.shown[index] : layout.crowd[index]
-      return { ...at, opacity: 0, tone: "quiet" }
+      return { ...layout.crowd[index], opacity: 0, tone: "quiet" }
     }
     // gave up filled, in whose colour; played to the end a ring
     const lit = lost.i < resignedOf(lost.key, you)
     const tone = !lit ? "kept" : lost.key === "me" ? "me" : lost.key === "you" ? "you" : "resign"
     return { ...cellAt(square, lost.i), opacity: 1, tone, r: square.cell * 0.36 }
   }
-  const key = layout.rowOf[index]
-  if (!key) return { ...layout.crowd[index], opacity: 0, tone: "quiet" }
-  // the kind asked about now waits lit; the others wait dim
-  if (!revealed[key]) return { ...layout.waiting[index], opacity: stage === "rows" && key !== active ? 0.16 : 0.5, tone: "quiet" }
-  return { ...layout.shown[index], opacity: 0.9, tone: "plain" }
+  return { ...layout.crowd[index], opacity: 0, tone: "quiet" }
 }
 
 // A chart's scale, as everywhere: a dot, "=", a number (owner, 29 Nov).
@@ -314,11 +303,12 @@ const ScaleMark = ({ x, y, text }) => (
 // The words and lines drawn over the dots: the tags, the rows, the typical
 // line, me and the reader, the endings, and the squares of lost games.
 export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, top, bottom }) => {
+  const rowsOn = ROW_STAGES.includes(stage)
+  const paths = React.useMemo(() => rowsOn && layout ? accountPaths(layout.bands, layout.rx) : [], [layout, rowsOn])
   if (!layout) return null
   const { rx, bands, tags, typicalX, narrow, rowsBottom } = layout
   const on = yes => ({ style: { opacity: yes ? 1 : 0 }, "aria-hidden": "true" })
-  const rowsOn = ROW_STAGES.includes(stage)
-  const ticks = [0, 1000, 2000]
+  const ticks = Array.from({ length: Math.floor(RATING_MAX / 1000) + 1 }, (_, i) => i * 1000)
   // whose square
   const LABEL = { bad: "Usernames that say they’re bad", everyone: "Everyone else", me: "Me", you: "You" }
   return (
@@ -341,29 +331,24 @@ export const CrowdMarks = ({ layout, stage, revealed, you, active, left, right, 
         {/* the axis says higher or lower: a rating, not a judgement (owner, 28 Nov) */}
         <text x={right} y={rowsBottom + 38} textAnchor="end">Higher rating →</text>
         {narrow ? null : <text x={left} y={rowsBottom + 38} className={c("ch-crowdAxisLow")}>← Lower rating</text>}
-        {/* the scale of the rows, under the chart (owner, 29 Nov) */}
-        <ScaleMark x={left} y={rowsBottom + 62} text="10 players" />
         <line className={c("ch-ratingGrid")} x1={left} x2={right} y1={rowsBottom} y2={rowsBottom} />
-        {bands.map(b => <line key={b.key} className={c("ch-crowdTypical")} x1={typicalX} x2={typicalX} y1={b.bandTop - 6} y2={b.bandBottom + 6} />)}
-        <text x={typicalX} y={top - 26} textAnchor="middle">Typical opponent ↓</text>
-        {bands.map(b => {
+        {bands.map(b => <line key={b.group.key} className={c("ch-crowdTypical")} x1={typicalX} x2={typicalX} y1={b.bandTop - 3} y2={b.bandBottom + 3} />)}
+        <text x={Math.max(left + 86, typicalX)} y={15} textAnchor="middle">Median for everyone else · {TYPICAL}</text>
+        {bands.map((b, i) => {
           const g = b.group
           const open = revealed[g.key]
           const median = rx(g.median)
-          const middle = (b.bandTop + b.bandBottom) / 2
           // the row asked about now is lit; rows still waiting are quiet; open rows read as data
           const state = open ? "open" : stage === "rows" && g.key === active ? "asked" : "waiting"
           return (
             <g key={b.key} className={c("ch-crowdRow")} data-open={open ? "true" : "false"} data-state={state}>
-              <text x={left} y={b.top + 20} className={c("ch-crowdLabelLit", "ch-crowdRowName")}>
+              <text x={left} y={b.bandTop - 5} className={c("ch-crowdLabelLit", "ch-crowdRowName")}>
                 {g.label}<tspan className={c("ch-crowdExample")}>{narrow ? "" : `   ${g.examples.slice(0, 3).join(" · ")}`}</tspan>
               </text>
               <g className={c("ch-crowdMedian")} style={{ opacity: open ? 1 : 0 }}>
+                {paths[i] && <path className={c("ch-crowdAccounts")} d={paths[i]} data-account-count={g.ratings.length} />}
                 <line x1={median} x2={median} y1={b.bandTop - 4} y2={b.bandBottom + 2} />
-                {/* from the typical line to the row's middle: lower or higher, at a glance */}
-                <path className={c("ch-crowdShift")} d={`M${typicalX} ${middle} H${median}`} />
               </g>
-              {/* (no "N rating points below typical" on the rows: owner, 28 Nov; the shift line shows it) */}
             </g>
           )
         })}

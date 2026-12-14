@@ -139,7 +139,11 @@ const OB = { cell: 34, numX: 384 }
 const OG = E.opponentsGave
 const obXY = i => [(i % 10 + 0.5) * OB.cell, (Math.floor(i / 10) + 0.5) * OB.cell]
 // the choice: resign at the left, play on at the right, a row per outcome
-const CH = { resX: 20, playX: 330, rows: { won: 110, drew: 200, lost: 290 }, cell: 25 }
+const CH = { resX: 20, playX: 330, rows: { won: 110, drew: 200, lost: 290 }, cell: 22, dot: 17 }
+const choicePosition = (left, kind, i) => ({
+  x: left + (i % 10 + 0.5) * CH.cell,
+  y: CH.rows[kind] + Math.floor(i / 10) * CH.cell + (kind === "lost" ? 2 : 0),
+})
 const choiceOf = b => (b.end === "lost" ? "lost" : b.end === "won" ? "won" : "drew")
 // the clock: two hundreds side by side, their clock under a minute or more time left
 const CL = { at: [[40, 92], [330, 92]], cell: 24, names: ["Their clock: under 1 minute", "Their clock: more time left"] }
@@ -149,7 +153,7 @@ const CHOICE_PLACE = (() => {
   return engineBoards().map(b => {
     const kind = choiceOf(b)
     const j = seen[kind]++
-    return { kind, j, x: CH.playX + (j % 10 + 0.5) * CH.cell, y: CH.rows[kind] + Math.floor(j / 10) * CH.cell + (kind === "lost" ? 2 : 0) }
+    return { kind, j, ...choicePosition(CH.playX, kind, j) }
   })
 })()
 // The reader's level (owner, 29 Nov: "My level / Your level"): every band's numbers,
@@ -172,7 +176,7 @@ const placesFor = (won, drew) =>
   Array.from({ length: 100 }, (_, i) => {
     const kind = i < won ? "won" : i < won + drew ? "drew" : "lost"
     const j = kind === "won" ? i : kind === "drew" ? i - won : i - won - drew
-    return { kind, j, x: CH.playX + (j % 10 + 0.5) * CH.cell, y: CH.rows[kind] + Math.floor(j / 10) * CH.cell + (kind === "lost" ? 2 : 0) }
+    return { kind, j, ...choicePosition(CH.playX, kind, j) }
   })
 // the queen's hundred, those not lost first
 const QUEEN = (() => {
@@ -240,9 +244,11 @@ const ChoiceLabelsDrawn = ({ minutes }) => (
     <T x={CH.resX} y={CH.rows.lost - 22}>every game: −8</T>
     {/* (the line her words point to: everything above it is a chance) */}
     <line x1={CH.resX} x2={590} y1={CH.rows.lost - 42} y2={CH.rows.lost - 42} className={c("ch-stageLine")} />
-    {Array.from({ length: 100 }, (_, i) => (
-      <rect key={i} x={CH.resX + (i % 10) * 22 + 3} y={CH.rows.lost - 9 + Math.floor(i / 10) * 22 + 3} width={16} height={16} rx={8} className={c("ch-stageDot")} data-kind="ring" vectorEffect="non-scaling-stroke" />
-    ))}
+    {Array.from({ length: 100 }, (_, i) => {
+      const { x, y } = choicePosition(CH.resX, "lost", i)
+      // The 1-unit stroke brings the ring to the same diameter as the filled dot.
+      return <circle key={i} cx={x} cy={y} r={(CH.dot - 1) / 2} className={c("ch-stageDot")} data-kind="ring" />
+    })}
   </>
 )
 // the clock: a hundred for each of the other player's clocks, the saved lit
@@ -421,6 +427,7 @@ export const Wrong = () => {
   // (the reader's numbers drawn only when their band is not hers: hers are drawn from her games)
   const yoursData = atYours && yourBand !== MY_BAND
   const LVL = React.useMemo(() => levelOf(atYours ? yourBand : MY_BAND), [atYours, yourBand])
+  const kingSaved = yoursData ? LVL.king.saved : KING_SAVED
   // the reader's own step, once they have chosen at move 9 or their games were read
   const yours = Boolean(decision.queen || you?.cases)
   const NAMES = React.useMemo(() => namesOf(yours), [yours])
@@ -508,6 +515,18 @@ export const Wrong = () => {
       </button>
     </div>
   ) : null
+  const kingComparison = React.useMemo(() => (
+    <div className={c("ch-guessVs")} role="group" aria-label="Games saved by playing on" aria-live="polite">
+      <span data-tone="ink">
+        <small>Queen down</small>
+        <b>{LVL.lit}%</b>
+      </span>
+      <span data-tone="them">
+        <small>Lone king</small>
+        <b>{kingSaved}%</b>
+      </span>
+    </div>
+  ), [LVL.lit, kingSaved])
   const texts = {
     // (its first line opens the question under its name, opening.js; the rest is here)
     // (YourQueens draws nothing: it counts the reader's lost queens once their games are read)
@@ -674,7 +693,7 @@ export const Wrong = () => {
       </div>
     ),
     // the hundred lone kings: one button, and they play out (30 Nov, owner)
-    kingPlay: (
+    kingPlay: kingSettled ? (narrow ? null : kingComparison) : (
       <div className={c("ch-guess")}>
         <button type="button" disabled={kingAsked} onClick={() => setKingAsked(true)}>
           Let’s see
@@ -682,10 +701,11 @@ export const Wrong = () => {
       </div>
     ),
     kingCrowd: (
-      <>
+      <div className={c("ch-afterPlay")} data-on={kingSettled ? "true" : "false"} aria-hidden={!kingSettled || undefined}>
+        {kingSettled && !narrow && kingComparison}
         <Text name="wrong-king-crowd" look="lead" />
         {levelSwitch}
-      </>
+      </div>
     ),
     you: <Text name="wrong-you" look="lead" />,
   }
@@ -694,7 +714,9 @@ export const Wrong = () => {
   const scene = React.useMemo(() => {
     // (the steps before the game is played show the board as it stood; "played" plays it)
     // (the answer's dots wait until the lone kings have played out: till then, their boards)
-    const kind = name === "kingCrowd" && !kingSettled ? "kingPlay" : { opponents: "observation", outcome: "decide", engine: "decide", played: "outcome", taleb: "choice", kingAsk: "kingEnd" }[name] || name
+    const kind = name === "kingPlay" || name === "kingCrowd"
+      ? (kingSettled ? "kingCrowd" : "kingPlay")
+      : { opponents: "observation", outcome: "decide", engine: "decide", played: "outcome", taleb: "choice", kingAsk: "kingEnd" }[name] || name
     const { boards, rank, lit } = QUEEN
     const chose = decision.queen ? [["you", decision.queen === "Resign" ? "You: resign" : "You: play on"]] : []
     const hidden = () => ({ x: VIEW / 2, y: 240, s: 4, o: 0 })
@@ -758,7 +780,7 @@ export const Wrong = () => {
         // the hundred lone kings at her level, as the queen's: each board when only the king
         // was left, played out to its last position; saved lit, lost dimmed (30 Nov, owner)
         // (once they have played out, they fold into the answer's dots: on to "kingCrowd")
-        case "kingPlay": if (!kingSettled) {
+        case "kingPlay": {
           const K = KING_HUNDRED.boards
           return {
             head: { title: title("Players at my level", "crowd", "lone king"), chips: [["board", "Saved"], ["boardDim", "Lost"]], noNum: true },
@@ -775,18 +797,16 @@ export const Wrong = () => {
             notes: [{ key: "king-play", at: [0, VIEW + 6], children: <p className={c("ch-stageFine")}>Each board is a real game, when only the king was left.</p> }],
           }
         }
-        // falls through
         case "kingCrowd":
           return {
             head: {
               title: title(`Players at ${lvlWho}`, "crowd", "lone king"),
-              chips: [["ivory", "Saved"], ["lost", "Lost"], ["ghost", `${LVL.lit}%, a queen down`], ...(decision.king ? [["you", `You: ${decision.king.toLowerCase()}`]] : []), ["scale", "1%"]],
+              chips: [["crowd", "Saved"], ["lost", "Lost"], ["ghost", "Queen-down saves"], ...(decision.king ? [["you", `You: ${decision.king.toLowerCase()}`]] : []), ["scale", "1%"]],
+              noNum: true,
+              summary: narrow ? kingComparison : undefined,
             },
-            // its share said large, as the other charts (owner, 30 Nov)
-            num: { n: `${yoursData ? LVL.king.saved : KING_SAVED}%`, unit: "", tone: "crowd" },
-            cap: "saved with a lone king, by playing on",
-            label: `Players at ${lvlWho}, lone king, played on`,
-            box: [0, 0, VIEW, VIEW + 30],
+            label: `Players at ${lvlWho} who played on: ${kingSaved}% saved with a lone king and ${LVL.lit}% saved a queen down.`,
+            box: [0, 0, VIEW, VIEW + 70],
             scaleAt: VIEW,
             most: Q1_CELL / CELL,
             atoms: i => {
@@ -798,7 +818,7 @@ export const Wrong = () => {
                 return { x, y, s: CELL * Q1_DOT, role: b.saved ? "crowd" : "lost", b: 0, bs: 32, fen: b.final, flip: b.flip, delay: KING_HUNDRED.rank[i] * 4 }
               }
               const [x, y] = G(i)
-              return { x, y, s: CELL * Q1_DOT, role: i < LVL.king.saved ? "crowd" : "lost", delay: i * 4 }
+              return { x, y, s: CELL * Q1_DOT, role: i < kingSaved ? "crowd" : "lost", delay: i * 4 }
             },
           }
         case "guess": {
@@ -872,7 +892,7 @@ export const Wrong = () => {
             atoms: i => {
               if (i >= 100) return null
               const p = (yoursData ? placesFor(LVL.won, LVL.drew) : CHOICE_PLACE)[i]
-              return { x: p.x, y: p.y, s: 17, role: p.kind === "lost" ? "lost" : "crowd", delay: p.j * 6 }
+              return { x: p.x, y: p.y, s: CH.dot, role: p.kind === "lost" ? "lost" : "crowd", delay: p.j * 6 }
             },
           }
         // the same players, by the other player's clock (players at her level only, owner 29 Nov)
@@ -955,7 +975,7 @@ export const Wrong = () => {
       </>
     )
     return out
-  }, [name, decision, queenAt, kingAt, guess, guessed, asked, revealed, settled, kingRevealed, kingSettled, you, atYours, yoursData, LVL, yourBand])
+  }, [name, decision, queenAt, kingAt, guess, guessed, asked, revealed, settled, kingRevealed, kingSettled, kingSaved, kingComparison, narrow, you, atYours, yoursData, LVL, yourBand])
 
   return (
     <Pinned
