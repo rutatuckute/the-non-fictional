@@ -35,9 +35,10 @@ export const ThreadBridge = React.forwardRef(function ThreadBridge({ narrow }, r
       // there is nothing to draw: the canvas is left empty and the phone's two
       // paths as they are, once, without reading the page in every frame.
       const idle = !share && !joined && !progress
-      if (idle && cached.current?.frame === "idle") return
-
       const key = `${narrow ? "mobile" : "desktop"}:${width}x${height}`
+      // The hidden desktop canvas can still hold pixels from before a resize.
+      if (idle && cached.current?.key === key && cached.current.frame === "idle") return
+
       if (cached.current?.key !== key) {
         const ratio = Math.min(2, window.devicePixelRatio || 1)
         if (!narrow) {
