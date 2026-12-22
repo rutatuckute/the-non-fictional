@@ -32,7 +32,7 @@ export type Block =
       closing: string
     }
 
-export const PAGE_STORIES = ['chess']
+export const PAGE_STORIES = ['chess', 'unbothered']
 
 const STORY = /<!--story:([\w-]+)-->([\s\S]*?)<!--\/story-->/g
 const FIGURE = /<!--figure:([\w-]+)-->/g

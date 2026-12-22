@@ -12,6 +12,7 @@ const STORIES = {
   "sarajevo-walk": dynamic(() => import("./sarajevo/SarajevoWalk")),
   "lithuania-timeline": dynamic(() => import("./lithuania/LithuaniaTimeline")),
   chess: dynamic(() => import("./chess/ChessStory")),
+  unbothered: dynamic(() => import("./unbothered/UnbotheredReflection")),
 }
 
 const FIGURES = {
