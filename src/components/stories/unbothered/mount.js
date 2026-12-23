@@ -202,9 +202,12 @@ export function mountUnbothered(root, assets) {
   const caseScale = () => small ? Math.min(W_ / 700, H_ / 1150) : Math.min(W_ / 1900, H_ / 1080) * .98
   function measure() {
     W_ = cv.clientWidth; H_ = cv.clientHeight; small = innerWidth <= 900; dpr = Math.min(devicePixelRatio || 1, small ? 2 : 1.75); cv.width = W_ * dpr; cv.height = H_ * dpr; painted = ""
-    G = small ? { x: W_ * .5, y: H_ * .29, w: W_ * .92, h: H_ * .47, line: H_ * .75 } : { x: W_ * .665, y: H_ * .5, w: W_ * .56, h: H_ * .84, line: H_ * .5 }
+    G = small ? { x: W_ * .5, y: H_ * .29, w: W_ * .92 * .85, h: H_ * .47 * .85, line: H_ * .75 } : { x: W_ * .665, y: H_ * .5, w: W_ * .56 * .8, h: H_ * .84 * .8, line: H_ * .5 }
     if (mode === 'poem') { const e = spots().find(e => e.dataset.d === 'case'); if (!e) return; const b = e.getBoundingClientRect(), o = story.getBoundingClientRect(), k = b.height / 540; Object.assign(caseBtn.style, { left: b.left - o.left + b.width / 2 - 230 * k + 'px', top: b.top - o.top + b.height * .4 + 'px', width: 460 * k + 'px', height: b.height * .6 + 'px' }); return }
     const top = story.getBoundingClientRect().top + scrollY
+    // The handwritten ending is set as a stanza: at the poem's left edge, its lines the poem's height.
+    const lp = stanzas[1].firstElementChild, lr = lp.getBoundingClientRect(), lh = parseFloat(getComputedStyle(lp).lineHeight)
+    G.left = lr.left - cv.getBoundingClientRect().left; G.lh = lh > 0 ? lh : parseFloat(getComputedStyle(lp).fontSize) * 1.42
     G.mid = stanzas.map(s => { const a = s.firstElementChild.getBoundingClientRect(), b = s.lastElementChild.getBoundingClientRect(); return (a.top + b.bottom) / 2 + scrollY - top })
     const c = anchor.getBoundingClientRect(); G.cx = c.left - cv.getBoundingClientRect().left; G.cy = c.top + scrollY - top
     const m = G.mid.map(y => y - G.line), end = story.offsetHeight - H_
@@ -215,15 +218,18 @@ export function mountUnbothered(root, assets) {
     Object.assign(caseBtn.style, { left: G.x - 230 * k + 'px', top: G.mid[1] + G.caseDY - 280 * k + 'px', width: 460 * k + 'px', height: 440 * k + 'px' })
   }
 
-  function write(x, y, s, p) { // her handwriting, stroke by stroke
+  // Her handwriting, stroke by stroke, left-aligned like the poem: x is the left edge.
+  // 75 units is one line of the poem, so s = line height / 75 sets it the poem's size.
+  function write(x, y, s, p) {
     const span = [[0, .52], [.54, .74], [.76, 1]], wide = [886, 325, 471]
-    g.save(); g.translate(x, y); g.scale(s, s); g.translate(-443, 0); g.lineWidth = 5.4; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = ink
+    g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 5.4; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = ink
     for (const o of scriptWords) {
       const [a, b] = span[o.row], e = wide[o.row] * clamp((p - a) / (b - a)) - o.x; if (e <= 0) continue
-      g.save(); g.translate((886 - wide[o.row]) / 2 + o.x, [0, 84, 151][o.row]); if (e < o.w) { g.beginPath(); g.rect(-6, -9, e + 6, 76); g.clip() } g.stroke(o.path); g.restore()
+      g.save(); g.translate(o.x, [0, 84, 151][o.row]); if (e < o.w) { g.beginPath(); g.rect(-6, -9, e + 6, 76); g.clip() } g.stroke(o.path); g.restore()
     }
     g.restore()
   }
+  const handScale = () => Math.min(G.lh / 75, (W_ - 2 * G.left) / 886)
 
   function camera(v) { let i = CAM.findIndex(c => c[0] > v); if (i < 1) i = i < 0 ? CAM.length - 1 : 1; const a = CAM[i - 1], b = CAM[i], p = sm(a[0], b[0], v), z = c => Math.min(G.w / c[3], G.h / c[4]); return { x: lerp(a[1], b[1], p), y: lerp(a[2], b[2], p), z: Math.exp(lerp(Math.log(z(a)), Math.log(z(b)), p)) } }
 
@@ -265,7 +271,9 @@ export function mountUnbothered(root, assets) {
 
     // 2. The case, always opening and closing
     const ck = caseScale(), cX = G.x, cY = view(G.mid[1] + G.caseDY), near = cY > -H_ * .35 && cY < H_ * 1.3; runCase(near && u > .66)
-    if (near) jabra(cX, cY, ck, box.o)
+    // On a phone the case sits just under the first lines: it comes in as the bubble sets off.
+    const caseIn = small ? sm(.5, .75, u) : 1
+    if (near && caseIn > 0) { g.save(); g.globalAlpha = caseIn; jabra(cX, cY, ck, box.o); g.restore() }
     const quiet = near ? sm(.72, 1, box.o) : 0
 
     // 3. Inside the head: one diagram, one camera
@@ -337,8 +345,8 @@ export function mountUnbothered(root, assets) {
     }
     if (mode === 'poem') { herself(); return }
     // a clear place for the last words
-    const tY = Y + H_ * (small ? .24 : .27), rw = Math.min(W_ * .66, H_ * .78), rh = H_ * (small ? .17 : .2), a = sm(.26, .4, f)
-    g.save(); g.globalAlpha = a; g.translate(X, tY); g.scale(rw, rh); const q = g.createRadialGradient(0, 0, .45, 0, 0, 1); q.addColorStop(0, '#11100f'); q.addColorStop(1, '#11100f00'); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore()
+    const hs = handScale(), tw = 886 * hs, tY = Y + H_ * (small ? .17 : .2) + 95 * hs, rw = tw * .75 + 40, rh = Math.max(H_ * (small ? .12 : .14), 190 * hs), a = sm(.26, .4, f)
+    g.save(); g.globalAlpha = a; g.translate(G.left + tw / 2, tY); g.scale(rw, rh); const q = g.createRadialGradient(0, 0, .45, 0, 0, 1); q.addColorStop(0, '#11100f'); q.addColorStop(1, '#11100f00'); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore()
     if (bend > 0) { g.save(); g.globalAlpha = bend; g.translate(X, Y - H_ * .16); g.scale(Math.min(W_ * .56, H_ * .62), H_ * .34); const z = g.createRadialGradient(0, 0, .35, 0, 0, 1); z.addColorStop(0, '#11100fee'); z.addColorStop(1, '#11100f00'); g.fillStyle = z; g.fillRect(-1, -1, 2, 2); g.restore() }
     herself()
     // she keeps her place while the stairs run under her
@@ -359,8 +367,8 @@ export function mountUnbothered(root, assets) {
       g.restore()
     }
     if (mode === 'poem') return
-    const l1 = tween('w1', f > .34, 2.8), l2 = tween('w2', f > .7 && l1 >= 1, 2.4), s = Math.min(W_ * .88, H_ * (small ? .5 : .74)) / 886
-    write(X, Y + H_ * (small ? .17 : .2), s, l1 * .52 + l2 * .48)
+    const l1 = tween('w1', f > .34, 1.1), l2 = tween('w2', f > .7 && l1 >= 1, .9)
+    write(G.left, Y + H_ * (small ? .17 : .2), handScale(), l1 * .52 + l2 * .48)
   }
 
   // ---------- the whole poem on one page, every drawing alive beside it ----------
@@ -389,7 +397,7 @@ export function mountUnbothered(root, assets) {
         end(f, X, Y, st, bend); W_ = W0; H_ = H0
         g.translate(X, h / 2); g.scale(w / 2, h / 2); const q = g.createRadialGradient(0, 0, .55, 0, 0, 1); q.addColorStop(0, '#11100f00'); q.addColorStop(1, '#11100f'); g.fillStyle = q; g.fillRect(-1.1, -1.1, 2.2, 2.2); g.restore()
       }
-      if (d === 'hand') write(x + w / 2, y + 6, w / 886, 1)
+      if (d === 'hand') write(x, y + 6, w / 886, 1)
     }
   }
 

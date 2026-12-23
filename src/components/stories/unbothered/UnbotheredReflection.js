@@ -156,7 +156,7 @@ const UnbotheredReflection = ({ intro = "", steps = [], names = [], title, form 
       <div className={styles.unfold} data-u="unfold">
         <i className={styles.cross} data-u="cross" />
         {GROUPS.map((group, i) => (
-          <div key={i} className={`${styles.v} ${i ? styles.p : styles.one}`} data-u="stanza">
+          <div key={i} className={`${styles.v} ${i ? styles.p : styles.one} ${i === 1 ? styles.near : ""}`} data-u="stanza">
             <Group stanzas={stanzas} group={group} />
           </div>
         ))}

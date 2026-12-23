@@ -64,6 +64,6 @@ Charing Cross, London
 
 <!--step:notebook-->
 
-13 December 2026
+December 2026
 
 <!--/story-->

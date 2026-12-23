@@ -224,7 +224,7 @@
 }
 
 .v p {
-  font-size: 27px;
+  font-size: 30px;
   line-height: 1.42;
 }
 
@@ -254,7 +254,7 @@
 
 .one {
   width: 380px;
-  margin-bottom: 14svh;
+  margin-bottom: 0;
   margin-left: calc(var(--cx) - 178px);
   padding-top: calc(var(--cy) + 205px);
 }
@@ -263,9 +263,14 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: 400px;
+  width: 440px;
   min-height: 96svh;
   margin-left: var(--left);
+}
+
+/* "But I had my earbuds on" follows the first lines closely. */
+.p.near {
+  min-height: 60svh;
 }
 
 .tail {
@@ -312,7 +317,6 @@
   display: flex;
   flex-direction: column;
   gap: 104px;
-  margin-top: -282px;
 }
 
 .poem [data-d] {
@@ -347,10 +351,12 @@
   margin-left: 8%;
 }
 
+/* The handwritten ending, set as a stanza: its lines the poem's height
+   (75 units of the drawing to a line; see write() in mount.js). */
 .poem .hand {
-  width: 460px;
-  height: 112px;
-  margin-top: 38px;
+  width: 16.8em;
+  max-width: 100%;
+  aspect-ratio: 886 / 206;
 }
 
 /* ── the end of the piece ── */
@@ -390,10 +396,15 @@
   color: inherit;
 }
 
+.dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+/* Small on purpose: a glimpse of the page, not a copy to read. */
 .dialog img {
-  width: min(900px, 92vw);
+  width: min(320px, 70vw);
   height: auto;
-  margin: 5svh auto;
 }
 
 .dialog[open] img {
@@ -427,10 +438,6 @@
     gap: 0 6%;
   }
 
-  .poem .hand {
-    width: 320px;
-  }
-
   .poem .q p,
   .poem .q,
   .poem .q .big {
@@ -438,7 +445,7 @@
   }
 
   .v p {
-    font-size: 22px;
+    font-size: 24px;
   }
 
   .v .big {
@@ -446,7 +453,7 @@
   }
 
   .p {
-    width: 310px;
+    width: 340px;
   }
 
   .facts {
@@ -475,7 +482,7 @@
 
   .one {
     width: auto;
-    margin: calc(68vw + 40px) 0 30svh var(--left);
+    margin: calc(68vw + 40px) 0 0 var(--left);
     padding-top: 0;
   }
 
@@ -542,11 +549,6 @@
     margin-top: 0 !important;
   }
 
-  .poem .hand {
-    width: 100%;
-    height: 84px;
-  }
-
   .p {
     width: auto;
     min-height: 104svh;
@@ -563,6 +565,10 @@
 
   .tail {
     height: 400svh;
+  }
+
+  .p.near {
+    min-height: 70svh;
   }
 
   .foot {
@@ -653,7 +659,7 @@
   }
 
   .poem .hand {
-    height: auto;
+    aspect-ratio: auto;
   }
 
   .hand .sr {
