@@ -28,7 +28,7 @@ and could not hear a thing.
 On instinct
 I rushed in assuming
 the best of him -
-a compliment,
+<mark>a compliment</mark>,
 flattery,
 something of the sort.
 
@@ -46,7 +46,7 @@ my certainty wavered.
 For all I know
 he might have been yelling
 quite the opposite -
-something rather insulting.
+something rather <mark>insulting</mark>.
 
 And there, it struck me -
 

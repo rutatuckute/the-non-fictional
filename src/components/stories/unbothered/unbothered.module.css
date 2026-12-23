@@ -115,7 +115,9 @@
   display: flex;
   justify-content: flex-end;
   height: 0;
-  margin: 14px var(--left) -14px;
+  /* Its last word ends where the masthead's navigation ends (the button and
+     its group pad 15px inside that edge). */
+  margin: 14px calc(var(--wide-inset) - 15px) -14px var(--left);
 }
 
 .view > div {
@@ -224,7 +226,7 @@
 }
 
 .v p {
-  font-size: 30px;
+  font-size: 34px;
   line-height: 1.42;
 }
 
@@ -253,7 +255,7 @@
 }
 
 .one {
-  width: 380px;
+  width: 440px;
   margin-bottom: 0;
   margin-left: calc(var(--cx) - 178px);
   padding-top: calc(var(--cy) + 205px);
@@ -263,7 +265,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: 440px;
+  width: 520px;
   min-height: 96svh;
   margin-left: var(--left);
 }
@@ -445,7 +447,7 @@
   }
 
   .v p {
-    font-size: 24px;
+    font-size: 27px;
   }
 
   .v .big {
@@ -453,7 +455,7 @@
   }
 
   .p {
-    width: 340px;
+    width: 380px;
   }
 
   .facts {

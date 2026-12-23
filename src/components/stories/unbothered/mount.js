@@ -89,7 +89,7 @@ function shapes() {
 const LID = 'M53 156 Q47 105 74 61 Q91 30 147 29 C247 25 295 30 380 23 Q431 20 452 58 Q471 98 465 145 Q460 184 413 187 C340 187 191 202 107 197 Q59 196 53 156Z'
 const RECT = { brain: [399, 191, 226, 234] }
 // Camera over the diagram inside the head: [u, focus x, focus y, box w, box h]
-const CAM = [[1.4, 513, 222, 330, 430], [2.4, 513, 222, 330, 430], [2.95, 853, 322, 330, 250], [4.15, 853, 322, 330, 250], [4.8, 708, 280, 640, 575], [9, 708, 280, 640, 575]]
+const CAM = [[1.4, 513, 222, 400, 520], [2.4, 513, 222, 400, 520], [2.95, 853, 322, 330, 250], [4.15, 853, 322, 330, 250], [4.8, 708, 280, 640, 575], [9, 708, 280, 640, 575]]
 const IMAGES = ["brain", "brainink", "dot", "dotme", "bud", "other"]
 
 export function mountUnbothered(root, assets) {
@@ -102,6 +102,7 @@ export function mountUnbothered(root, assets) {
   const p2 = new Map(), P = d => p2.get(d) || (p2.set(d, new Path2D(d)), p2.get(d))
 
   let mode = "story"; let W_ = 0, H_ = 0, dpr = 1, small = false, cues = [], u = -1, time = 0, I = null, dt = 0
+  let herT0 = null // when she started riding in the ending (story view)
   let alive = true, raf = 0, last = 0, shown = true, awake = !document.hidden, painted = ""
 
   // ---------- pieces ----------
@@ -202,7 +203,7 @@ export function mountUnbothered(root, assets) {
   const caseScale = () => small ? Math.min(W_ / 700, H_ / 1150) : Math.min(W_ / 1900, H_ / 1080) * .98
   function measure() {
     W_ = cv.clientWidth; H_ = cv.clientHeight; small = innerWidth <= 900; dpr = Math.min(devicePixelRatio || 1, small ? 2 : 1.75); cv.width = W_ * dpr; cv.height = H_ * dpr; painted = ""
-    G = small ? { x: W_ * .5, y: H_ * .29, w: W_ * .92 * .85, h: H_ * .47 * .85, line: H_ * .75 } : { x: W_ * .665, y: H_ * .5, w: W_ * .56 * .8, h: H_ * .84 * .8, line: H_ * .5 }
+    G = small ? { x: W_ * .5, y: H_ * .29, w: W_ * .92 * .85, h: H_ * .47 * .85, line: H_ * .75 } : { x: W_ * .62, y: H_ * .5, w: W_ * .56 * .8, h: H_ * .84 * .8, line: H_ * .5 }
     if (mode === 'poem') { const e = spots().find(e => e.dataset.d === 'case'); if (!e) return; const b = e.getBoundingClientRect(), o = story.getBoundingClientRect(), k = b.height / 540; Object.assign(caseBtn.style, { left: b.left - o.left + b.width / 2 - 230 * k + 'px', top: b.top - o.top + b.height * .4 + 'px', width: 460 * k + 'px', height: b.height * .6 + 'px' }); return }
     const top = story.getBoundingClientRect().top + scrollY
     // The handwritten ending is set as a stanza: at the poem's left edge, its lines the poem's height.
@@ -305,18 +306,29 @@ export function mountUnbothered(root, assets) {
     // 5. The smile comes out of the brain and grows. It never leaves the page again.
     const X = W_ / 2, Y = H_ * (small ? .44 : .5), stL = clamp(W_ * .031, 26, 50), bend = sm(.56, .8, f)
     const markAt = (mx, my, s, a) => { g.save(); g.translate(mx, my); g.scale(s, s); g.translate(-853.5, -325); g.globalAlpha *= a; const e = smile(clamp(out * 1.25 - .12), ink, 5.2); smile(lips, red, 5.2 + 1.6 * lips); if (out > 0 && out < .85 && e) dot(e[0], e[1], 7, red); g.restore() }
-    const herW = clamp(W_ * .115, 112, 190), tip = [X, Y - stL * .75], inBub = [tip[0] + (56) * herW / 286, tip[1] - 102 * herW / 286]
-    if (f > 0) finale(f, X, Y, stL, bend, herW, tip)
+    const herW = clamp(W_ * .115, 112, 190)
+    // She starts riding when the ending starts, on a real step (see herAt).
+    if (f > 0) { if (herT0 === null) herT0 = Math.round(time * .55) / .55 } else herT0 = null
+    const her = herAt(X, Y, stL, herT0 ?? time)
+    if (f > 0) finale(f, X, Y, stL, bend, herW, her)
     if (out > 0 && bend < 1) {
+      // the smile comes out of the head and, as the crowd gathers, goes into her dot
       const e = out * out * (3 - 2 * out), [bx, by] = S(510, 310), [mx, my] = S(853.5, 325), fly = sm(.02, .2, f)
-      let p = mix([bx, by], [mx, my], e); p[1] -= Math.sin(e * Math.PI) * 30 * cam.z * .5; p = mix(p, inBub, fly)
-      markAt(p[0], p[1], lerp(cam.z * lerp(.25, 1, e), herW / 286 * .98, fly), 1 - sm(0, .35, bend))
+      let p = mix([bx, by], [mx, my], e); p[1] -= Math.sin(e * Math.PI) * 30 * cam.z * .5; p = mix(p, [her[0], her[1] - stL * .4], fly)
+      markAt(p[0], p[1], lerp(cam.z * lerp(.25, 1, e), herW / 286 * .2, fly), (1 - sm(.75, 1, fly)) * (1 - sm(0, .35, bend)))
     }
-    if (f > 0) end(f, X, Y, stL, bend)
+    if (f > 0) end(f, X, Y, stL, bend, tween('tiny', bend >= 1, 1.6))
   }
 
   // The end: everything at once, and then the escalators themselves bend into the smile
-  function finale(f, X, Y, st, bend, herW, tip) {
+  // Her dot on her own up escalator: she rides with the treads, steady, and loops round
+  // off screen like everyone else. t0 is chosen so she stands on a step.
+  function herAt(X, Y, st, t0) {
+    const v = st * .55, L = Math.ceil((W_ + 4 * st) / st) * st
+    let o = ((v * (time - t0)) % L + L) % L; if (o > L / 2) o -= L
+    return [X + o, Y - o * SL]
+  }
+  function finale(f, X, Y, st, bend, herW, her) {
     const grow = sm(.13, .44, f), R = grow * Math.hypot(W_, H_) * .62, gap = st * SL * (small ? 7 : 7.4), v = st * .55
     const hush = lerp(herW * .95, Math.hypot(W_, H_), sm(.5, .78, f)), dim = lerp(1, .34, sm(.55, .82, f))
     if (R > 2) {
@@ -332,7 +344,7 @@ export function mountUnbothered(root, assets) {
         for (let k = first; k < first + W_ / sp + 4; k++) {
           const seed = Math.abs(k * 7 + n * 13 + (up ? 5 : 0)), x = X + run + k * sp + ((n * 3 + (up ? 2 : 0)) % every) * st, y = Y + n * gap + (x - X) * (up ? -SL : SL)
           if (x < -120 || x > W_ + 120 || y < -20 || y > H_ + 140) continue
-          const d = Math.hypot(x - X, y - Y), keep = sm(herW * .72, herW * 1.15, d); if (keep <= 0) continue
+          const d = Math.hypot(x - X, y - Y), near = Math.hypot(x - her[0], y - her[1]), keep = sm(st * .9, st * 1.8, near); if (keep <= 0) continue
           rider(x, y, st * .29, false, Math.min(1, o * 1.9) * keep)
           if (seed % 3) bubble(x + 3, y - st * .62, st * (2 + .35 * noise(seed)), sm(hush * .92, hush * 1.12, d), Math.min(1, o * 2.1) * keep, seed % 2 ? 1 : -1, seed % 3)
         }
@@ -347,17 +359,20 @@ export function mountUnbothered(root, assets) {
     // a clear place for the last words
     const hs = handScale(), tw = 886 * hs, tY = Y + H_ * (small ? .17 : .2) + 95 * hs, rw = tw * .75 + 40, rh = Math.max(H_ * (small ? .12 : .14), 190 * hs), a = sm(.26, .4, f)
     g.save(); g.globalAlpha = a; g.translate(G.left + tw / 2, tY); g.scale(rw, rh); const q = g.createRadialGradient(0, 0, .45, 0, 0, 1); q.addColorStop(0, '#11100f'); q.addColorStop(1, '#11100f00'); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore()
-    if (bend > 0) { g.save(); g.globalAlpha = bend; g.translate(X, Y - H_ * .16); g.scale(Math.min(W_ * .56, H_ * .62), H_ * .34); const z = g.createRadialGradient(0, 0, .35, 0, 0, 1); z.addColorStop(0, '#11100fee'); z.addColorStop(1, '#11100f00'); g.fillStyle = z; g.fillRect(-1, -1, 2, 2); g.restore() }
+    if (bend > 0) { const z0 = lerp(1, .35, T.tiny ?? 0); g.save(); g.globalAlpha = bend; g.translate(X, Y - H_ * .16 * z0); g.scale(Math.min(W_ * .56, H_ * .62) * z0, H_ * .34 * z0); const z = g.createRadialGradient(0, 0, .35, 0, 0, 1); z.addColorStop(0, '#11100fee'); z.addColorStop(1, '#11100f00'); g.fillStyle = z; g.fillRect(-1, -1, 2, 2); g.restore() }
     herself()
-    // she keeps her place while the stairs run under her
-    function herself() { const me = sm(.12, .24, f) * (1 - sm(0, .4, bend)); rider(X, Y, st * .38, true, me); bubble(tip[0], tip[1], herW, 0, me, 1, 0, () => { }) }
+    // just her dot, riding: in motion, yet unbothered
+    function herself() { const me = sm(.12, .24, f) * (1 - sm(0, .4, bend)); rider(her[0], her[1], st * .38, true, me) }
   }
-  function end(f, X, Y, st, bend) {
+  // tiny 0..1: once the big smile has shown, it shrinks to a small one at the crossing
+  function end(f, X, Y, st, bend, tiny = 0) {
     if (bend > 0) {
       const k = Math.min(H_ * .36 / 108, W_ * (small ? .8 : .5) / 193), sx = X - 27.5 * k, v = st * .55, ph = (time * v) % st, N = 130, A = W_ * .52
       const stair = (x, up) => { const j = Math.round((x - ph) / st); return Y + (j * st + ph) * (up ? -SL : SL) }
       const e = bend * bend * (3 - 2 * bend), hold = Math.sin(time * 1.3) * .6 * e
-      g.save(); g.lineCap = g.lineJoin = 'round'; g.lineWidth = lerp(st * .075, k * 5.6, e)
+      g.save(); g.lineCap = g.lineJoin = 'round'
+      if (tiny > 0) { const te = tiny * tiny * (3 - 2 * tiny), cy = Y - 44 * k; g.translate(X, lerp(cy, Y - st * .6, te)); g.scale(lerp(1, .22, te), lerp(1, .22, te)); g.translate(-X, -cy) }
+      g.lineWidth = lerp(st * .075, k * 5.6, e)
       const col = [238, 232, 223].map((c, i) => Math.round(lerp(c, [241, 92, 80][i], sm(.1, .75, bend)))); g.strokeStyle = `rgb(${col})`
       g.beginPath()
       for (let i = 0; i <= N; i++) { const p = i / N, x = -A * (1 - p), [a, b] = armL(p), t = [sx + (a - 76) * k, Y + (b - 108) * k + hold]; g[i ? 'lineTo' : 'moveTo'](lerp(X + x, t[0], e), lerp(stair(x, false), t[1], e)) }
@@ -392,9 +407,9 @@ export function mountUnbothered(root, assets) {
       }
       if (d === 'crowd') {
         const c = calm ? 9 : time % 15, bend = sm(4.5, 6.8, c) * (1 - sm(12.6, 14.4, c)), W0 = W_, H0 = H_; W_ = w; H_ = h
-        g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); const st = w / 22, hw = w * .15, X = w / 2, Y = h * .62, tip = [X, Y - st * .75], f = lerp(.47, .86, bend)
-        finale(f, X, Y, st, bend, hw, tip); if (bend < 1) { g.save(); g.translate(tip[0] + 56 * hw / 286, tip[1] - 102 * hw / 286); g.scale(hw / 286 * .98, hw / 286 * .98); g.translate(-853.5, -325); smile(1, red, 9, 1 - sm(0, .35, bend)); g.restore() }
-        end(f, X, Y, st, bend); W_ = W0; H_ = H0
+        g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); const st = w / 22, hw = w * .15, X = w / 2, Y = h * .62, f = lerp(.47, .86, bend)
+        finale(f, X, Y, st, bend, hw, herAt(X, Y, st, 0))
+        end(f, X, Y, st, bend, calm ? 1 : sm(7.2, 8.6, c) * (1 - sm(11.4, 12.6, c))); W_ = W0; H_ = H0
         g.translate(X, h / 2); g.scale(w / 2, h / 2); const q = g.createRadialGradient(0, 0, .55, 0, 0, 1); q.addColorStop(0, '#11100f00'); q.addColorStop(1, '#11100f'); g.fillStyle = q; g.fillRect(-1.1, -1.1, 2.2, 2.2); g.restore()
       }
       if (d === 'hand') write(x, y + 6, w / 886, 1)
