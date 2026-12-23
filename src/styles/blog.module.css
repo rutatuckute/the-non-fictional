@@ -125,41 +125,6 @@
   transition: transform 600ms cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
-/* A reflection with no cover yet: its chosen lines on the raised panel, never
-   wrapped, sized to the panel (see verseOf in writings-index.js). */
-.verseCover {
-  display: grid;
-  place-items: center;
-  padding: 0 6%;
-  container-type: inline-size;
-}
-
-.verseCover .mark {
-  position: absolute;
-  top: 7%;
-  left: 5%;
-  color: var(--reflections);
-}
-
-.verse {
-  margin: 0;
-  color: var(--ink);
-  font: italic 300 min(6.8cqi, 26px) / 1.26 var(--font-editorial);
-  font-variation-settings: "opsz" 24;
-  letter-spacing: -0.01em;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.leadCover .verse {
-  font-size: min(8.7cqi, 46px);
-}
-
-.leadCover .mark {
-  width: 18px;
-  height: 18px;
-}
-
 .piece:hover .cover img,
 .piece:focus-visible .cover img {
   transform: scale(1.02);

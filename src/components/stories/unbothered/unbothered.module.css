@@ -1,71 +1,72 @@
-/* "Unbothered", a reflection (UnbotheredReflection.js).
-   Ported from the approved mockup, design/reflections/unbothered-reading.html
-   (Dec 22), keeping its rules in their order: each selector is the mockup's
-   own under .root, so the cascade settles as it did there. The mockup's ids
-   (#parts, #reader, #g0…) are kept as ids for the same reason.
-
-   Two views, a class on .root: .scenes (the stage pinned under the masthead,
-   the words of one scene at a time in #parts, data-scene 0–7) and .static
-   (the full poem, each group of stanzas beside its drawing). */
+/* "Unbothered": the reference's rules (unbothered-reference.html), under one
+   root, in the site's tokens. The story spans the page edge to edge: one
+   sticky canvas behind real text. Nothing above it may clip (no overflow
+   hidden or auto); the page clips with overflow-x: clip. */
 
 .root {
-  font: 14px/1.5 var(--sans);
-  color: var(--ink);
+  --page: var(--surface);
+  --pencil: var(--text-primary);
+  --soft: var(--text-secondary);
+  --dim: var(--text-metadata);
+  --lilac: var(--form-reflection);
+  /* The masthead sits above the story, not in it: the reference's centre of
+     the X is measured from the top of the screen. */
+  --mh: 76px;
+  --cx: 64vw;
+  --cy: calc(50svh + 22px - var(--mh));
+  --left: max(var(--page-margin), (100vw - var(--page-max)) / 2);
+
+  position: relative;
+  /* Holds the switch's top margin inside the story. */
+  display: flow-root;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  color: var(--pencil);
+  font: 400 19px / 1.6 var(--font-editorial);
   -webkit-font-smoothing: antialiased;
   overflow-anchor: none;
 }
-.root button,
-.root a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  background: transparent;
-  color: inherit;
+
+.root * {
+  min-width: 0;
+}
+
+.root :where(h1, p, dl, dt, dd) {
+  margin: 0;
+}
+
+.root img {
+  display: block;
+  max-width: 100%;
+}
+
+.root button {
   padding: 0;
   border: 0;
-  text-decoration: none;
-  font: inherit;
-  gap: 7px;
-  min-height: 44px;
-  touch-action: manipulation;
-}
-.root button:focus-visible,
-.root a:focus-visible,
-.root input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.root svg {
-  display: block;
-  width: 17px;
-  height: 17px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.55;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
-}
-.root .buttons,
-.root .looks {
-  display: flex;
-  align-items: center;
-  color: var(--quiet);
-  font: 400 14px/1 var(--sans);
-  gap: 25px;
-}
-/* The site's paragraphs carry their own spacing; the poem's take the line's. */
-.root .title,
-.root p {
-  margin: 0;
-  line-height: inherit;
-}
-.root mark {
   background: none;
   color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
 }
-.hidden {
+
+.root :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.root [hidden] {
+  display: none !important;
+}
+
+.k {
+  color: var(--dim);
+  font: 500 11px / 1.4 var(--font-functional);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sr {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -73,1699 +74,632 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@media (hover: hover) {
-  .root .looks button:hover,
-  .root #play:hover,
-  .root .endactions :is(a, button):hover {
-    color: var(--purple);
-  }
-}
 
-/* How far through the drawings: a line along the masthead's rule, and a
-   slider for whoever wants to scrub. */
-.root #seek {
-  --pct: 0%;
+/* ── the drawing ── */
+
+.lane {
   position: absolute;
-  z-index: 4;
-  top: -8px;
-  left: 0;
-  width: 100%;
-  height: 15px;
-  margin: 0;
-  appearance: none;
-  background: linear-gradient(
-      to right,
-      var(--purple) var(--pct),
-      transparent var(--pct)
-    )
-    center / 100% 1px no-repeat;
-  cursor: pointer;
-  touch-action: pan-y;
-  pointer-events: auto;
-}
-.root #seek::-webkit-slider-thumb {
-  appearance: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 100%;
-  background: var(--purple);
-  opacity: 0;
-}
-.root #seek::-moz-range-thumb {
-  width: 9px;
-  height: 9px;
-  border: none;
-  border-radius: 100%;
-  background: var(--purple);
-  opacity: 0;
-}
-.root #seek:is(:hover, :focus-visible, :active)::-webkit-slider-thumb {
-  opacity: 1;
-}
-.root #seek:is(:hover, :focus-visible, :active)::-moz-range-thumb {
-  opacity: 1;
-}
-/* The full poem has nothing to play. */
-.root.static #play {
-  display: none;
-}
-.root #play:disabled {
-  opacity: 0.4;
-  cursor: default;
+  inset: 0;
+  pointer-events: none;
 }
 
-/* ── the mockup's rules ── */
-
-.root {
-  color-scheme: dark;
-  --page: #11100f;
-  --ink: #eee8df;
-  --pencil: #eee8df;
-  --quiet: #b2aba0;
-  --purple: #c08ae8;
-  --rule: #353737;
-  --accent: #ffa500;
-  --red: #f15c50;
-  --serif: var(--font-editorial);
-  --sans: var(--font-functional);
-  --nav: 76px;
-  --unit: clamp(34px, 2.88vw, 42px);
-  --letter: clamp(22px, 1.93vw, 28px);
-  --pad: clamp(16px, 4vw, 56px);
-  --stage: calc(100svh - var(--nav));
-}
-.root .looks {
-  gap: 20px;
-}
-.root .buttons {
-  order: 2;
-}
-.root .looks button {
-  position: relative;
-}
-.root .looks [aria-pressed="true"] {
-  color: var(--ink);
-}
-.root .looks [aria-pressed="true"]:after {
-  content: "";
-  position: absolute;
-  inset: auto 0 5px;
-  height: 1px;
-  background: var(--accent);
-}
-.root #play {
-  min-width: 72px;
-  color: var(--ink);
-  justify-content: flex-start;
-}
-.root #play svg {
-  width: 13px;
-  height: 13px;
-  fill: currentColor;
-}
-.root #play .pause,
-.root.playing .run {
-  display: none;
-}
-.root.playing #play .pause {
+.canvas {
+  position: sticky;
+  top: 0;
   display: block;
-}
-.root .page {
   width: 100%;
-  margin: auto;
+  height: 100vh;
+  height: 100svh;
 }
-.root .intro {
-  padding: clamp(62px, 8.5vh, 110px) 0 clamp(56px, 8vh, 94px);
+
+.cross {
+  position: absolute;
+  top: var(--cy);
+  left: var(--cx);
+  width: 0;
+  height: 0;
 }
-.root .label {
+
+.case {
+  position: absolute;
+  z-index: 2;
+  border-radius: 24px;
+}
+
+/* ── the switch: Unfold / Whole poem ── */
+
+.view {
+  position: sticky;
+  top: 14px;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  height: 0;
+  margin: 14px var(--left) -14px;
+}
+
+.view > div {
+  display: flex;
+  height: 44px;
+  padding: 0 4px 0 10px;
+  border-radius: 4px;
+  background: var(--page);
+}
+
+.root .view button {
+  padding: 0 11px;
+  color: var(--dim);
+  font: 400 14px var(--font-functional);
+}
+
+.view button span {
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+}
+
+.root .view button:hover,
+.root .view [aria-pressed="true"] {
+  color: var(--pencil);
+}
+
+.view [aria-pressed="true"] span {
+  border-color: var(--lilac);
+}
+
+.root[data-view="poem"] .view {
+  position: relative;
+  top: 0;
+}
+
+/* ── the details: in the left opening of the X ── */
+
+.t {
+  position: absolute;
+  top: var(--cy);
+  left: var(--left);
+  z-index: 1;
+  transform: translateY(-46%);
+}
+
+.t > .k {
+  color: var(--pencil);
+}
+
+.title {
+  margin: 14px 0 26px -0.03em;
+  color: var(--pencil);
+  font: 400 clamp(48px, 6.4vw, 104px) / 1 var(--font-editorial);
+  letter-spacing: -0.022em;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+}
+
+.facts dd {
+  margin-top: 3px;
+  font: 400 13px / 1.5 var(--font-functional);
+}
+
+.f {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 500 11px/1.4 var(--sans);
-  color: var(--purple);
-  letter-spacing: 0.115em;
-  text-transform: uppercase;
+  color: var(--lilac);
 }
-.root .label svg {
-  width: 17px;
-  height: 17px;
-}
-.root .title {
-  font: 400 clamp(66px, 6.32vw, 91px)/1.07 var(--serif);
-  letter-spacing: -0.022em;
-  margin: 24px 0 13px -0.035em;
-}
-.root .by {
-  font: 400 14px/1.5 var(--sans);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 3px 14px;
-  color: var(--quiet);
-}
-.root .track {
+
+.root .nbo {
   position: relative;
-}
-.root .stage {
-  height: var(--stage);
-  position: sticky;
-  top: var(--nav);
-  margin-bottom: calc(-1 * var(--stage));
-  z-index: 1;
-  pointer-events: none;
-}
-.root #scene {
-  position: absolute;
-  display: block;
-  left: 43%;
-  width: 40%;
-  height: auto;
-  top: 46%;
-  transform: translateY(-50%);
-  transform-origin: center;
-}
-.root .verse {
-  position: relative;
-  font: 400 var(--letter)/var(--unit) var(--serif);
-  letter-spacing: -0.003em;
-  font-variation-settings: "opsz" 23;
-}
-.root section {
-  display: grid;
-  grid-template-columns: 41% 43% 16%;
-  align-items: start;
-  position: relative;
-}
-.root .lines {
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-}
-.root p span {
-  display: block;
-  white-space: pre-wrap;
-  padding-left: 1.32em;
-  text-indent: -1.32em;
-}
-.root p + p {
-  margin-top: var(--unit);
-}
-.root section + section {
-  margin-top: calc(2 * var(--unit));
-}
-.root #g1 {
-  padding-block: var(--unit);
-}
-.root #g3 p + p {
-  margin-top: calc(1.7 * var(--unit));
-}
-.root .note {
-  grid-column: 3;
-  grid-row: 1;
-  position: relative;
-  margin: calc(2.72 * var(--unit)) 0 0 11%;
-  border-left: 1px solid var(--purple);
-  padding-left: 15px;
-  color: var(--quiet);
-  letter-spacing: normal;
-  line-height: 1.3;
-}
-.root .note .label {
-  font-size: 10px;
-  gap: 6px;
-}
-.root .note .label svg {
-  width: 14px;
-  height: 14px;
-}
-.root .note .subject {
-  margin-top: 8px;
-  color: var(--ink);
-  font: italic 400 clamp(17px, 1.4vw, 20px)/1.25 var(--serif);
-  text-wrap: balance;
-  letter-spacing: -0.01em;
-}
-.root .note .sub {
-  font: 400 12px/1.4 var(--sans);
-  margin-top: 3px;
-}
-.root .tail {
-  height: calc(var(--stage) * 1.65);
-}
-.root .ending {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.root .still {
-  display: none;
-  width: 96%;
-  height: auto;
-  grid-column: 2/4;
-  grid-row: 1;
-  place-self: center;
-}
-.root.static .still {
-  display: block;
-}
-.root.static .last {
-  margin: calc(2 * var(--unit)) auto 0;
-  width: min(70%, 720px);
-}
-.root.static .verse {
-  padding-bottom: var(--unit);
-}
-.root.static section {
-  align-items: center;
-}
-.root.static .note {
-  align-self: center;
-  margin-top: 0;
-}
-.root.static #g1 {
-  padding-block: 0;
-}
-.root.static #g0 .still {
-  grid-column: 2;
-  width: 98%;
-}
-.root.static #g1 .still,
-.root.static #g3 .still {
-  width: 68%;
-}
-.root.static #g2 .still,
-.root.static #g4 .still,
-.root.static #g5 .still {
-  width: 76%;
-}
-@media (max-width: 1110px) {
-  .root {
-    --letter: clamp(20px, 2.1vw, 23px);
-  }
-  .root .note {
-    padding-left: 12px;
-    margin-left: 6%;
-  }
-  .root .note .sub {
-    font-size: 11px;
-  }
-}
-@media (max-width: 960px) {
-  .root {
-    --letter: 20px;
-    --unit: 32px;
-  }
-  .root .note {
-    margin-left: 3%;
-    padding-left: 10px;
-  }
-  .root .note .subject {
-    font-size: 16px;
-  }
-  .root .note .sub {
-    font-size: 11px;
-  }
-  .root .label {
-    letter-spacing: 0.075em;
-  }
-  .root .intro {
-    padding-block: 54px 46px;
-  }
-}
-@media (max-width: 800px) {
-  .root {
-    --nav: 62px;
-    --unit: clamp(29px, 7vw, 35px);
-    --letter: clamp(19px, 5.25vw, 24px);
-    --stage: clamp(160px, 28svh, 300px);
-    --pad: clamp(20px, 6vw, 42px);
-  }
-  .root #play {
-    min-width: 56px;
-  }
-  .root .page {
-    max-width: 530px;
-  }
-  .root .intro {
-    padding: 42px 0 14px;
-  }
-  .root .title {
-    font-size: clamp(46px, 13vw, 68px);
-    margin: 17px 0 6px;
-  }
-  .root .label {
-    font-size: 10px;
-  }
-  .root .by {
-    font-size: 12px;
-    gap: 9px;
-  }
-  .root .stage {
-    margin-bottom: 0;
-    height: calc(var(--stage) + 10px);
-  }
-  .root .stage:before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--page);
-    mask-image: linear-gradient(black calc(100% - 13px), transparent);
-  }
-  .root #scene {
-    width: min(100%, calc(var(--stage) * 1.29));
-    left: 50%;
-    top: 48%;
-    transform: translate(-50%, -50%);
-  }
-  .root .verse {
-    padding-top: calc(0.6 * var(--unit));
-  }
-  .root section {
-    display: block;
-  }
-  .root .note,
-  .root.static .note {
-    display: flex;
-    align-items: center;
-    gap: 4px 10px;
-    flex-wrap: wrap;
-    margin: 0 0 25px auto;
-    width: fit-content;
-    padding: 0 0 0 10px;
-  }
-  .root .note .label {
-    font-size: 9px;
-  }
-  .root .note .subject {
-    font-size: 16px;
-    margin: 1px 0 0;
-  }
-  .root .note .sub {
-    margin-top: 0;
-    font-size: 11px;
-  }
-  .root .note .label svg {
-    width: 13px;
-    height: 13px;
-  }
-  .root section + section {
-    margin-top: calc(1.6 * var(--unit));
-  }
-  .root #g1 {
-    padding-block: 0;
-  }
-  .root.static #g0 {
-    display: flex;
-    flex-direction: column;
-  }
-  .root.static #g0 .still {
-    order: -2;
-    margin-top: 0;
-  }
-  .root.static .still {
-    width: min(96%, 365px);
-    margin: 1em auto 0;
-  }
-  .root.static .last {
-    width: 100%;
-    margin: 1.5em auto 0;
-  }
-  .root .tail {
-    height: 125svh;
-  }
-}
-@media (max-width: 590px) {
-  .root {
-    --nav: 90px;
-  }
-  .root .buttons {
-    grid-area: 1/2;
-  }
-  .root .looks {
-    grid-area: 2/1/3/3;
-    gap: 22px;
-    justify-content: start;
-  }
-  .root .looks button {
-    min-height: 38px;
-  }
-  .root .looks button:after {
-    bottom: 2px;
-  }
-  .root .buttons,
-  .root .looks {
-    font-size: 12px;
-  }
-  .root #play {
-    min-width: 54px;
-  }
-}
-@media (max-width: 365px) {
-  .root {
-    --letter: 18px;
-    --unit: 28px;
-    --pad: 16px;
-  }
-  .root .buttons {
-    gap: 11px;
-  }
-  .root .by {
-    font-size: 11px;
-  }
-  .root .note,
-  .root.static .note {
-    gap: 3px 8px;
-    padding-left: 7px;
-  }
-  .root .note .label {
-    font-size: 9px;
-  }
-  .root .note .subject {
-    font-size: 15px;
-  }
-  .root .note .sub {
-    font-size: 10px;
-  }
-}
-@media print {
-  .root .page {
-    width: 100%;
-  }
-  .root .ending {
-    position: static;
-    clip-path: none;
-    width: auto;
-    height: auto;
-    margin-top: var(--unit);
-  }
-  .root section {
-    display: block;
-    break-inside: avoid;
-  }
-  .root .note {
-    display: none;
-  }
-}
-.root .lines p {
-  opacity: var(--weight, 1);
-}
-.root.static .lines p {
-  opacity: 1;
-}
-.root #parts {
-  display: none;
-}
-.root.scenes .article > .intro,
-.root.scenes .track > .verse {
-  position: absolute;
-  clip-path: inset(50%);
-  height: 1px;
-  width: 1px;
-  overflow: hidden;
-  padding: 0 !important;
-}
-.root.scenes .stage {
-  margin: 0;
-  position: sticky;
-  top: var(--nav);
-  height: calc(100svh - var(--nav));
-}
-.root.scenes .stage:before {
-  display: none;
-}
-.root.scenes .tail {
-  height: max(3250px, 455svh);
-}
-.root.scenes #parts {
-  display: block;
-  position: absolute;
-  inset: 0;
-  font: 400 clamp(23px, 2.2vw, 32px)/1.39 var(--serif);
-  font-variation-settings: "opsz" 24;
-  pointer-events: auto;
-}
-.root #parts .first,
-.root #parts .second {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 29%;
-}
-.root #parts .first {
-  left: 1%;
-}
-.root #parts .second {
-  right: 0;
-  width: 27%;
-}
-.root #parts p + p {
-  margin-top: 1.04em;
-}
-.root #parts .intro {
-  padding: 0 0 1.6em;
-}
-.root #parts .title {
-  font-size: clamp(54px, 5.4vw, 77px);
-  margin: 18px 0 12px;
-}
-.root #parts[data-scene="0"] .first {
-  width: 39%;
-  font-size: clamp(21px, 1.95vw, 28px);
-}
-.root #parts[data-scene="0"] .second {
-  width: 16%;
-}
-.root #parts .note {
-  margin: 0 0 0 9%;
-}
-.root #parts:is([data-scene="1"], [data-scene="4"]) :is(.first, .second) {
-  left: 0;
-  right: 0;
-  width: 100%;
-  text-align: center;
-  transform: none;
-  font-size: 1.15em;
-}
-.root #parts:is([data-scene="1"], [data-scene="4"]) .first {
-  top: auto;
-  bottom: calc(50% + min(16vw, 30vh));
-}
-.root #parts:is([data-scene="1"], [data-scene="4"]) .second {
-  top: calc(50% + min(16vw, 30vh));
-}
-.root #parts[data-scene="4"] .first {
-  bottom: calc(50% + min(8vw, 15vh));
-}
-.root #parts[data-scene="4"] .second {
-  top: calc(50% + min(8vw, 15vh));
-}
-.root #parts[data-scene="3"] .second {
-  font-size: 1.23em;
-  font-style: italic;
-}
-.root #parts[data-scene="5"] .first {
-  width: 41%;
-  left: 5%;
-}
-.root #parts[data-scene="6"] .second {
-  font-size: 1.12em;
-}
-@media (min-width: 801px) and (max-width: 1050px) {
-  .root.scenes #parts {
-    font-size: clamp(18px, 2.16vw, 23px);
-  }
-  .root #parts[data-scene="0"] .first {
-    font-size: clamp(18px, 2.15vw, 22px);
-  }
-  .root #parts .by {
-    font-size: 12px;
-  }
-  .root #parts .note {
-    margin-left: 4%;
-  }
-}
-@media (max-width: 800px) {
-  .root.scenes #parts {
-    font-size: clamp(20px, min(5.5vw, 3.8svh), 27px);
-    line-height: 1.32;
-  }
-  .root #parts .first,
-  .root #parts .second,
-  .root #parts[data-scene="5"] .first {
-    left: 4%;
-    right: auto;
-    width: 92%;
-    transform: none;
-  }
-  .root #parts .first,
-  .root #parts[data-scene="5"] .first {
-    top: auto;
-    bottom: 70%;
-  }
-  .root #parts .second {
-    top: 71%;
-  }
-  .root #parts[data-scene="0"] .first {
-    display: contents;
-    font-size: clamp(17px, min(5vw, 2.89svh), 23px);
-    line-height: 1.3;
-  }
-  .root #parts[data-scene="0"] .intro {
-    position: absolute;
-    top: 3%;
-    left: 0;
-    right: 0;
-    padding: 0;
-  }
-  .root #parts .intro .title {
-    font-size: clamp(38px, min(12vw, 6.9svh), 60px);
-    margin: 12px 0 5px;
-  }
-  .root #parts[data-scene="0"] .first p {
-    position: absolute;
-    top: 62%;
-    width: 100%;
-    margin: 0;
-  }
-  .root #parts[data-scene="0"] .first p + p {
-    top: calc(62% + 7.24em);
-  }
-  .root #parts[data-scene="0"] .second {
-    top: 23%;
-    width: 100%;
-    left: 0;
-  }
-  .root #parts .note {
-    margin: 0 0 0 auto;
-  }
-  .root #parts:is([data-scene="1"], [data-scene="4"]) :is(.first, .second) {
-    font-size: 1.03em;
-  }
-  .root #parts:is([data-scene="1"], [data-scene="4"]) .first {
-    bottom: 71%;
-  }
-  .root #parts:is([data-scene="1"], [data-scene="4"]) .second {
-    top: 71%;
-  }
-  .root #parts[data-scene="3"] .second {
-    font-size: 1.2em;
-    left: auto;
-    right: 4%;
-    text-align: right;
-  }
-  .root #parts[data-scene="5"] .first {
-    display: contents;
-  }
-  .root #parts[data-scene="5"] .first p {
-    position: absolute;
-    left: 4%;
-    bottom: 74%;
-    width: 92%;
-  }
-  .root #parts[data-scene="5"] .first p + p {
-    top: 68%;
-    bottom: auto;
-    margin: 0;
-  }
-  .root #parts[data-scene="6"] .first {
-    bottom: 77%;
-  }
-  .root #parts[data-scene="6"] .second {
-    top: 66%;
-    left: auto;
-    right: 5%;
-    width: fit-content;
-  }
-}
-@media (max-width: 590px) {
-  .root .looks {
-    justify-content: center;
-    gap: 26px;
-  }
-  .root.scenes .stage {
-    height: calc(100svh - var(--nav));
-  }
-}
-@media (max-height: 700px) and (min-width: 801px) {
-  .root #parts[data-scene="0"] .first {
-    font-size: min(1.95vw, 3.47vh);
-  }
-  .root #parts .title {
-    font-size: min(5.4vw, 9vh);
-  }
-}
-@media (max-height: 690px) and (max-width: 800px) {
-  .root #parts[data-scene="0"] .intro {
-    top: 1%;
-  }
-  .root #parts .intro .title {
-    margin: 6px 0 2px;
-  }
-  .root #parts[data-scene="0"] .first {
-    line-height: 1.22;
-  }
-  .root #parts[data-scene="0"] .first p + p {
-    top: calc(62% + 6.7em);
-  }
-}
-@media print {
-  .root .lines p {
-    opacity: 1;
-  }
-}
-@media (min-width: 1051px) {
-  .root #parts[data-scene="2"] .first {
-    left: 6.5%;
-  }
-  .root #parts[data-scene="2"] .second {
-    right: 3%;
-  }
-  .root #parts[data-scene="3"] .first {
-    left: 8%;
-  }
-  .root #parts[data-scene="5"] .first {
-    left: 4%;
-  }
-  .root #parts[data-scene="6"] .first {
-    left: 4%;
-  }
-}
-@media (max-width: 800px) {
-  .root #parts[data-scene="4"] .first {
-    bottom: 63%;
-  }
-  .root #parts[data-scene="4"] .second {
-    top: 63%;
-  }
-  .root #parts[data-scene="3"] .first {
-    bottom: 65%;
-  }
-  .root #parts[data-scene="3"] .second {
-    top: 65%;
-  }
-}
-@media (min-width: 801px) {
-  .root #parts[data-scene="1"] .first {
-    bottom: calc(50% + min(18.5vw, 33vh));
-  }
-  .root #parts[data-scene="1"] .second {
-    top: calc(50% + min(16vw, 30vh));
-  }
-  .root #parts[data-scene="3"] .first {
-    left: 4%;
-  }
-}
-.root {
-  --accent-ink: #c08ae8;
-}
-.root .verse mark,
-.root #parts mark {
-  font: inherit;
-}
-.root.accents .verse mark,
-.root.accents #parts mark {
-  color: var(--purple);
-  font-style: italic;
-}
-.root #parts[data-scene="3"] .second {
-  font-style: italic;
-  font-size: 1.35em;
-}
-.root #parts[data-scene="3"] .second mark {
-  font: inherit;
-}
-.root #parts .by {
-  letter-spacing: 0;
-}
-.root #parts p span {
-  text-indent: 0;
-  padding: 0;
-  white-space: normal;
-}
-.root #parts[data-scene="0"] .first p + p span + span {
-  padding-left: 1.45em;
-}
-.root #parts[data-scene="2"] .second span:nth-child(2) {
-  padding-left: 0.6em;
-}
-.root #parts[data-scene="2"] .second span:last-child {
-  padding-left: 0.95em;
-}
-.root #parts[data-scene="6"] .second span:nth-child(2) {
-  padding-left: 0.5em;
-}
-.root #parts[data-scene="6"] .second span:nth-child(3) {
-  padding-left: 1em;
-}
-.root #parts:is([data-scene="2"], [data-scene="6"]) .first {
-  top: 43%;
-}
-.root #parts:is([data-scene="2"], [data-scene="6"]) .second {
-  top: 56%;
-}
-.root #parts[data-scene="5"] .first p + p {
-  margin-top: 1.45em;
-}
-.root #parts[data-scene="4"] .first {
-  font-style: italic;
-}
-.root .looks [aria-pressed="true"]:after {
-  background: var(--purple);
-}
-.root .way {
-  position: absolute;
-  bottom: 2.6%;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  pointer-events: none;
-}
-.root .dots {
-  display: flex;
-  align-items: center;
-}
-.root .dots button {
-  width: 26px;
-  height: 40px;
-}
-.root .dots button:before {
+  border-bottom: 1px solid var(--lilac);
+  line-height: 1.4;
+}
+
+.nbo::after {
   content: "";
-  background: #5e5955;
-  height: 1.5px;
-  width: 16px;
+  position: absolute;
+  inset: -14px -8px;
+}
+
+.root .nbo:hover {
+  color: var(--lilac);
+}
+
+.root[data-view="poem"] .t {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 520px;
+  margin-left: var(--left);
+  padding-top: 64px;
+  transform: none;
+}
+
+/* ── Unfold ── */
+
+.v {
+  position: relative;
+  z-index: 1;
+}
+
+.v p {
+  font-size: 27px;
+  line-height: 1.42;
+}
+
+.v p + p {
+  margin-top: 1.42em;
+}
+
+.v span {
   display: block;
+  white-space: nowrap;
 }
-.root .dots button[aria-current="step"]:before {
-  background: var(--purple);
-  height: 2px;
+
+.v .big {
+  margin: 0.4em 0 0;
+  font-size: 78px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
-.root .dots button:hover:before {
-  background: var(--ink);
+
+.root mark {
+  margin-inline: -0.12em;
+  padding: 0 0.12em;
+  background: var(--lilac);
+  color: #17121c;
 }
-.root .way:not(.finished) #readAll,
-.root .way.finished .dots {
-  display: none;
+
+.one {
+  width: 380px;
+  margin-bottom: 14svh;
+  margin-left: calc(var(--cx) - 178px);
+  padding-top: calc(var(--cy) + 205px);
 }
-.root #readAll {
-  color: var(--purple);
-  gap: 10px;
-  font: italic 400 21px/1 var(--serif);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-}
-.root #readAll:hover {
-  color: var(--ink);
-}
-.root.static .stage {
-  display: none;
-}
-.root.static .page {
-  --f: clamp(16px, min(1.54vw, 2.38svh), 22px);
-  width: min(1210px, 91vw);
-}
-.root.static .article {
-  font: 400 var(--f)/1.26 var(--serif);
-  position: relative;
-  padding: 1.6em 0;
-  min-height: calc(100svh - var(--nav));
-  display: grid;
-  align-content: center;
-}
-.root.static .verse {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6.8%;
-  font: inherit;
-  padding: 0;
-  position: relative;
-}
-.root.static .column {
+
+.p {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.92em;
-  min-width: 0;
+  justify-content: center;
+  width: 400px;
+  min-height: 96svh;
+  margin-left: var(--left);
 }
-.root.static .one {
-  padding-top: 6.85em;
+
+.tail {
+  height: 460svh;
 }
-.root.static .intro {
-  padding: 0;
-  position: absolute;
-  left: 0;
-  top: calc(50% - var(--half, 14em));
-  z-index: 2;
-}
-.root.static .column .intro {
-  position: static;
-  padding: 0;
-  margin: 0 0 0.45em;
-}
-.root.static .column.one {
-  padding: 0;
-}
-.root.static .title {
-  font-size: 2.5em;
-  margin: 0.27em 0 0.08em;
-}
-.root.static .by {
-  font-size: clamp(11px, 0.64em, 14px);
-}
-.root.static .label {
-  font-size: 10px;
-}
-.root.static .verse:before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 50%;
-  border-left: 1px dotted #403c38;
-}
-.root.static section {
+
+/* ── Whole poem ── */
+
+.poem {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: 63% 37%;
-  margin: 0;
-  padding: 0;
-  align-items: center;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 0 9%;
+  margin: 0 var(--left);
+  padding: 52px 0 90px;
 }
-.root.static .lines p + p,
-.root.static #g3 p + p {
-  margin-top: 0.81em;
+
+.poem .q {
+  font-size: 23px;
 }
-.root.static p span {
-  white-space: normal;
+
+.poem .q p {
+  font-size: 23px;
+  line-height: 1.42;
 }
-.root.static #g0 .note {
+
+.poem .q p + p,
+.poem .q ~ .q {
+  margin-top: 1.42em;
+}
+
+.poem .q span {
+  display: block;
+  white-space: nowrap;
+}
+
+.poem .q .big {
+  margin-top: 1.42em;
+  font-size: 23px;
+}
+
+.art {
+  display: flex;
+  flex-direction: column;
+  gap: 104px;
+  margin-top: -282px;
+}
+
+.poem [data-d] {
+  display: block;
+}
+
+.poem .in {
   display: none;
 }
-.root.static section .still,
-.root.static #g0 .still {
-  grid-column: 2;
-  grid-row: 1;
+
+.art [data-d="cross"] {
+  width: 62%;
+  height: 290px;
+  margin-left: 12%;
+}
+
+.art [data-d="case"] {
+  width: 46%;
+  height: 236px;
+  margin-left: 30%;
+}
+
+.art [data-d="map"] {
+  width: 76%;
+  margin-left: 12%;
+  aspect-ratio: 640 / 545;
+}
+
+.art [data-d="crowd"] {
+  width: 84%;
+  height: 320px;
+  margin-left: 8%;
+}
+
+.poem .hand {
+  width: 460px;
+  height: 112px;
+  margin-top: 38px;
+}
+
+/* ── the end of the piece ── */
+
+.foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 var(--left);
+  padding: 28px 0 32px;
+}
+
+.root .other {
+  --action-accent: var(--lilac);
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--site-rule-strong);
+  font: 500 14px / 1 var(--font-functional);
+}
+
+.root .other:hover {
+  border-color: var(--lilac);
+}
+
+/* The notebook page, over everything. */
+.dialog {
   width: 100%;
-  height: auto;
-  max-height: 7.45em;
-  object-fit: contain;
-  place-self: center;
+  max-width: none;
+  height: 100%;
+  max-height: none;
   margin: 0;
-}
-.root.static #g1 .still {
-  width: 88%;
-  max-height: 5.7em;
-  margin-block: -1.15em;
-}
-.root.static #g2 .still {
-  width: 89%;
-  max-height: 6.4em;
-}
-.root.static #g3 .still {
-  width: 93%;
-}
-.root.static #g5 .still,
-.root.static #g4 .still {
-  width: 106%;
-}
-.root.static .last {
-  width: 100%;
-  max-height: 6.45em;
-  object-fit: contain;
-  margin: 0.2em 0 0;
-}
-.root.static .two {
-  padding-top: 0.28em;
-}
-.root.static .two .lines p:nth-child(2) mark {
-  font-style: italic;
-}
-.root.static .column.two #g3 p:nth-child(2) {
-  font-style: italic;
-}
-@media (min-width: 801px) {
-  .root #parts[data-scene="0"] .first {
-    left: 2%;
-  }
-  .root #parts[data-scene="3"] .first {
-    left: 4%;
-  }
-  .root #parts[data-scene="3"] .second {
-    right: 1%;
-  }
-  .root #parts[data-scene="5"] .first p + p {
-    padding-left: 0.8em;
-  }
-  .root #parts[data-scene="0"] .title {
-    font-size: clamp(54px, 5.55vw, 81px);
-  }
-}
-@media (max-width: 980px) {
-  .root.static .page {
-    width: min(570px, 89vw);
-    --f: clamp(18px, 3vw, 22px);
-  }
-  .root.static .verse {
-    display: block;
-  }
-  .root.static .verse:before {
-    display: none;
-  }
-  .root.static .two {
-    margin-top: 1.7em;
-  }
-  .root.static .column {
-    gap: 1.6em;
-  }
-  .root.static .article {
-    padding: 2em 0;
-  }
-  .root.static .last {
-    max-height: none;
-  }
-}
-@media (max-width: 800px) {
-  .root #parts:is([data-scene="2"], [data-scene="6"]) .first {
-    top: auto;
-  }
-  .root #parts[data-scene="2"] .second {
-    top: 70%;
-    right: 4%;
-    left: auto;
-    width: fit-content;
-  }
-  .root #parts[data-scene="6"] .second {
-    top: 66%;
-  }
-  .root #parts[data-scene="2"] .second span:last-child {
-    padding-left: 0.4em;
-  }
-  .root #parts[data-scene="2"] .second span:nth-child(2) {
-    padding-left: 0.2em;
-  }
-  .root #parts[data-scene="0"] .first p {
-    top: 62.5%;
-  }
-  .root .way {
-    bottom: 1.2%;
-  }
-}
-@media (max-width: 720px) {
-  .root .looks {
-    gap: 15px;
-  }
-}
-@media (max-width: 590px) {
-  .root .looks {
-    gap: 25px;
-  }
-  .root.static .verse {
-    line-height: 1.42;
-  }
-  .root.static section {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.05em;
-  }
-  .root.static #g0 .still,
-  .root.static section .still,
-  .root.static #g1 .still,
-  .root.static #g2 .still,
-  .root.static #g3 .still,
-  .root.static #g4 .still,
-  .root.static #g5 .still {
-    width: 66%;
-    max-height: 9.2em;
-    margin: 0 auto;
-  }
-  .root.static #g3 .still {
-    max-height: 5em;
-  }
-  .root.static .column {
-    gap: 1.15em;
-  }
-  .root.static .last {
-    margin-top: 0.75em;
-  }
-  .root #parts[data-scene="0"] .first p + p {
-    top: calc(62.5% + 7.12em);
-  }
-}
-@media (max-height: 700px) and (max-width: 800px) {
-  .root #parts[data-scene="0"] .first p + p {
-    top: calc(62% + 6.62em);
-  }
-  .root .way {
-    bottom: 0;
-  }
-  .root .dots button {
-    min-height: 32px;
-    height: 32px;
-  }
-}
-@media print {
-  .root.static .page {
-    width: 96%;
-    --f: 12pt;
-  }
-  .root.static .verse {
-    display: grid;
-  }
-  .root.static .verse:before {
-    display: none;
-  }
-  .root.static .two {
-    margin: 0;
-  }
-  .root.static .ending {
-    display: block;
-  }
-  .root.static .column.one {
-    padding: 0;
-  }
-}
-@media (max-width: 590px) {
-  .root.static .last {
-    height: auto;
-    max-height: none;
-    width: 100%;
-  }
-}
-@media (min-width: 801px) and (max-height: 680px) {
-  .root #parts[data-scene="0"] .title {
-    font-size: min(5.5vw, 9svh);
-  }
-  .root #parts[data-scene="0"] .first {
-    font-size: min(1.95vw, 3.35svh);
-  }
-}
-@media print {
-  .root.static .verse {
-    color: #161616;
-  }
-  .root.static .intro {
-    color: #161616;
-  }
-  .root.static #g0 .still,
-  .root.static .still {
-    display: none !important;
-  }
-  .root.static .ending {
-    display: block;
-    color: #161616;
-  }
-}
-.root {
-  --nav: 76px;
-}
-.root .intro {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  align-items: center;
-  gap: 0 17px;
-}
-.root .intro .dateline,
-.root .intro .title {
-  grid-column: 1/-1;
-}
-.root .intro .dateline,
-.root .intro .label {
-  font: 500 11px/1.4 var(--sans);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.root .dateline span {
-  color: #aaa298;
-  letter-spacing: 0.01em;
-  text-transform: none;
-  margin-inline: 1px;
-}
-.root .intro .label {
-  gap: 5px;
-}
-.root .intro .label svg {
-  width: 14px;
-  height: 14px;
-}
-.root .intro .by {
-  font: 400 13px/1.4 var(--sans);
-  color: #b2aba0;
-  column-gap: 13px;
-}
-.root .intro .by span + span:before {
-  content: "·";
-  margin-right: 13px;
-  color: #958e86;
-}
-.root #parts .intro .title {
-  margin-top: 19px;
-  margin-bottom: 11px;
-}
-.root #parts .intro {
-  padding-bottom: 1.55em;
-}
-.root #parts .intro .by {
-  font-size: 13px;
-}
-.root #parts .intro .by span:first-child,
-.root.static .intro .by span:first-child {
-  order: 2;
-}
-.root .intro .by span + span:before {
-  display: none;
-}
-.root .intro .by span:first-child:before {
-  content: "·";
-  margin-right: 12px;
-  color: #958e86;
-}
-.root #parts[data-scene="0"] .first {
-  left: 0;
-}
-.root #parts[data-scene="0"] .first p + p span + span {
-  padding-left: 0;
-}
-.root #parts .first p span,
-.root #parts .second p span {
-  white-space: normal;
-}
-.root .verse mark,
-.root #parts mark,
-.root #parts[data-scene="3"] .second mark,
-.root.accents .verse mark,
-.root.accents #parts mark {
-  font: inherit;
-  font-style: normal;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: #11100ff2;
   color: inherit;
 }
-.root.accents :is(.verse, #parts) mark {
-  background: var(--purple);
-  color: #11100f;
-  box-shadow:
-    0.135em 0 var(--purple),
-    -0.135em 0 var(--purple);
-  border-radius: 0.02em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-.root #parts[data-scene="3"] .second {
-  font-style: normal;
-}
-.root #reader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  font: 400 13px/1.25 var(--sans);
-  color: var(--quiet);
-  width: 100%;
-  border-top: 1px solid var(--rule);
-  pointer-events: auto;
-}
-.root.scenes #reader {
-  position: absolute;
-  bottom: 0;
-  height: 68px;
-  z-index: 3;
-}
-.root #reader .way {
-  position: static;
-  pointer-events: auto;
-}
-.root #reader .looks,
-.root #reader .buttons {
-  font-size: 13px;
-}
-.root #reader .buttons {
-  order: initial;
-  gap: 22px;
-}
-.root #reader .looks {
-  justify-content: flex-start;
-  gap: 19px;
-}
-.root #reader #play {
-  min-width: 60px;
-}
-.root #reader .looks [aria-pressed="true"]:after {
-  bottom: 6px;
-}
-.root #reader .way.finished #readAll {
-  font: 400 14px/1 var(--sans);
-}
-.root.scenes .stage {
-  height: calc(100svh - var(--nav));
-}
-.root.scenes .stage #scene {
-  pointer-events: none;
-}
-.root.scenes .article > .intro {
-  display: none;
-}
-.root.scenes #parts {
-  bottom: 52px;
-}
-.root #parts[data-scene="0"] .second {
-  width: 15%;
-}
-.root.static .page {
-  width: min(980px, 100%);
-}
-.root.static .article {
-  display: block;
-  position: relative;
-  padding: 0;
-  margin: 0;
-  font: 400 clamp(22px, 1.95vw, 28px)/1.44 var(--serif);
-}
-.root.static .article > .intro {
-  display: grid;
-  position: static;
-  margin: 0;
-  padding: clamp(50px, 7svh, 85px) 0 0;
-}
-.root.static .intro .title {
-  font-size: clamp(56px, 6.1vw, 83px);
-  margin: 18px 0 13px;
-}
-.root.static .intro #reader {
-  grid-column: 1/-1;
-  margin: 38px 0 0;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--rule);
-}
-.root.static #reader .way {
-  display: none;
-}
-.root.static .verse {
-  display: block;
-  padding: 0 0 2em;
-}
-.root.static .verse:before {
-  display: none;
-}
-.root.static .column {
-  display: block;
-}
-.root.static .verse .column.two {
-  padding: 0;
-  margin: 0;
-}
-.root.static .verse section {
-  display: grid;
-  grid-template-columns: 52% 48%;
-  gap: 0;
-  align-items: center;
-  padding: 0;
-  margin: clamp(45px, 6.7svh, 85px) 0;
-}
-.root.static .verse .lines {
-  padding: 0;
-}
-.root.static .verse .lines p + p,
-.root.static .verse #g3 p + p {
-  margin-top: 1.25em;
-}
-.root.static .verse .column section .still,
-.root.static .verse .column #g0 .still {
-  width: 96%;
+
+.dialog img {
+  width: min(900px, 92vw);
   height: auto;
-  max-height: none;
-  object-fit: contain;
-  display: block;
-  margin: 0;
-  grid-column: 2;
-  grid-row: 1;
-  place-self: center;
+  margin: 5svh auto;
 }
-.root.static .verse .column #g1 .still,
-.root.static .verse .column #g2 .still {
-  width: 78%;
+
+.dialog[open] img {
+  animation: open 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.root.static .verse .column #g3 .still {
-  width: 82%;
-}
-.root.static .verse .last {
-  max-height: none;
-  height: auto;
-  width: min(670px, 96%);
-  margin: 3.5em auto 0;
-}
-.root.static .verse #g0 .note {
-  display: flex;
-  grid-column: 2;
-  grid-row: 2;
-  align-items: baseline;
-  gap: 9px;
-  border: 0;
-  padding: 0;
-  margin: -0.65em auto 0;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.root.static #g0 .note .subject {
-  margin: 0;
-  font-size: 17px;
-}
-.root.static #g0 .note .sub {
-  margin: 0;
-  font-size: 11px;
-}
-.root .after,
-.root.scenes .after,
-.root.static .after {
-  display: block;
-  border: 0;
-  padding: 0 0 26px;
-}
-.root .after .endactions {
-  display: flex;
-  justify-content: space-between;
-  color: var(--quiet);
-  padding: 15px 0;
-  border-block: 1px solid var(--rule);
-}
-@media (max-width: 1050px) {
-  .root #parts .intro {
-    column-gap: 10px;
-  }
-  .root #parts .intro .by {
-    font-size: 12px;
-    column-gap: 9px;
-  }
-  .root #parts .intro .by span:first-child:before {
-    margin-right: 9px;
-  }
-  .root #parts .intro .label {
-    font-size: 10px;
-  }
-  .root.static .verse section {
-    grid-template-columns: 53% 47%;
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(-2deg);
   }
 }
-@media (min-width: 801px) and (max-width: 950px) {
-  .root #parts[data-scene="0"] .first {
-    width: 41%;
+
+.root .dialog button {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--site-rule-strong);
+  background: var(--page);
+  font: 500 13px var(--font-functional);
+}
+
+/* ── narrower desktops ── */
+
+@media (max-width: 1180px) and (min-width: 901px) {
+  .poem {
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 0 6%;
   }
-  .root #parts[data-scene="0"] .intro .title {
-    font-size: 5.7vw;
+
+  .poem .hand {
+    width: 320px;
   }
-  .root #parts .intro .by {
-    font-size: 11px;
+
+  .poem .q p,
+  .poem .q,
+  .poem .q .big {
+    font-size: 19px;
   }
-  .root #parts[data-scene="0"] .first p {
-    font-size: 17px;
+
+  .v p {
+    font-size: 22px;
+  }
+
+  .v .big {
+    font-size: 56px;
+  }
+
+  .p {
+    width: 310px;
+  }
+
+  .facts {
+    max-width: 330px;
   }
 }
-@media (max-width: 800px) {
+
+/* ── phones and tablets: the X under the details, the drawings between the
+   stanzas ── */
+
+@media (max-width: 900px) {
   .root {
-    --nav: 62px;
+    --cx: 50vw;
+    /* 1px above the bottom of the 300px details, then a third of the width. */
+    --cy: calc(299px + 34vw);
   }
-  .root.scenes #reader {
-    height: 60px;
+
+  .t {
+    position: relative;
+    top: auto;
+    left: auto;
+    height: 300px;
+    padding: 34px var(--left) 0;
+    transform: none;
   }
-  .root.scenes #parts {
-    bottom: 53px;
+
+  .one {
+    width: auto;
+    margin: calc(68vw + 40px) 0 30svh var(--left);
+    padding-top: 0;
   }
-  .root #parts[data-scene="0"] .second {
+
+  .view {
+    --left: 8px;
+    top: 6px;
+    margin-top: 6px;
+    margin-bottom: -6px;
+  }
+
+  .root[data-view="poem"] .t {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 34px var(--left) 0;
+  }
+
+  .poem {
+    display: block;
+    margin: 0 var(--left);
+    padding: 10px 0 60px;
+  }
+
+  .poem .art {
+    display: none;
+  }
+
+  .poem .in {
+    display: block;
+  }
+
+  .poem .q p,
+  .poem .q,
+  .poem .q .big {
+    font-size: clamp(20px, 5.6vw, 24px);
+  }
+
+  .poem .q + .in {
+    margin-top: 58px !important;
+  }
+
+  .in[data-d="cross"] {
+    height: 210px;
+    margin: 10px calc(-1 * var(--left)) 0;
+  }
+
+  .in[data-d="case"] {
+    height: 230px;
+    margin: 52px 0 60px !important;
+  }
+
+  .in[data-d="map"] {
+    width: 92%;
+    margin: 60px auto 66px !important;
+    aspect-ratio: 640 / 545;
+  }
+
+  .in[data-d="crowd"] {
+    height: 270px;
+    margin: 54px calc(-1 * var(--left)) 40px !important;
+  }
+
+  .poem .in + .q {
+    margin-top: 0 !important;
+  }
+
+  .poem .hand {
     width: 100%;
+    height: 84px;
   }
-  .root #parts[data-scene="0"] .intro {
-    padding: 0;
-    top: 3.5%;
+
+  .p {
+    width: auto;
+    min-height: 104svh;
+    margin-left: var(--left);
   }
-  .root #parts[data-scene="0"] .intro .title {
-    margin: 12px 0 5px;
+
+  .v p {
+    font-size: clamp(20px, 5.6vw, 27px);
   }
-  .root #parts[data-scene="0"] .second {
-    top: 23%;
+
+  .v .big {
+    font-size: clamp(46px, 13vw, 78px);
   }
-  .root #parts[data-scene="0"] .first p {
-    top: 63%;
+
+  .tail {
+    height: 400svh;
   }
-  .root #parts[data-scene="0"] .first p + p {
-    top: calc(63% + 7.2em);
-  }
-  .root.static .page {
-    width: min(540px, 100%);
-  }
-  .root.static .verse .column section {
-    display: flex;
-    gap: 1em;
-    align-items: stretch;
-    margin: 1.8em 0;
-    flex-direction: column;
-  }
-  .root.static .verse .column section .still,
-  .root.static .verse .column #g0 .still {
-    width: min(86%, 320px);
-    margin: 0 auto;
-  }
-  .root.static .verse .column #g0 .note {
-    order: 3;
-    margin: -0.4em auto 0;
-  }
-  .root.static .article {
-    font-size: clamp(19px, 5.25vw, 24px);
-  }
-  .root.static .verse .last {
-    margin: 2em auto 0;
-    width: 100%;
-  }
-  .root.static .intro .title {
-    font-size: clamp(43px, 12vw, 66px);
-  }
-  .root.static .article > .intro {
-    padding-top: 35px;
-  }
-  .root.static .intro #reader {
-    margin-top: 24px;
+
+  .foot {
+    justify-content: flex-start;
   }
 }
-@media (max-width: 665px) {
-  .root #reader .looks,
-  .root #reader .buttons {
-    font-size: 12px;
-    gap: 14px;
-  }
-  .root.scenes #reader {
-    height: 56px;
-  }
-  .root #reader .way {
-    position: absolute;
-    bottom: 100%;
-    left: 0;
-    right: 0;
-  }
-  .root #reader .way .dots button {
-    height: 34px;
-    min-height: 34px;
-  }
-  .root #reader .way.finished {
-    bottom: calc(100% + 4px);
-  }
-  .root #reader #play {
-    min-width: 50px;
-  }
-  .root #reader .looks button {
-    min-height: 44px;
-  }
-  .root #reader .looks [aria-pressed="true"]:after {
-    bottom: 5px;
-  }
-  .root.scenes #parts {
-    bottom: 81px;
-  }
-  .root .intro .dateline,
-  .root .intro .label {
-    font-size: 10px;
-  }
-  .root #parts .intro .by,
-  .root.static .intro .by {
-    font-size: 11px;
-    gap: 8px;
-  }
-  .root .intro .by span:first-child:before {
-    margin-right: 8px;
-  }
-  .root .intro {
-    column-gap: 10px;
-  }
-  .root #parts[data-scene="0"] .first p {
-    top: 63%;
-  }
-  .root #parts[data-scene="0"] .first p + p {
-    top: calc(63% + 7.12em);
+
+@media (max-width: 480px) {
+  .facts {
+    gap: 14px 26px;
   }
 }
-@media (max-width: 800px) and (max-height: 700px) {
-  .root #parts[data-scene="0"] .intro {
-    top: 2%;
+
+/* ── before the drawing starts ──
+   The case is only a button once there is a case to press. Arriving at
+   #poem, or asking for less motion, the whole poem is shown from the first
+   paint rather than after the script has run. */
+
+.root:not([data-js]) .case {
+  display: none;
+}
+
+.root:not([data-js]):has([id="poem"]:target) .unfold {
+  display: none;
+}
+
+.root:not([data-js]):has([id="poem"]:target) .poem[hidden] {
+  display: grid !important;
+}
+
+.root:not([data-js]):has([id="poem"]:target) .t {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 520px;
+  margin-left: var(--left);
+  padding-top: 64px;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root:not([data-js]) .unfold {
+    display: none;
   }
-  .root #parts[data-scene="0"] .intro .title {
-    margin: 7px 0 4px;
+
+  .root:not([data-js]) .poem[hidden] {
+    display: grid !important;
   }
-  .root #parts[data-scene="0"] .second {
-    top: 22.3%;
+
+  .root:not([data-js]) .t {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 520px;
+    margin-left: var(--left);
+    padding-top: 64px;
+    transform: none;
   }
-  .root #parts[data-scene="0"] .first p + p {
-    top: calc(63% + 6.69em);
+
+  .dialog[open] img {
+    animation: none;
   }
 }
-.root .intro .dateline {
-  grid-row: 1;
-}
-.root .intro .title {
-  grid-row: 2;
-}
-.root .intro .label {
-  grid-row: 3;
-  grid-column: 1;
-}
-.root .intro .by {
-  grid-row: 3;
-  grid-column: 2;
-}
-@media (min-width: 666px) {
-  .root.scenes #reader {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+
+/* Without JavaScript: the whole poem, its last lines as words. */
+@media (scripting: none) {
+  .unfold,
+  .view,
+  .lane,
+  .foot,
+  .poem .art,
+  .poem .in {
+    display: none !important;
   }
-  .root.scenes #reader .buttons {
-    justify-self: end;
+
+  .poem[hidden] {
+    display: grid !important;
   }
-}
-@media (max-width: 665px) {
-  .root #reader .buttons {
-    gap: 10px;
+
+  .t {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 520px;
+    margin-left: var(--left);
+    padding-top: 64px;
+    transform: none;
   }
-  .root #parts[data-scene="0"] .first p + p span + span {
-    padding-left: 0;
+
+  .poem .hand {
+    height: auto;
   }
-}
-@media (max-width: 359px) {
-  .root #parts .intro .by,
-  .root.static .intro .by {
-    font-size: 10px;
-  }
-  .root .intro .label {
-    font-size: 9px;
+
+  .hand .sr {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
 }
-.root.static .verse .column.two .lines p:nth-child(2) mark,
-.root.static .verse .column.two #g3 p:nth-child(2) {
-  font-style: normal;
-}
-.root.static .verse .column #g1 .still,
-.root.static .verse .column #g2 .still,
-.root.static .verse .column #g3 .still {
-  max-height: none;
-  margin: 0 auto;
-}
-.root.static .verse .column #g3 .still {
-  width: 80%;
-}
-@media (min-width: 801px) {
-  .root.static .verse .column #g1 .still,
-  .root.static .verse .column #g2 .still {
-    width: 76%;
-    margin-block: -0.5em;
+
+@media (max-width: 900px) {
+  .root:not([data-js]):has([id="poem"]:target) .poem[hidden] {
+    display: block !important;
   }
-  .root.static .verse .column #g3 .still {
-    margin-block: -0.6em;
+
+  .root:not([data-js]):has([id="poem"]:target) .t {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 34px var(--left) 0;
   }
 }
-@media (min-width: 666px) and (max-width: 800px) {
-  .root #reader .looks button {
-    white-space: nowrap;
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .root:not([data-js]) .poem[hidden] {
+    display: block !important;
   }
-  .root #reader .buttons,
-  .root #reader .looks {
-    gap: 15px;
+
+  .root:not([data-js]) .t {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 34px var(--left) 0;
   }
-  .root #reader .dots button {
-    width: 21px;
+}
+
+@media (max-width: 900px) and (scripting: none) {
+  .poem[hidden] {
+    display: block !important;
+  }
+
+  .t {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 34px var(--left) 0;
   }
 }

@@ -104,38 +104,15 @@ const Byline = ({ post }) => {
   )
 }
 
-// A reflection with no cover yet is shown by its chosen lines: the excerpt,
-// its line breaks written " / ". They are the cover, so they are not repeated
-// as the dek.
-const verseOf = post =>
-  formOf(post) === "reflections" && !post.frontmatter?.cover_image && post.frontmatter?.excerpt
-    ? post.frontmatter.excerpt.split(" / ")
-    : null
+const excerptOf = post => post.frontmatter?.excerpt || post.excerpt
 
-const excerptOf = post => (verseOf(post) ? null : post.frontmatter?.excerpt || post.excerpt)
-
-const Cover = ({ post, px, className }) => {
-  const verse = verseOf(post)
-  return (
-    <div className={`${styles.cover} ${verse ? styles.verseCover : ""} ${className}`}>
-      {post.frontmatter?.cover_image ? (
-        <PhotoImage source={post.frontmatter.cover_image} px={px} alt="" />
-      ) : verse ? (
-        <>
-          <Mark form="reflections" />
-          <p className={styles.verse}>
-            {verse.map((line, i) => (
-              <React.Fragment key={i}>
-                {i ? <br /> : null}
-                {line}
-              </React.Fragment>
-            ))}
-          </p>
-        </>
-      ) : null}
-    </div>
-  )
-}
+const Cover = ({ post, px, className }) => (
+  <div className={`${styles.cover} ${className}`}>
+    {post.frontmatter?.cover_image ? (
+      <PhotoImage source={post.frontmatter.cover_image} px={px} alt="" />
+    ) : null}
+  </div>
+)
 
 // Each label leads its own options, as Photography sets its kit.
 const FilterGroup = ({ icon, label, options, value, onChange, marks = false }) => (

@@ -5,10 +5,11 @@ date: 2026-12-22
 form: reflections
 category: Reflection
 excerpt: I was going up, / he was going down.
+cover:
 ---
 <!--story:unbothered-->
 
-January 2026, London
+January 2026
 
 <!--step:poem-->
 
@@ -34,7 +35,7 @@ something of the sort.
 So all I did
 was give him a big smile.
 
-<mark>Damn right.</mark>
+Damn right.
 
 Red lipstick on -
 it has been a while.
@@ -54,14 +55,15 @@ what if I just
 all the same?
 
 Whatever life throws at you.
-
 In motion,
 yet unbothered.
 
 <!--step:place-->
 
-Charing Cross
+Charing Cross, London
 
-London Underground
+<!--step:notebook-->
+
+13 December 2026
 
 <!--/story-->
