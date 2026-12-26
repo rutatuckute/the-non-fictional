@@ -161,17 +161,22 @@ function forms(g) {
   if (g.narrow) return formsNarrow(g)
   const { r, S } = g
   const rw = r.x1 - r.x0, gap = 12 * S, G = 44 * S, labH = 30 * S
-  const cw = Math.min(250 * S, (rw - 3 * gap - 2 * G) / 4.45), ch = cw / 1.5
+  const essays = writings.filter(w => w.format === "essay"), data = writings.filter(w => w.format === "data")
+  const reflections = writings.filter(w => w.format === "reflection")
+  // The reflections' column is a narrow empty slot until there is one, then a
+  // full column of covers like the data's.
+  const rc = reflections.length ? 1 : 0.45
+  const cw = Math.min(250 * S, (rw - 3 * gap - 2 * G) / (4 + rc)), ch = cw / 1.5
   const ty = r.y0 + labH + 10, capH = 78 * S
   const pos = {}, labels = []
-  const essays = writings.filter(w => w.format === "essay"), data = writings.filter(w => w.format === "data")
   essays.forEach((w, i) => { pos[w.id] = { x: r.x0 + (i % 3) * (cw + gap) + cw / 2, y: ty + Math.floor(i / 3) * (ch + capH) + ch / 2, w: cw, cap: true } })
-  const xr = r.x0 + 3 * cw + 2 * gap + G, xd = xr + 0.45 * cw + G
+  const xr = r.x0 + 3 * cw + 2 * gap + G, xd = xr + rc * cw + G
+  reflections.forEach((w, i) => { pos[w.id] = { x: xr + cw / 2, y: ty + i * (ch + capH) + ch / 2, w: cw, cap: true } })
   data.forEach((w, i) => { pos[w.id] = { x: xd + cw / 2, y: ty + i * (ch + capH) + ch / 2, w: cw, cap: true } })
   const group = (x, y, form, n, plural, z = Z_FRONT) => labels.push({ x, y: y - labH, z, cls: "group", html: `<b style="color:${CSS[form]};font-weight:500">${plural}</b><span>${n}</span>` })
   group(r.x0, ty, "essay", essays.length, "Essays")
-  group(xr, ty, "reflection", 0, "Reflections")
-  labels.push({ x: xr, y: ty, z: Z_FRONT, cls: "slot", w: 0.45 * cw, h: 2 * ch + capH - 18 * S, html: "Nothing here yet" })
+  group(xr, ty, "reflection", reflections.length, "Reflections")
+  if (!reflections.length) labels.push({ x: xr, y: ty, z: Z_FRONT, cls: "slot", w: 0.45 * cw, h: 2 * ch + capH - 18 * S, html: "Nothing here yet" })
   group(xd, ty, "data", data.length, "Data")
   const py = ty + 2 * (ch + capH) + 8 * S + labH
   group(r.x0, py, "photography", photographs.length, "Photography", Z_BACK)
@@ -189,10 +194,19 @@ function formsNarrow(g) {
   group(r.x0, y, "essay", essays.length, "Essays")
   essays.forEach((w, i) => { pos[w.id] = { x: r.x0 + (i % 3) * (cw + gap) + cw / 2, y: y + Math.floor(i / 3) * (ch + gap) + ch / 2, w: cw } })
   y += 2 * (ch + gap) + labH + 6
+  const reflections = writings.filter(w => w.format === "reflection")
   group(r.x0, y, "data", data.length, "Data")
   data.forEach((w, i) => { pos[w.id] = { x: r.x0 + i * (cw + gap) + cw / 2, y: y + ch / 2, w: cw } })
-  group(r.x0 + 2 * (cw + gap), y, "reflection", 0, "Reflections")
-  labels.push({ x: r.x0 + 2 * (cw + gap), y, z: Z_FRONT, cls: "slot", w: cw, h: ch, html: "Nothing here yet" })
+  if (!reflections.length) {
+    group(r.x0 + 2 * (cw + gap), y, "reflection", 0, "Reflections")
+    labels.push({ x: r.x0 + 2 * (cw + gap), y, z: Z_FRONT, cls: "slot", w: cw, h: ch, html: "Nothing here yet" })
+  } else {
+    // a row of their own, under the data
+    y += ch + labH + 6
+    group(r.x0, y, "reflection", reflections.length, "Reflections")
+    reflections.forEach((w, i) => { pos[w.id] = { x: r.x0 + (i % 3) * (cw + gap) + cw / 2, y: y + Math.floor(i / 3) * (ch + gap) + ch / 2, w: cw } })
+    y += Math.floor((reflections.length - 1) / 3) * (ch + gap)
+  }
   y += ch + labH + 10
   group(r.x0, y, "photography", photographs.length, "Photography", Z_BACK)
   Object.assign(pos, mosaicFit(photographs, r.x0, rw, y, r.y1 - y, 44, 3).pos)
@@ -295,7 +309,9 @@ function fromPixels(px, depthOf, tilt) {
   L.labels = px.labels.map(l => ({ ...l, world: toWorld(l.x, l.y, l.z || 0), world2: l.w ? toWorld(l.x + l.w, l.y + l.h, l.z || 0) : null }))
   L.tilt = tilt
   nodes.forEach((n, i) => {
-    const p = px.pos[n.id]
+    // A work a scene has no place for sits out that scene (no width) rather
+    // than stopping the whole room.
+    const p = px.pos[n.id] || { x: G.W / 2, y: G.H / 2, w: 0, o: 0 }
     const z = depthOf(n, p)
     const [x, y, zz, f] = toWorld(p.x, p.y, z)
     L.pos.set([x, y, zz], i * 3)
