@@ -73,7 +73,7 @@ function shapes() {
     [N([595, 981, 584, 967, 568, 948]), N([568, 948, 558, 947, 547, 940]), N([568, 948, 567, 940, 566, 930])]]
   const FLARE = [[538, 885, 531, 900, 538, 914, 549, 925], [614, 877, 613, 893, 600, 910], [688, 907, 678, 922, 659, 932], [712, 950, 700, 966, 686, 973], [716, 997, 700, 1003, 683, 1002], [653, 1024, 662, 1038, 675, 1042, 689, 1041], [515, 962, 495, 963, 475, 982], [516, 1010, 503, 1018, 497, 1043]].map(N)
   // The bulb, drawn a little smaller than in the notebook: scaled about where the wire meets the glass.
-  const bz = p => [809.195 + (p[0] - 238) * .3, 171.895 + (p[1] - 462) * .3], Bk = l => pen_(pairs(l), bz)
+  const bz = p => [809.195 + (p[0] - 238) * .23, 171.895 + (p[1] - 462) * .23], Bk = l => pen_(pairs(l), bz)
   const GLASS = Bk([238, 462, 228, 425, 206, 404, 188, 402, 176, 413, 151, 380, 138, 322, 142, 270, 160, 221, 200, 180, 250, 151, 310, 137, 385, 135, 440, 155, 490, 205, 515, 260, 524, 325, 511, 380, 482, 416, 456, 412, 430, 406, 401, 425, 380, 460]),
     FIL = Bk([284, 462, 292, 400, 297, 332, 296, 297, 284, 284, 265, 297, 265, 317, 290, 327, 320, 328, 350, 326, 374, 306, 371, 287, 353, 285, 333, 309, 328, 370, 325, 460]),
     CAP = Bk([222, 468, 300, 474, 394, 466, 398, 478, 300, 487, 220, 482, 204, 495, 232, 501, 330, 492, 404, 494, 394, 512, 300, 517, 216, 512, 232, 527, 310, 529, 389, 518, 374, 534, 300, 541, 262, 540, 272, 553, 374, 544, 377, 556, 310, 563, 248, 560, 290, 571, 354, 566, 349, 580, 310, 588, 297, 578, 350, 573]),
@@ -104,6 +104,7 @@ export function mountUnbothered(root, assets) {
 
   let mode = "story"; let W_ = 0, H_ = 0, dpr = 1, small = false, cues = [], u = -1, time = 0, I = null, dt = 0
   let herT0 = null // when she started riding in the ending (story view)
+  let crossT0 = null // when Whole poem's escalators came into view: the riders start there, both in sight
   let alive = true, raf = 0, last = 0, shown = true, awake = !document.hidden, painted = ""
 
   // ---------- pieces ----------
@@ -287,8 +288,8 @@ export function mountUnbothered(root, assets) {
 
     // 2. The case, always opening and closing
     const ck = caseScale(), cX = G.x, cY = view(G.mid[1] + G.caseDY), near = cY > -H_ * .35 && cY < H_ * 1.3; runCase(near && u > .66)
-    // On a phone the case sits just under the first lines: it comes in as the bubble sets off.
-    const caseIn = small ? sm(.5, .75, u) : 1
+    // The case sits just under the first lines (on short screens too): it comes in as the bubble sets off.
+    const caseIn = small ? sm(.5, .75, u) : sm(.3, .6, u)
     if (near && caseIn > 0) { g.save(); g.globalAlpha = caseIn; jabra(cX, cY, ck, box.o); g.restore() }
     const quiet = near ? sm(.72, 1, box.o) : 0
 
@@ -406,10 +407,10 @@ export function mountUnbothered(root, assets) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W_, H_); const o = cv.getBoundingClientRect()
     runCase(true)
     for (const e of spots()) {
-      const b = e.getBoundingClientRect(), x = b.left - o.left, y = b.top - o.top, w = b.width, h = b.height; if (y > H_ + 40 || y + h < -60) continue
-      const d = e.dataset.d
+      const b = e.getBoundingClientRect(), x = b.left - o.left, y = b.top - o.top, w = b.width, h = b.height, d = e.dataset.d
+      if (y > H_ + 40 || y + h < -60) { if (d === 'cross') crossT0 = null; continue }
       if (d === 'cross') {
-        const cx = x + w / 2, cy = y + h * .52, st = w / 12.5, v = st * .62, run = time * v, ph = run % st, L = st * 18, home = k => (((k * st + run) % L) + L) % L - L / 2, hx = home(-5 + 9), mx = home(-4 + 9), rr = st * .31, near = -(hx + mx) * SL < st * 3.4 && hx < w / 2, sa = tween('sayP', near, .42)
+        crossT0 ??= time; const cx = x + w / 2, cy = y + h * .52, st = w / 12.5, v = st * .62, run = (time - crossT0) * v, ph = run % st, L = st * 13, home = k => (((k * st + run) % L) + L) % L - L / 2, hx = home(3), mx = home(4), rr = st * .31, near = -(hx + mx) * SL < st * 3.4 && hx < w / 2, sa = tween('sayP', near, .42)
         g.save(); g.beginPath(); g.rect(x, y - 10, w, h + 20); g.clip(); escalator(cx, cy, false, st, ph, x - st, x + w + st, .9); escalator(cx, cy, true, st, ph, x - st, x + w + st, 1)
         const hisY = cy + hx * SL; rider(cx + hx, hisY, rr, false); rider(cx + mx, cy - mx * SL, rr, true); bubble(cx + hx + 3, hisY - rr * 2.3, st * 2.6 * sa * (1 + .28 * Math.sin(sa * Math.PI)), 1, Math.min(1, sa * 2))
         for (const s of [0, 1]) { const q = g.createLinearGradient(s ? x + w : x, 0, s ? x + w - st * 2 : x + st * 2, 0); q.addColorStop(0, '#11100f'); q.addColorStop(1, '#11100f00'); g.fillStyle = q; g.fillRect(s ? x + w - st * 2 : x - 1, y - 20, st * 2 + 1, h + 40) } g.restore()
@@ -437,7 +438,7 @@ export function mountUnbothered(root, assets) {
   function setView(to, where) {
     if (to === mode && where === undefined) return
     const k = where ?? (mode === 'story' ? (u < .35 ? -1 : Math.min(7, Math.round(u))) : (scrollY < 120 ? -1 : lines.reduce((m, e, i) => Math.abs(mid(e) - innerHeight / 2) < Math.abs(mid(lines[m]) - innerHeight / 2) ? i : m, 0)))
-    mode = to; root.dataset.view = to; unfold.hidden = to !== 'story'; poem.hidden = to !== 'poem'
+    mode = to; crossT0 = null; root.dataset.view = to; unfold.hidden = to !== 'story'; poem.hidden = to !== 'poem'
     toggles.forEach(b => b.setAttribute('aria-pressed', b.dataset.to === to)); root.dispatchEvent(new CustomEvent('unbothered:view', { detail: to }))
     measure(); let y = 0
     if (k >= 0) { if (to === 'poem') y = mid(lines[k]) + scrollY - innerHeight / 2; else y = k === 7 ? story.getBoundingClientRect().top + scrollY + story.offsetHeight - H_ : story.getBoundingClientRect().top + scrollY + G.mid[k] - G.line }
