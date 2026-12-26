@@ -218,8 +218,10 @@ const Note = ({ note, className = '' }: { note: SideNote; className?: string }) 
   </aside>
 )
 
-const Actions = ({ link, share }: { link: string | null; share: string }) => (
-  <p className={styles.actions}>
+// A story that is the whole piece may add its own action to this row (see
+// data-story-actions), beside Share and in the same style.
+const Actions = ({ link, share, story = false }: { link: string | null; share: string; story?: boolean }) => (
+  <p className={styles.actions} {...(story ? { 'data-story-actions': '' } : {})}>
     {link ? (
       <a className={actionStyles.action} href={link} rel="noopener noreferrer" target="_blank">
         <Icon>
@@ -428,7 +430,7 @@ export default async function ArticlePage({
             />
             <footer className={styles.wholeEnd}>
               <Library sources={fm.sources} />
-              <Actions link={fm.link} share={share} />
+              <Actions link={fm.link} share={share} story />
             </footer>
           </article>
 

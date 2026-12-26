@@ -5,7 +5,7 @@ date: 2026-12-22
 form: reflections
 category: Reflection
 excerpt: I was going up, / he was going down.
-cover:
+cover: /images/uploads/blog-unbothered-cover.jpg
 ---
 <!--story:unbothered-->
 

@@ -72,7 +72,8 @@ function shapes() {
     [N([596, 985, 574, 986, 546, 976]), N([546, 976, 533, 980, 518, 980]), N([546, 976, 543, 964, 540, 952])],
     [N([595, 981, 584, 967, 568, 948]), N([568, 948, 558, 947, 547, 940]), N([568, 948, 567, 940, 566, 930])]]
   const FLARE = [[538, 885, 531, 900, 538, 914, 549, 925], [614, 877, 613, 893, 600, 910], [688, 907, 678, 922, 659, 932], [712, 950, 700, 966, 686, 973], [716, 997, 700, 1003, 683, 1002], [653, 1024, 662, 1038, 675, 1042, 689, 1041], [515, 962, 495, 963, 475, 982], [516, 1010, 503, 1018, 497, 1043]].map(N)
-  const bz = p => [845 + (p[0] - 331) * .385, 46 + (p[1] - 135) * .385], Bk = l => pen_(pairs(l), bz)
+  // The bulb, drawn a little smaller than in the notebook: scaled about where the wire meets the glass.
+  const bz = p => [809.195 + (p[0] - 238) * .3, 171.895 + (p[1] - 462) * .3], Bk = l => pen_(pairs(l), bz)
   const GLASS = Bk([238, 462, 228, 425, 206, 404, 188, 402, 176, 413, 151, 380, 138, 322, 142, 270, 160, 221, 200, 180, 250, 151, 310, 137, 385, 135, 440, 155, 490, 205, 515, 260, 524, 325, 511, 380, 482, 416, 456, 412, 430, 406, 401, 425, 380, 460]),
     FIL = Bk([284, 462, 292, 400, 297, 332, 296, 297, 284, 284, 265, 297, 265, 317, 290, 327, 320, 328, 350, 326, 374, 306, 371, 287, 353, 285, 333, 309, 328, 370, 325, 460]),
     CAP = Bk([222, 468, 300, 474, 394, 466, 398, 478, 300, 487, 220, 482, 204, 495, 232, 501, 330, 492, 404, 494, 394, 512, 300, 517, 216, 512, 232, 527, 310, 529, 389, 518, 374, 534, 300, 541, 262, 540, 272, 553, 374, 544, 377, 556, 310, 563, 248, 560, 290, 571, 354, 566, 349, 580, 310, 588, 297, 578, 350, 573]),
@@ -95,7 +96,7 @@ const IMAGES = ["brain", "brainink", "dot", "dotme", "bud", "other"]
 export function mountUnbothered(root, assets) {
   const $ = q => root.querySelector(`[data-u="${q}"]`), $$ = q => [...root.querySelectorAll(`[data-u="${q}"]`)]
   const cv = $("canvas"), g = cv.getContext("2d"), story = root, stanzas = $$("stanza"), anchor = $("cross"), caseBtn = $("case")
-  const unfold = $("unfold"), poem = $("poem"), other = $("other"), nb = $("notebook"), nbo = $("notebook-open"), toggles = [...root.querySelectorAll("[data-to]")]
+  const unfold = $("unfold"), poem = $("poem"), nb = $("notebook"), nbo = $("notebook-open"), toggles = [...root.querySelectorAll("[data-to]")]
   const lines = $$("verse")
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches
   const { scriptWords, LOOP, WIRE, BRANCH, FLARE, GLASS, FIL, CAP, BEAM, HL, HR, BODY, OUT, TALK } = shapes()
@@ -108,9 +109,22 @@ export function mountUnbothered(root, assets) {
   // ---------- pieces ----------
   function dot(x, y, r, col, a = 1) { if (a <= 0 || r <= 0) return; g.save(); g.globalAlpha *= a; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = col; g.fill(); g.restore() }
   function img(im, x, y, w, a = 1, rot = 0, mirror = 1) { if (a <= .002 || w < .5) return; const h = w * im.height / im.width; g.save(); g.globalAlpha *= clamp(a); g.translate(x, y); if (rot) g.rotate(rot); g.scale(mirror, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore() }
-  function ink_(l, w, t0 = 0, t1 = 1, col = ink, a = 1) {
+  // Pencil, not ink: the paper's grain shows back through a line. The grain is fixed to
+  // the screen, one speck a pixel, like paper under a pencil. Call it with the line's path current.
+  const grainTile = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), d = x.createImageData(96, 96); let n = 7
+    const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647
+    for (let i = 0; i < d.data.length; i += 4) { const r = rnd(); d.data[i] = 17; d.data[i + 1] = 16; d.data[i + 2] = 15; d.data[i + 3] = r < .45 ? 0 : Math.round(255 * Math.pow((r - .45) / .55, 1.6)) }
+    x.putImageData(d, 0, 0); return c
+  })()
+  let grainPat = null
+  function rub(k, path) {
+    if (k <= 0) return; grainPat ??= g.createPattern(grainTile, 'repeat'); grainPat.setTransform(g.getTransform().inverse().scale(dpr))
+    g.save(); g.strokeStyle = grainPat; g.globalAlpha *= k; path ? g.stroke(path) : g.stroke(); g.restore()
+  }
+  function ink_(l, w, t0 = 0, t1 = 1, col = ink, a = 1, grit = 0) {
     if (t1 <= t0 || a <= .004) return; const A = t0 * l.L, B = t1 * l.L; g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(...along(l, t0))
-    for (const e of l) if (e[2] > A && e[2] < B) g.lineTo(e[0], e[1]); g.lineTo(...along(l, t1)); g.stroke(); g.restore()
+    for (const e of l) if (e[2] > A && e[2] < B) g.lineTo(e[0], e[1]); g.lineTo(...along(l, t1)); g.stroke(); rub(grit); g.restore()
   }
   function neuron(p, a) { // grows out of its centre, then a red charge runs to the tips with every thought
     if (p <= 0 || a <= .01) return; const q = calm ? .6 : (time / 2.3) % 1, ch = sm(.12, .72, q), tip = sm(.5, .68, q) * (1 - sm(.72, 1, q))
@@ -125,8 +139,9 @@ export function mountUnbothered(root, assets) {
     ink_(GLASS, 4.6, 0, gl, ink, a); ink_(FIL, 3.6, 0, fi, ink, a); ink_(FIL, 3.6, 0, 1, red, a * lit * (.7 + .3 * pulse)); ink_(CAP, 3.1, 0, ca, ink, a)
     BEAM.forEach((b, i) => { const e = clamp(lit * 1.6 - i * .05); ink_(b, 4.2, .12 * (1 - pulse), e * (.86 + .14 * pulse), ink, a) })
   }
+  const GRIT = .35 // the smile is a little pencil-like, as in the notebook
   function smile(p, col, w, a = 1) { // hook, line, hook
-    ink_(HL, w, 0, clamp(p / .12), col, a); ink_(BODY, w, 0, clamp((p - .1) / .78), col, a); ink_(HR, w, 0, clamp((p - .86) / .14), col, a); return along(BODY, clamp((p - .1) / .78))
+    ink_(HL, w, 0, clamp(p / .12), col, a, GRIT); ink_(BODY, w, 0, clamp((p - .1) / .78), col, a, GRIT); ink_(HR, w, 0, clamp((p - .86) / .14), col, a, GRIT); return along(BODY, clamp((p - .1) / .78))
   }
   function put(id, a = 1, zoom = 1, rot = 0) { const [x, y, w, h] = RECT[id]; img(I[id], x + w / 2, y + h / 2, w * zoom, a, rot) }
   // The thought runs through the folds of the brain itself: a red wave in her own pencil lines
@@ -377,8 +392,8 @@ export function mountUnbothered(root, assets) {
       g.beginPath()
       for (let i = 0; i <= N; i++) { const p = i / N, x = -A * (1 - p), [a, b] = armL(p), t = [sx + (a - 76) * k, Y + (b - 108) * k + hold]; g[i ? 'lineTo' : 'moveTo'](lerp(X + x, t[0], e), lerp(stair(x, false), t[1], e)) }
       for (let i = 1; i <= N; i++) { const p = i / N, x = A * p, [a, b] = armR(p), t = [sx + (a - 76) * k, Y + (b - 108) * k + hold]; g.lineTo(lerp(X + x, t[0], e), lerp(stair(x, true), t[1], e)) }
-      g.stroke()
-      const tips = sm(.82, 1, bend); if (tips > 0) { g.globalAlpha = tips; g.translate(sx - 76 * k, Y - 108 * k + hold); g.scale(k, k); g.lineWidth = 5.6; g.stroke(P('M29 8 C19 7 11 15 13 32 M182 10 Q199 23 187 38')) }
+      g.stroke(); rub(GRIT * sm(.1, .75, bend))
+      const tips = sm(.82, 1, bend), hooks = P('M29 8 C19 7 11 15 13 32 M182 10 Q199 23 187 38'); if (tips > 0) { g.globalAlpha = tips; g.translate(sx - 76 * k, Y - 108 * k + hold); g.scale(k, k); g.lineWidth = 5.6; g.stroke(hooks); rub(GRIT, hooks) }
       g.restore()
     }
     if (mode === 'poem') return
@@ -423,7 +438,7 @@ export function mountUnbothered(root, assets) {
     if (to === mode && where === undefined) return
     const k = where ?? (mode === 'story' ? (u < .35 ? -1 : Math.min(7, Math.round(u))) : (scrollY < 120 ? -1 : lines.reduce((m, e, i) => Math.abs(mid(e) - innerHeight / 2) < Math.abs(mid(lines[m]) - innerHeight / 2) ? i : m, 0)))
     mode = to; root.dataset.view = to; unfold.hidden = to !== 'story'; poem.hidden = to !== 'poem'
-    toggles.forEach(b => b.setAttribute('aria-pressed', b.dataset.to === to)); other.textContent = to === 'story' ? 'Read the whole poem' : 'Watch it unfold'
+    toggles.forEach(b => b.setAttribute('aria-pressed', b.dataset.to === to)); root.dispatchEvent(new CustomEvent('unbothered:view', { detail: to }))
     measure(); let y = 0
     if (k >= 0) { if (to === 'poem') y = mid(lines[k]) + scrollY - innerHeight / 2; else y = k === 7 ? story.getBoundingClientRect().top + scrollY + story.offsetHeight - H_ : story.getBoundingClientRect().top + scrollY + G.mid[k] - G.line }
     jump(y); if (to === 'story') u = at(Math.max(0, -story.getBoundingClientRect().top)); box.o = box.want
@@ -445,7 +460,7 @@ export function mountUnbothered(root, assets) {
   const io = new IntersectionObserver(([e]) => { shown = e.isIntersecting; shown ? loop() : halt() })
   const onVisible = () => { awake = !document.hidden; awake ? loop() : halt() }
 
-  caseBtn.addEventListener('click', onCase); toggles.forEach(b => b.addEventListener('click', onToggle)); other.addEventListener('click', onOther)
+  caseBtn.addEventListener('click', onCase); toggles.forEach(b => b.addEventListener('click', onToggle)); root.addEventListener('unbothered:other', onOther)
   nbo.addEventListener('click', onOpen); nb.addEventListener('click', onShut); nb.addEventListener('close', onClosed)
   document.addEventListener('visibilitychange', onVisible)
   root.dataset.js = ''
@@ -463,12 +478,12 @@ export function mountUnbothered(root, assets) {
   return () => {
     alive = false; halt(); ro.disconnect(); io.disconnect()
     removeEventListener('resize', remeasure); document.fonts?.removeEventListener?.('loadingdone', remeasure); document.removeEventListener('visibilitychange', onVisible)
-    caseBtn.removeEventListener('click', onCase); toggles.forEach(b => b.removeEventListener('click', onToggle)); other.removeEventListener('click', onOther)
+    caseBtn.removeEventListener('click', onCase); toggles.forEach(b => b.removeEventListener('click', onToggle)); root.removeEventListener('unbothered:other', onOther)
     nbo.removeEventListener('click', onOpen); nb.removeEventListener('click', onShut); nb.removeEventListener('close', onClosed)
     if (nb.open) nb.close()
     // Back to the page as the server sent it, so a second mount starts clean.
     root.dataset.view = 'story'; unfold.hidden = false; poem.hidden = true; delete root.dataset.js
-    toggles.forEach(b => b.setAttribute('aria-pressed', b.dataset.to === 'story')); other.textContent = 'Read the whole poem'
+    toggles.forEach(b => b.setAttribute('aria-pressed', b.dataset.to === 'story')); root.dispatchEvent(new CustomEvent('unbothered:view', { detail: 'story' }))
     stanzas.forEach(s => { s.style.opacity = '' }); caseBtn.removeAttribute('style'); caseBtn.setAttribute('aria-pressed', 'true')
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height)
   }

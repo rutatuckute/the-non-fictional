@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 
 import { Glyph } from "../../redesign/FieldKey"
 import postStyles from "../../../styles/blog-post.module.css"
@@ -90,8 +91,32 @@ const UnbotheredReflection = ({ intro = "", steps = [], names = [], title, form 
   const count = stanzas.reduce((sum, lines) => sum + lines.length, 0)
   const ending = stanzas[ENDING] || []
   const root = React.useRef(null)
+  // "Read the whole poem" sits beside Share, in the row the page keeps for a
+  // story's own action. It exists only once the script runs, as it needs it.
+  const [slot, setSlot] = React.useState(null)
+  const [view, setView] = React.useState("story")
 
+  React.useEffect(() => {
+    const el = root.current
+    const onView = e => setView(e.detail)
+    el.addEventListener("unbothered:view", onView)
+    setSlot(document.querySelector("[data-story-actions]"))
+    return () => el.removeEventListener("unbothered:view", onView)
+  }, [])
   React.useEffect(() => mountUnbothered(root.current, ASSETS), [])
+
+  const other = (
+    <button
+      className={actionStyles.action}
+      type="button"
+      onClick={() => root.current?.dispatchEvent(new CustomEvent("unbothered:other"))}
+    >
+      <svg className={postStyles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        {view === "poem" ? <path d="M3 19h4v-4h4v-4h4V7h4V3" /> : <path d="M4 6h16M4 10h11M4 14h14M4 18h8" />}
+      </svg>
+      {view === "poem" ? "Watch it unfold" : "Read the whole poem"}
+    </button>
+  )
 
   return (
     <div ref={root} className={styles.root} data-view="story" suppressHydrationWarning>
@@ -165,38 +190,30 @@ const UnbotheredReflection = ({ intro = "", steps = [], names = [], title, form 
         </div>
       </div>
 
-      {/* Whole poem: the text in one column, the drawings beside it (between
-          the stanzas on a phone). */}
+      {/* Whole poem: the text in one column, each drawing beside the stanzas
+          it belongs to (in the grid's rows; see .poem), or between the
+          stanzas on a phone. */}
       <div className={styles.poem} id="poem" data-u="poem" hidden suppressHydrationWarning>
-        <div>
-          {GROUPS.map((group, i) => (
-            <React.Fragment key={i}>
-              {INLINE[i] ? <i className={styles.in} data-d={INLINE[i]} /> : null}
-              <div className={styles.q} data-u="verse">
-                <Group stanzas={stanzas} group={group} />
-              </div>
-            </React.Fragment>
-          ))}
-          <i className={styles.in} data-d="crowd" />
-          <div className={styles.q} data-u="verse">
-            <p className={styles.hand} data-d="hand">
-              <Ending lines={ending} />
-            </p>
-          </div>
+        {GROUPS.map((group, i) => (
+          <React.Fragment key={i}>
+            {INLINE[i] ? <i className={styles.in} data-d={INLINE[i]} /> : null}
+            <div className={styles.q} data-u="verse" style={{ gridRow: i + 1 }}>
+              <Group stanzas={stanzas} group={group} />
+            </div>
+          </React.Fragment>
+        ))}
+        <i className={styles.in} data-d="crowd" />
+        <div className={styles.q} data-u="verse" style={{ gridRow: GROUPS.length + 1 }}>
+          <p className={styles.hand} data-d="hand">
+            <Ending lines={ending} />
+          </p>
         </div>
-        <div className={styles.art} aria-hidden="true">
-          <i data-d="cross" />
-          <i data-d="case" />
-          <i data-d="map" />
-          <i data-d="crowd" />
-        </div>
+        {["cross", "case", "map", "crowd"].map(name => (
+          <i key={name} className={styles.art} data-d={name} aria-hidden="true" />
+        ))}
       </div>
 
-      <div className={styles.foot}>
-        <button className={`${actionStyles.action} ${styles.other}`} type="button" data-u="other">
-          Read the whole poem
-        </button>
-      </div>
+      {slot ? createPortal(other, slot) : null}
 
       <dialog className={styles.dialog} data-u="notebook" aria-label="Notebook page">
         <button type="button">Close</button>

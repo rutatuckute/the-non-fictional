@@ -281,17 +281,25 @@
 
 /* ── Whole poem ── */
 
+/* One grid: the stanzas down the left, one row each (their row is set on
+   them), and each drawing beside the stanzas it belongs to. The rows are the
+   stanzas' height; the drawings fit inside them, so the poem keeps its own
+   spacing. */
 .poem {
+  --line: calc(23px * 1.42);
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);
-  gap: 0 9%;
+  align-items: start;
+  column-gap: 9%;
+  row-gap: var(--line);
   margin: 0 var(--left);
   padding: 52px 0 90px;
 }
 
 .poem .q {
+  grid-column: 1;
   font-size: 23px;
 }
 
@@ -300,8 +308,7 @@
   line-height: 1.42;
 }
 
-.poem .q p + p,
-.poem .q ~ .q {
+.poem .q p + p {
   margin-top: 1.42em;
 }
 
@@ -315,12 +322,6 @@
   font-size: 23px;
 }
 
-.art {
-  display: flex;
-  flex-direction: column;
-  gap: 104px;
-}
-
 .poem [data-d] {
   display: block;
 }
@@ -329,27 +330,45 @@
   display: none;
 }
 
-.art [data-d="cross"] {
+/* The escalators beside the first two stanzas, as tall as they are. */
+.art[data-d="cross"] {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
   width: 62%;
-  height: 290px;
+  min-height: 180px;
   margin-left: 12%;
 }
 
-.art [data-d="case"] {
+/* The case beside "But I had my earbuds on" and "On instinct": set to the
+   bottom of the two, so the earbuds lifting out stay clear of the
+   escalators above. */
+.art[data-d="case"] {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: end;
   width: 46%;
   height: 236px;
   margin-left: 30%;
 }
 
-.art [data-d="map"] {
+/* Inside the head: from the smile to the second thought. */
+.art[data-d="map"] {
+  grid-column: 2;
+  grid-row: 4 / span 3;
+  align-self: center;
   width: 76%;
   margin-left: 12%;
   aspect-ratio: 640 / 545;
 }
 
-.art [data-d="crowd"] {
+/* The crowd and the smile beside "keep smiling" and the ending. */
+.art[data-d="crowd"] {
+  grid-column: 2;
+  grid-row: 7 / span 2;
+  align-self: stretch;
   width: 84%;
-  height: 320px;
+  min-height: 200px;
   margin-left: 8%;
 }
 
@@ -359,29 +378,6 @@
   width: 16.8em;
   max-width: 100%;
   aspect-ratio: 886 / 206;
-}
-
-/* ── the end of the piece ── */
-
-.foot {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: flex-end;
-  margin: 0 var(--left);
-  padding: 28px 0 32px;
-}
-
-.root .other {
-  --action-accent: var(--lilac);
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--site-rule-strong);
-  font: 500 14px / 1 var(--font-functional);
-}
-
-.root .other:hover {
-  border-color: var(--lilac);
 }
 
 /* The notebook page, over everything. */
@@ -436,8 +432,17 @@
 
 @media (max-width: 1180px) and (min-width: 901px) {
   .poem {
+    --line: calc(19px * 1.42);
     grid-template-columns: 310px minmax(0, 1fr);
-    gap: 0 6%;
+    column-gap: 6%;
+  }
+
+  .art[data-d="case"] {
+    height: 210px;
+  }
+
+  .art[data-d="map"] {
+    width: 70%;
   }
 
   .poem .q p,
@@ -522,6 +527,10 @@
     font-size: clamp(20px, 5.6vw, 24px);
   }
 
+  .poem .q ~ .q {
+    margin-top: 1.42em;
+  }
+
   .poem .q + .in {
     margin-top: 58px !important;
   }
@@ -571,10 +580,6 @@
 
   .p.near {
     min-height: 70svh;
-  }
-
-  .foot {
-    justify-content: flex-start;
   }
 }
 
@@ -640,7 +645,6 @@
   .unfold,
   .view,
   .lane,
-  .foot,
   .poem .art,
   .poem .in {
     display: none !important;
