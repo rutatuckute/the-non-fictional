@@ -224,7 +224,7 @@ const HomeSpace = ({ space }) => {
       </div>
 
       <div className={styles.footer}>
-        <SiteFooter />
+        <SiteFooter credit />
       </div>
 
       <div className={styles.tip} data-hs="tip" aria-hidden="true" />
