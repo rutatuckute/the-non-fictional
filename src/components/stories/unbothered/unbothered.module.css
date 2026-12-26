@@ -1,0 +1,721 @@
+/* "Unbothered": the reference's rules (unbothered-reference.html), under one
+   root, in the site's tokens. The story spans the page edge to edge: one
+   sticky canvas behind real text. Nothing above it may clip (no overflow
+   hidden or auto); the page clips with overflow-x: clip. */
+
+.root {
+  --page: var(--surface);
+  --pencil: var(--text-primary);
+  --soft: var(--text-secondary);
+  --dim: var(--text-metadata);
+  --lilac: var(--form-reflection);
+  /* The masthead sits above the story, not in it: the reference's centre of
+     the X is measured from the top of the screen. */
+  --mh: 76px;
+  --cx: 64vw;
+  --cy: calc(50svh + 22px - var(--mh));
+  --left: max(var(--page-margin), (100vw - var(--page-max)) / 2);
+
+  position: relative;
+  /* Holds the switch's top margin inside the story. */
+  display: flow-root;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  color: var(--pencil);
+  font: 400 19px / 1.6 var(--font-editorial);
+  -webkit-font-smoothing: antialiased;
+  overflow-anchor: none;
+}
+
+.root * {
+  min-width: 0;
+}
+
+.root :where(h1, p, dl, dt, dd) {
+  margin: 0;
+}
+
+.root img {
+  display: block;
+  max-width: 100%;
+}
+
+.root button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.root :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.root [hidden] {
+  display: none !important;
+}
+
+.k {
+  color: var(--dim);
+  font: 500 11px / 1.4 var(--font-functional);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── the drawing ── */
+
+.lane {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.canvas {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+}
+
+.cross {
+  position: absolute;
+  top: var(--cy);
+  left: var(--cx);
+  width: 0;
+  height: 0;
+}
+
+.case {
+  position: absolute;
+  z-index: 2;
+  border-radius: 24px;
+}
+
+/* ── the switch: Unfold / Whole poem ── */
+
+.view {
+  position: sticky;
+  top: 14px;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  height: 0;
+  /* Its last word ends where the masthead's navigation ends (the button and
+     its group pad 15px inside that edge). */
+  margin: 14px calc(var(--wide-inset) - 15px) -14px var(--left);
+}
+
+.view > div {
+  display: flex;
+  height: 44px;
+  padding: 0 4px 0 10px;
+  border-radius: 4px;
+  background: var(--page);
+}
+
+.root .view button {
+  padding: 0 11px;
+  color: var(--dim);
+  font: 400 14px var(--font-functional);
+}
+
+.view button span {
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+}
+
+.root .view button:hover,
+.root .view [aria-pressed="true"] {
+  color: var(--pencil);
+}
+
+.view [aria-pressed="true"] span {
+  border-color: var(--lilac);
+}
+
+.root[data-view="poem"] .view {
+  position: relative;
+  top: 0;
+}
+
+/* ── the details: in the left opening of the X ── */
+
+.t {
+  position: absolute;
+  top: var(--cy);
+  left: var(--left);
+  z-index: 1;
+  transform: translateY(-46%);
+}
+
+.t > .k {
+  color: var(--pencil);
+}
+
+.title {
+  margin: 14px 0 26px -0.03em;
+  color: var(--pencil);
+  font: 400 clamp(48px, 6.4vw, 104px) / 1 var(--font-editorial);
+  letter-spacing: -0.022em;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+}
+
+.facts dd {
+  margin-top: 3px;
+  font: 400 13px / 1.5 var(--font-functional);
+}
+
+.f {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lilac);
+}
+
+.root .nbo {
+  position: relative;
+  border-bottom: 1px solid var(--lilac);
+  line-height: 1.4;
+}
+
+.nbo::after {
+  content: "";
+  position: absolute;
+  inset: -14px -8px;
+}
+
+.root .nbo:hover {
+  color: var(--lilac);
+}
+
+.root[data-view="poem"] .t {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 520px;
+  margin-left: var(--left);
+  padding-top: 64px;
+  transform: none;
+}
+
+/* ── Unfold ── */
+
+.v {
+  position: relative;
+  z-index: 1;
+}
+
+.v p {
+  font-size: 34px;
+  line-height: 1.42;
+}
+
+.v p + p {
+  margin-top: 1.42em;
+}
+
+.v span {
+  display: block;
+  white-space: nowrap;
+}
+
+.v .big {
+  margin: 0.4em 0 0;
+  font-size: 78px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.root mark {
+  margin-inline: -0.12em;
+  padding: 0 0.12em;
+  background: var(--lilac);
+  color: #17121c;
+}
+
+.one {
+  width: 440px;
+  margin-bottom: 0;
+  margin-left: calc(var(--cx) - 178px);
+  padding-top: calc(var(--cy) + 205px);
+}
+
+.p {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 520px;
+  min-height: 96svh;
+  margin-left: var(--left);
+}
+
+/* "But I had my earbuds on" follows the first lines closely. */
+.p.near {
+  min-height: 60svh;
+}
+
+.tail {
+  height: 460svh;
+}
+
+/* ── Whole poem ── */
+
+/* One grid: the stanzas down the left, one row each (their row is set on
+   them), and each drawing beside the stanzas it belongs to. The rows are the
+   stanzas' height; the drawings fit inside them, so the poem keeps its own
+   spacing. */
+.poem {
+  --line: calc(23px * 1.42);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 9%;
+  row-gap: var(--line);
+  margin: 0 var(--left);
+  padding: 52px 0 90px;
+}
+
+.poem .q {
+  grid-column: 1;
+  font-size: 23px;
+}
+
+.poem .q p {
+  font-size: 23px;
+  line-height: 1.42;
+}
+
+.poem .q p + p {
+  margin-top: 1.42em;
+}
+
+.poem .q span {
+  display: block;
+  white-space: nowrap;
+}
+
+.poem .q .big {
+  margin-top: 1.42em;
+  font-size: 23px;
+}
+
+.poem [data-d] {
+  display: block;
+}
+
+.poem .in {
+  display: none;
+}
+
+/* The escalators beside the first two stanzas, as tall as they are. */
+.art[data-d="cross"] {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  width: 62%;
+  min-height: 180px;
+  margin-left: 12%;
+}
+
+/* The case beside "But I had my earbuds on" and "On instinct": set to the
+   bottom of the two, so the earbuds lifting out stay clear of the
+   escalators above. */
+.art[data-d="case"] {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: end;
+  width: 46%;
+  height: 236px;
+  margin-left: 30%;
+}
+
+/* Inside the head: from the smile to the second thought. */
+.art[data-d="map"] {
+  grid-column: 2;
+  grid-row: 4 / span 3;
+  align-self: center;
+  width: 76%;
+  margin-left: 12%;
+  aspect-ratio: 640 / 545;
+}
+
+/* The crowd and the smile beside "keep smiling" and the ending. */
+.art[data-d="crowd"] {
+  grid-column: 2;
+  grid-row: 7 / span 2;
+  align-self: stretch;
+  width: 84%;
+  min-height: 200px;
+  margin-left: 8%;
+}
+
+/* The handwritten ending, set as a stanza: its lines the poem's height
+   (75 units of the drawing to a line; see write() in mount.js). */
+.poem .hand {
+  width: 16.8em;
+  max-width: 100%;
+  aspect-ratio: 886 / 206;
+}
+
+/* The notebook page, over everything. */
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: #11100ff2;
+  color: inherit;
+}
+
+.dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+/* Small on purpose: a glimpse of the page, not a copy to read. */
+.dialog img {
+  width: min(320px, 70vw);
+  height: auto;
+}
+
+.dialog[open] img {
+  animation: open 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(-2deg);
+  }
+}
+
+.root .dialog button {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--site-rule-strong);
+  background: var(--page);
+  font: 500 13px var(--font-functional);
+}
+
+/* ── narrower desktops ── */
+
+@media (max-width: 1180px) and (min-width: 901px) {
+  .poem {
+    --line: calc(19px * 1.42);
+    grid-template-columns: 310px minmax(0, 1fr);
+    column-gap: 6%;
+  }
+
+  .art[data-d="case"] {
+    height: 210px;
+  }
+
+  .art[data-d="map"] {
+    width: 70%;
+  }
+
+  .poem .q p,
+  .poem .q,
+  .poem .q .big {
+    font-size: 19px;
+  }
+
+  .v p {
+    font-size: 27px;
+  }
+
+  .v .big {
+    font-size: 56px;
+  }
+
+  .p {
+    width: 380px;
+  }
+
+  .facts {
+    max-width: 330px;
+  }
+}
+
+/* ── phones and tablets: the X under the details, the drawings between the
+   stanzas ── */
+
+@media (max-width: 900px) {
+  .root {
+    --cx: 50vw;
+    /* 1px above the bottom of the 300px details, then a third of the width. */
+    --cy: calc(299px + 34vw);
+  }
+
+  .t {
+    position: relative;
+    top: auto;
+    left: auto;
+    height: 300px;
+    padding: 34px var(--left) 0;
+    transform: none;
+  }
+
+  .one {
+    width: auto;
+    margin: calc(68vw + 40px) 0 0 var(--left);
+    padding-top: 0;
+  }
+
+  .view {
+    --left: 8px;
+    top: 6px;
+    margin-top: 6px;
+    margin-bottom: -6px;
+  }
+
+  .root[data-view="poem"] .t {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 34px var(--left) 0;
+  }
+
+  .poem {
+    display: block;
+    margin: 0 var(--left);
+    padding: 10px 0 60px;
+  }
+
+  .poem .art {
+    display: none;
+  }
+
+  .poem .in {
+    display: block;
+  }
+
+  .poem .q p,
+  .poem .q,
+  .poem .q .big {
+    font-size: clamp(20px, 5.6vw, 24px);
+  }
+
+  .poem .q ~ .q {
+    margin-top: 1.42em;
+  }
+
+  .poem .q + .in {
+    margin-top: 58px !important;
+  }
+
+  /* Edge to edge on a phone; no wider than a phone on a tablet or a phone
+     turned sideways, where it would outgrow its height. */
+  .in[data-d="cross"] {
+    width: min(100% + 2 * var(--left), 460px);
+    height: 210px;
+    margin: 10px 0 0 calc((100% - min(100% + 2 * var(--left), 460px)) / 2);
+  }
+
+  .in[data-d="case"] {
+    height: 230px;
+    margin: 52px 0 60px !important;
+  }
+
+  .in[data-d="map"] {
+    width: min(92%, 460px);
+    margin: 60px auto 66px !important;
+    aspect-ratio: 640 / 545;
+  }
+
+  .in[data-d="crowd"] {
+    width: min(100% + 2 * var(--left), 560px);
+    height: 270px;
+    margin: 54px 0 40px calc((100% - min(100% + 2 * var(--left), 560px)) / 2) !important;
+  }
+
+  .poem .in + .q {
+    margin-top: 0 !important;
+  }
+
+  .p {
+    width: auto;
+    min-height: 104svh;
+    margin-left: var(--left);
+  }
+
+  .v p {
+    font-size: clamp(20px, 5.6vw, 27px);
+  }
+
+  .v .big {
+    font-size: clamp(46px, 13vw, 78px);
+  }
+
+  .tail {
+    height: 400svh;
+  }
+
+  .p.near {
+    min-height: 70svh;
+  }
+}
+
+@media (max-width: 480px) {
+  .facts {
+    gap: 14px 26px;
+  }
+}
+
+/* ── before the drawing starts ──
+   The case is only a button once there is a case to press. Arriving at
+   #poem, or asking for less motion, the whole poem is shown from the first
+   paint rather than after the script has run. */
+
+.root:not([data-js]) .case {
+  display: none;
+}
+
+.root:not([data-js]):has([id="poem"]:target) .unfold {
+  display: none;
+}
+
+.root:not([data-js]):has([id="poem"]:target) .poem[hidden] {
+  display: grid !important;
+}
+
+.root:not([data-js]):has([id="poem"]:target) .t {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 520px;
+  margin-left: var(--left);
+  padding-top: 64px;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root:not([data-js]) .unfold {
+    display: none;
+  }
+
+  .root:not([data-js]) .poem[hidden] {
+    display: grid !important;
+  }
+
+  .root:not([data-js]) .t {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 520px;
+    margin-left: var(--left);
+    padding-top: 64px;
+    transform: none;
+  }
+
+  .dialog[open] img {
+    animation: none;
+  }
+}
+
+/* Without JavaScript: the whole poem, its last lines as words. */
+@media (scripting: none) {
+  .unfold,
+  .view,
+  .lane,
+  .poem .art,
+  .poem .in {
+    display: none !important;
+  }
+
+  .poem[hidden] {
+    display: grid !important;
+  }
+
+  .t {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 520px;
+    margin-left: var(--left);
+    padding-top: 64px;
+    transform: none;
+  }
+
+  .poem .hand {
+    aspect-ratio: auto;
+  }
+
+  .hand .sr {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .root:not([data-js]):has([id="poem"]:target) .poem[hidden] {
+    display: block !important;
+  }
+
+  .root:not([data-js]):has([id="poem"]:target) .t {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 34px var(--left) 0;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .root:not([data-js]) .poem[hidden] {
+    display: block !important;
+  }
+
+  .root:not([data-js]) .t {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 34px var(--left) 0;
+  }
+}
+
+@media (max-width: 900px) and (scripting: none) {
+  .poem[hidden] {
+    display: block !important;
+  }
+
+  .t {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 34px var(--left) 0;
+  }
+}

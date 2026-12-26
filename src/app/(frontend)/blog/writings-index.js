@@ -99,12 +99,17 @@ const Byline = ({ post }) => {
         <Mark form={form} />
         {FORM_ONE[form]}
       </span>
-      <span aria-hidden="true">·</span> {post.timeToRead} min read
+      <span aria-hidden="true">·</span> {post.lines ? `${post.lines} lines` : `${post.timeToRead} min read`}
     </p>
   )
 }
 
-const excerptOf = post => post.frontmatter?.excerpt || post.excerpt
+// A reflection's cover carries its chosen lines, so they are not repeated
+// beneath it.
+const excerptOf = post =>
+  formOf(post) === "reflections" && post.frontmatter?.cover_image
+    ? null
+    : post.frontmatter?.excerpt || post.excerpt
 
 const Cover = ({ post, px, className }) => (
   <div className={`${styles.cover} ${className}`}>

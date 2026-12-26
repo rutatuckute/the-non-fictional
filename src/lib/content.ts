@@ -16,6 +16,8 @@ export type ContentNode = {
   id: string
   excerpt: string
   timeToRead: number
+  // A reflection is measured in lines, not minutes.
+  lines?: number
   html?: string
   body?: string
   fields: {
@@ -239,6 +241,14 @@ const seriesTitle = (doc: PhotographDoc): string | null => {
   return null
 }
 
+// The lines of a poem: its "poem" step where the body is a story
+// (<!--step:poem-->), otherwise the whole body.
+const poemLines = (body: string): number => {
+  const start = body.indexOf('<!--step:poem-->')
+  const poem = start < 0 ? body : body.slice(start + '<!--step:poem-->'.length).split('<!--')[0]
+  return poem.split('\n').filter((line) => line.trim() && !line.trim().startsWith('<!--')).length
+}
+
 const postToNode = (doc: PostDoc): ContentNode => {
   const minutes = doc.readingMinutes ?? readingMinutes(doc.body || '')
 
@@ -246,6 +256,7 @@ const postToNode = (doc: PostDoc): ContentNode => {
     id: String(doc.id),
     excerpt: deriveExcerpt(doc.body || ''),
     timeToRead: minutes,
+    ...(doc.categoryId === 'reflections' ? { lines: poemLines(doc.body || '') } : {}),
     body: doc.body,
     fields: {
       slug: asPath(doc.slug),
