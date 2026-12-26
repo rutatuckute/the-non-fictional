@@ -13,6 +13,7 @@ import * as migration_20261016_113743_ukraine_lavrov_excerpts from './20261016_1
 import * as migration_20261016_121942_general_theory_no_image from './20261016_121942_general_theory_no_image';
 import * as migration_20261016_125924_belarus_key_players from './20261016_125924_belarus_key_players';
 import * as migration_20261016_142231_paris_station_map from './20261016_142231_paris_station_map';
+import * as migration_20261226_214405_antilibrary_shelf from './20261226_214405_antilibrary_shelf';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261016_142231_paris_station_map.up,
     down: migration_20261016_142231_paris_station_map.down,
-    name: '20261016_142231_paris_station_map'
+    name: '20261016_142231_paris_station_map',
+  },
+  {
+    up: migration_20261226_214405_antilibrary_shelf.up,
+    down: migration_20261226_214405_antilibrary_shelf.down,
+    name: '20261226_214405_antilibrary_shelf',
   },
 ];

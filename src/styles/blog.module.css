@@ -404,8 +404,8 @@
 }
 
 .library {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   padding-left: 24px;
 }
@@ -417,6 +417,20 @@
   margin: 0 0 6px;
   padding-bottom: 10px;
   border-bottom: 2px solid var(--brand);
+}
+
+/* The heading opens the whole shelf. */
+.libraryHeadLink {
+  display: inherit;
+  align-items: inherit;
+  gap: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.libraryHeadLink:hover,
+.libraryHeadLink:focus-visible {
+  color: var(--brand);
 }
 
 .shelf,
@@ -455,11 +469,157 @@
 
 /* The notes: a different voice. A raised panel with an accent rule and the
    text in italic ink, so it can't be mistaken for the piece's description. */
+/* Printed on the black of the Data covers, as the (Anti)library's open
+   pages are: grain, a faint vignette and an inset hairline. */
 .take {
+  position: relative;
   margin: 10px 0 0;
   padding: 14px 16px 16px;
-  border-left: 2px solid var(--brand);
-  background: var(--raised);
+  border-left: 4px solid var(--brand);
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.38)),
+    var(--cover-night) url("/images/antilibrary/night.png");
+}
+
+.take::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgb(238 232 223 / 0.13);
+  pointer-events: none;
+}
+
+/* ── the (Anti)library's newest entry when it is a note ── */
+
+.entryLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.entryLink:hover,
+.entryLink:focus-visible {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
+}
+
+/* A marker over the words, as on the Instagram story, in the site's orange. */
+.accentText {
+  padding: 0 0.12em;
+  background: var(--brand);
+  color: var(--void);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.noteTake {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--ink);
+  font: 400 16px / 1.45 var(--font-body);
+}
+
+/* The global stylesheet gives every paragraph its own line height. */
+.noteTake p {
+  margin: 0;
+  line-height: inherit;
+}
+
+.noteDrawing {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: #cfc8bd;
+  font: 400 13px / 1 var(--font-mono);
+  text-decoration: none;
+}
+
+.more:hover,
+.more:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.arrow {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* ── a small shelf: one spine per entry, in the shelf's colours ── */
+
+.miniShelf {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  margin-top: auto;
+  padding-top: 36px;
+  border-bottom: 2px solid var(--rule-strong);
+}
+
+.libraryEntry {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini {
+  flex: none;
+  width: 16px;
+  height: 70px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  cursor: pointer;
+  transition: transform 0.2s ease-out;
+}
+
+.mini:hover,
+.mini:focus-visible {
+  transform: translateY(-5px);
+}
+
+/* The one shown above stands pulled out of the row. */
+.mini[aria-pressed="true"] {
+  transform: translateY(-10px);
+}
+
+.mini[data-type="note"] {
+  height: 78px;
+  background: var(--brand);
+}
+
+.mini[data-type="book"] {
+  background: var(--spine-book);
+}
+
+.mini[data-type="film"],
+.mini[data-type="music"] {
+  height: 60px;
+  background: var(--spine-screen);
+}
+
+.miniShelf .more {
+  min-height: 40px;
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .takeHead {
@@ -541,6 +701,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mini,
   .cover img,
   .option,
   .option::after {
@@ -548,8 +709,14 @@
   }
 
   .piece:hover .cover img,
-  .piece:focus-visible .cover img {
+  .piece:focus-visible .cover img,
+  .mini:hover,
+  .mini:focus-visible {
     transform: none;
+  }
+
+  .mini[aria-pressed="true"] {
+    transform: translateY(-10px);
   }
 }
 

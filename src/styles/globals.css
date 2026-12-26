@@ -65,6 +65,17 @@
   --form-essay: #c96a4b;
   --form-reflection: #c08ae8;
   --form-data: #6ecb78;
+  /* The (Anti)library's spines. A note is the accent and an article is ink;
+   * a book takes the dark red of the essay covers, a film or an album a dark
+   * grey. --meta-raised is --text-metadata lifted enough to read at 11px on
+   * --surface-raised. */
+  --spine-book: #74301f;
+  --spine-book-ink: #f4eee5;
+  --spine-screen: #363838;
+  --meta-raised: #a19a8f;
+  /* The clean black of the Data covers (Chess, Take me home), measured off
+   * the Take me home cover. The (Anti)library's open pages are printed on it. */
+  --cover-night: #131715;
 
   --background: var(--surface);
   --foreground: var(--text-primary);

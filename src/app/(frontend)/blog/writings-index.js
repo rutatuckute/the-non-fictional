@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import posthog from "posthog-js"
 
+import { monthYear, plain, Rich, typeName } from "../../../components/antilibrary/text"
 import Masthead from "../../../components/masthead"
 import PhotoImage from "../../../components/photo-image"
 import { Glyph } from "../../../components/redesign/FieldKey"
@@ -156,55 +157,135 @@ const FilterGroup = ({ icon, label, options, value, onChange, marks = false }) =
   </div>
 )
 
-const Library = ({ entry }) => (
-  <aside className={styles.library} aria-labelledby="library">
-    <h2 className={`${styles.label} ${styles.libraryHead}`} id="library">
-      {/* A bookshelf: four spines of different heights, one leaning. */}
-      <svg className={styles.shelf} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M3 20h18" />
-        <path d="M5 20V7h3v13" />
-        <path d="M9 20V5h3v15" />
-        <path d="M13 20V9h2.5v11" />
-        <path d="M16.6 20l1.6-11.5 2.6.4L19.2 20" />
-      </svg>
-      (Anti)library
-    </h2>
+// The (Anti)library: its newest entry, then a small shelf of the eight
+// newest. A small spine shows its entry here, in place of the newest; the
+// title and "Keep reading" open the entry on the shelf at /antilibrary/.
+const shelfHref = entry => `/antilibrary/#${entry.id}`
 
-    {/* The piece itself, in its own words. */}
-    <a
-      className={`${styles.piece} ${styles.reading}`}
-      href={entry.url}
-      onClick={() => posthog.capture("library_link_clicked")}
-    >
-      <p className={`${styles.label} ${styles.quiet}`}>{entry.kind}</p>
-      <p className={styles.label}>
-        {entry.source}
-        {entry.format ? <span className={styles.quiet}> · {entry.format}</span> : null}
-      </p>
-      <h3 className={`${styles.title} ${styles.readingTitle}`}>{entry.title}</h3>
-      {entry.standfirst ? <p className={styles.readingDek}>{entry.standfirst}</p> : null}
-      {entry.author ? <p className={`${styles.label} ${styles.quiet}`}>{entry.author}</p> : null}
-    </a>
-
-    {/* What I make of it: set apart, in a different voice. */}
-    {entry.notes.length ? (
-      <figure className={styles.take}>
-        <figcaption className={`${styles.label} ${styles.takeHead}`}>
-          <svg className={styles.pen} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M4 20l1-4L16 5l3 3L8 19z" />
-            <path d="M14 7l3 3" />
-          </svg>
-          Thoughts
-        </figcaption>
-        <blockquote className={styles.takeText}>
-          {entry.notes.map(paragraph => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </blockquote>
-      </figure>
-    ) : null}
-  </aside>
+const Pen = () => (
+  <svg className={styles.pen} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M4 20l1-4L16 5l3 3L8 19z" />
+    <path d="M14 7l3 3" />
+  </svg>
 )
+
+const Arrow = () => (
+  <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+)
+
+const Library = ({ entries }) => {
+  const [shown, setShown] = React.useState(entries[0].id)
+  const entry = entries.find(item => item.id === shown) || entries[0]
+  return (
+    <aside className={styles.library} aria-labelledby="library">
+      <h2 className={`${styles.label} ${styles.libraryHead}`} id="library">
+        <Link className={styles.libraryHeadLink} href="/antilibrary/">
+          {/* A bookshelf: four spines of different heights, one leaning. */}
+          <svg className={styles.shelf} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 20h18" />
+            <path d="M5 20V7h3v13" />
+            <path d="M9 20V5h3v15" />
+            <path d="M13 20V9h2.5v11" />
+            <path d="M16.6 20l1.6-11.5 2.6.4L19.2 20" />
+          </svg>
+          (Anti)library
+        </Link>
+      </h2>
+
+      <div className={styles.libraryEntry} id="library-entry">
+      {entry.body ? (
+        // A note: its opening, up to the drawing, in the Thoughts box.
+        <>
+          <p className={`${styles.label} ${styles.quiet}`}>Note · {monthYear(entry.date)}</p>
+          <h3 className={styles.title}>
+            <Link
+              className={styles.entryLink}
+              href={shelfHref(entry)}
+              onClick={() => posthog.capture("library_link_clicked")}
+            >
+              <Rich text={entry.title} accent={styles.accentText} />
+            </Link>
+          </h3>
+          <div className={`${styles.take} ${styles.noteTake}`}>
+            {/* Unmarked here: the highlights are kept for the whole note on the shelf. */}
+            {entry.body.before.map((paragraph, i) => (
+              <p key={i}>
+                <Rich text={paragraph} />
+              </p>
+            ))}
+            {entry.drawing ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a transparent drawing kept as drawn
+              <img className={styles.noteDrawing} src={entry.drawing.src} alt={entry.drawing.alt} />
+            ) : null}
+            <Link className={styles.more} href={shelfHref(entry)}>
+              Keep reading <Arrow />
+            </Link>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* The piece in its own words; the link out to it lives on the shelf. */}
+          <Link
+            className={`${styles.piece} ${styles.reading}`}
+            href={shelfHref(entry)}
+            onClick={() => posthog.capture("library_link_clicked")}
+          >
+            <p className={`${styles.label} ${styles.quiet}`}>{typeName(entry)}</p>
+            <p className={styles.label}>
+              {entry.source}
+              {entry.format ? <span className={styles.quiet}> · {entry.format}</span> : null}
+            </p>
+            <h3 className={`${styles.title} ${styles.readingTitle}`}>
+              <Rich text={entry.title} accent={styles.accentText} />
+            </h3>
+            {entry.standfirst ? <p className={styles.readingDek}>{entry.standfirst}</p> : null}
+            {entry.author ? <p className={`${styles.label} ${styles.quiet}`}>{entry.author}</p> : null}
+          </Link>
+
+          {/* What I make of it: set apart, in a different voice. */}
+          {entry.thoughts.length ? (
+            <figure className={styles.take}>
+              <figcaption className={`${styles.label} ${styles.takeHead}`}>
+                <Pen />
+                Thoughts
+              </figcaption>
+              <blockquote className={styles.takeText}>
+                {entry.thoughts.map((paragraph, i) => (
+                  <p key={i}>
+                    <Rich text={paragraph} accent={styles.accentText} />
+                  </p>
+                ))}
+              </blockquote>
+            </figure>
+          ) : null}
+        </>
+      )}
+      </div>
+
+      {/* One small spine per entry, in the shelf's colours. Each shows its entry above. */}
+      <div className={styles.miniShelf}>
+        {entries.map(item => (
+          <button
+            type="button"
+            key={item.id}
+            className={styles.mini}
+            data-type={item.type}
+            aria-controls="library-entry"
+            aria-pressed={item.id === entry.id}
+            aria-label={`${typeName(item)}: ${plain(item.title).replace(/\.$/, "")}`}
+            title={plain(item.title)}
+            onClick={() => setShown(item.id)}
+          />
+        ))}
+        <Link className={styles.more} href="/antilibrary/">
+          The whole shelf <Arrow />
+        </Link>
+      </div>
+    </aside>
+  )
+}
 
 const WritingsIndex = ({ posts, library }) => {
   const [form, setForm] = React.useState("all")
@@ -278,7 +359,7 @@ const WritingsIndex = ({ posts, library }) => {
           <div
             className={styles.spread}
             data-sides={side.length ? "true" : "false"}
-            data-library={library ? "true" : "false"}
+            data-library={library.length ? "true" : "false"}
           >
             {side.length ? (
               <div className={styles.left}>
@@ -310,7 +391,7 @@ const WritingsIndex = ({ posts, library }) => {
               <Byline post={lead} />
             </Link>
 
-            {library ? <Library entry={library} /> : null}
+            {library.length ? <Library entries={library} /> : null}
           </div>
         )}
 

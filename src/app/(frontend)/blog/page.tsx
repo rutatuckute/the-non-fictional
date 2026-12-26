@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { getLibraryEntry, getPosts } from '../../../lib/content'
+import { getLibraryEntries, getPosts } from '../../../lib/content'
 import { rssAlternates } from '../../../lib/site'
 import WritingsIndex from './writings-index'
 
@@ -20,7 +20,8 @@ export const metadata: Metadata = {
 }
 
 export default async function WritingsPage() {
-  const [posts, library] = await Promise.all([getPosts(), getLibraryEntry()])
+  const [posts, library] = await Promise.all([getPosts(), getLibraryEntries()])
 
-  return <WritingsIndex posts={posts} library={library} />
+  // The column shows the newest entry, and a small shelf of the eight newest.
+  return <WritingsIndex posts={posts} library={library.slice(0, 8)} />
 }
