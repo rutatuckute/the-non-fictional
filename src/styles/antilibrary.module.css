@@ -1,0 +1,632 @@
+/* The (Anti)library shelf. Every entry is a book standing on one line, grouped
+   by theme (or type, or year). A spine's colour says what it is; its icon says
+   it again, so colour is never the only sign. A book opens in place: the spine
+   narrows to an edge and the page slides out beside it on the raised ground,
+   as the orange-edged Thoughts box does on Writings.
+
+   Below 1160px the same markup is a pile of books lying flat, opening
+   downwards. */
+.root {
+  --ground: var(--surface);
+  --raised: var(--surface-raised);
+  --rule: var(--border);
+  --rule-strong: var(--site-rule-strong);
+  --ink: var(--text-primary);
+  --ink-2: var(--text-secondary);
+  --meta: var(--text-metadata);
+  --serif: var(--font-editorial);
+  --sans: var(--font-functional);
+  --move: 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+  --grain: url("/images/antilibrary/grain.png");
+  /* The open page is printed on the black of the Data covers: the same
+     near-black, the same fine grain and specks of dust. */
+  --night-grain: url("/images/antilibrary/night.png");
+  --night-page:
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.38)),
+    var(--cover-night) var(--night-grain);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+.root * {
+  box-sizing: border-box;
+}
+
+/* The global stylesheet still carries the old theme's headings, paragraphs,
+   lists and right-ruled blockquotes. :where() keeps these at .main alone, so
+   every rule below still wins. */
+.main :where(h1, h2, h3, p, ul, ol, li, figure, blockquote) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  letter-spacing: normal;
+  text-align: inherit;
+}
+
+.main :where(ul, ol) {
+  list-style: none;
+}
+
+.main :where(img) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.main :where(button) {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.main {
+  flex: 1;
+  width: var(--page-width);
+  margin: 0 auto;
+  padding: 28px 0 72px;
+}
+
+.label {
+  font: 500 11px / 1.4 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A marker over the words, as on the Instagram story, in the site's orange. */
+.accent {
+  padding: 0 0.12em;
+  background: var(--accent);
+  color: var(--ground);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: var(--ink-2);
+  font: 400 13px / 1 var(--sans);
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* ── the title block, as on Writings ── */
+
+.nameplate {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 12px 0 56px;
+  text-align: center;
+}
+
+.name {
+  color: var(--ink);
+  font: 300 clamp(48px, 8vw, 104px) / 0.95 var(--serif);
+  letter-spacing: -0.03em;
+  font-variation-settings: "opsz" 72;
+}
+
+.initial {
+  font-style: italic;
+}
+
+
+/* ── arrange by: in the style of the filters on Writings ── */
+
+.arrange {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin: -20px 0 40px;
+}
+
+.arrangeLabel {
+  margin-right: 8px;
+  color: var(--meta);
+}
+
+.arrange button {
+  min-height: 44px;
+  padding: 0 9px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 400 13px / 1.4 var(--sans);
+  text-underline-offset: 7px;
+}
+
+.arrange button:hover {
+  color: var(--ink);
+}
+
+.arrange button[aria-pressed="true"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+/* ── the shelf: one line; books stand on it, theme names sit under it ── */
+
+.shelf {
+  --page-room: 960px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  background: linear-gradient(var(--rule-strong) 0 0) 0 calc(100% - 34px) / 100% 2px no-repeat;
+}
+
+.item {
+  --page-w: var(--page-room);
+  position: relative;
+  flex: 0 100 auto;
+  width: var(--w);
+  min-width: 30px;
+  padding-bottom: 36px;
+  transition:
+    width var(--move),
+    margin var(--move);
+}
+
+/* An entry without the author's own words opens onto a narrower page. */
+.item[data-plain] {
+  --page-w: 440px;
+}
+
+.item[data-first]:not(:first-child) {
+  margin-left: 30px;
+}
+
+.shelf[data-crowded] .item[data-first]:not(:first-child) {
+  margin-left: 14px;
+}
+
+.item[data-open] {
+  flex-shrink: 1;
+  width: var(--page-w);
+}
+
+.vol {
+  display: flex;
+  height: var(--h);
+  overflow: hidden;
+  background: var(--cover-night);
+  transition: transform 0.2s ease-out;
+}
+
+.item:not([data-open]) .vol:hover {
+  transform: translateY(-10px);
+}
+
+.item[data-open] .vol {
+  height: auto;
+  min-height: var(--h);
+}
+
+/* A fixed width, never a share of the opening book: otherwise the spine
+   balloons into a block of colour while it opens. */
+.spine {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: min(var(--w), 100%);
+  padding: 22px 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: var(--spine) var(--grain);
+  color: var(--spine-ink);
+  transition: width var(--move);
+}
+
+.spine > * {
+  transition: opacity 0.2s;
+}
+
+.spineIcon {
+  width: 19px;
+  height: 19px;
+}
+
+.spineTitle {
+  font: 400 var(--t) / 1 var(--serif);
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.item[data-open] .spine {
+  width: 8px;
+}
+
+.item[data-open] .spine > * {
+  opacity: 0;
+}
+
+.spine:focus-visible,
+.shut:focus-visible {
+  outline-color: var(--spine-ink);
+  outline-offset: -5px;
+}
+
+.item[data-open] .spine:focus-visible,
+.shut:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -3px;
+}
+
+.item[data-type="note"] {
+  --spine: var(--accent);
+  --spine-ink: var(--ground);
+}
+
+.item[data-type="article"] {
+  --spine: var(--ink);
+  --spine-ink: var(--ground);
+}
+
+.item[data-type="book"] {
+  --spine: var(--spine-book);
+  --spine-ink: var(--spine-book-ink);
+}
+
+.item[data-type="film"],
+.item[data-type="music"] {
+  --spine: var(--spine-screen);
+  --spine-ink: var(--ink);
+}
+
+.group {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  color: var(--meta-raised);
+  font: 500 11px / 1.4 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.shelf[data-crowded] .item[data-first]:last-child .group {
+  right: 0;
+  left: auto;
+}
+
+/* ── the open page ── */
+
+/* Laid out at its final width from the start, so the text never reflows
+   while it slides open. */
+.leaf {
+  position: relative;
+  flex: none;
+  width: calc(var(--page-w) - 8px);
+  padding: 48px 52px 44px;
+  background: var(--night-page);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+
+/* An inset hairline, as if the page were printed and mounted. */
+.leaf::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgb(238 232 223 / 0.13);
+  pointer-events: none;
+}
+
+.item[data-open] .leaf {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.4s 0.25s;
+}
+
+.leaf .label {
+  color: var(--meta-raised);
+}
+
+.kind {
+  margin-bottom: 14px;
+}
+
+.kind b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.item[data-type="note"] .kind b {
+  color: var(--accent);
+}
+
+.heading {
+  font: 400 44px / 1.06 var(--serif);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.shut {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--meta-raised);
+}
+
+.shut:hover {
+  color: var(--accent);
+}
+
+.leaf .link {
+  color: #cfc8bd;
+}
+
+.spread {
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 60px;
+}
+
+.noteText {
+  grid-area: 1 / 2 / 4 / 3;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-top: 28px;
+  font: 400 17px / 1.5 var(--serif);
+}
+
+.noteText > div {
+  display: grid;
+  gap: 12px;
+}
+
+.drawing {
+  align-self: center;
+  margin-top: 28px;
+}
+
+.about {
+  margin-top: 20px;
+}
+
+.standfirst {
+  margin-bottom: 16px;
+  color: var(--ink-2);
+  font: 400 17px / 1.5 var(--serif);
+  text-wrap: pretty;
+}
+
+.thoughts {
+  grid-area: 1 / 2 / 4 / 3;
+}
+
+.thoughtsHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.leaf .thoughtsHead {
+  color: var(--accent);
+}
+
+.thoughtsText {
+  display: grid;
+  gap: 16px;
+  font: italic 400 20px / 1.45 var(--serif);
+  text-wrap: pretty;
+}
+
+.source {
+  justify-self: start;
+  margin-top: 28px;
+}
+
+/* An entry with no words of the author's own. */
+.plain {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 36px 32px 32px;
+}
+
+.plain .heading {
+  margin-bottom: 12px;
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+}
+
+.by {
+  color: var(--ink-2);
+  font: 400 18px / 1.35 var(--serif);
+}
+
+.plain .source {
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+/* ── narrow: the books lie flat in a pile, same markup ── */
+
+@media (max-width: 1159px) {
+  .shelf {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding-bottom: 2px;
+    background-position: 0 100%;
+  }
+
+  .item,
+  .item[data-open],
+  .item[data-plain] {
+    display: flex;
+    flex-direction: column-reverse;
+    width: 100%;
+    padding: 0;
+    transition: none;
+  }
+
+  .item[data-first]:not(:first-child),
+  .shelf[data-crowded] .item[data-first]:not(:first-child) {
+    margin: 28px 0 0;
+  }
+
+  .item[data-type="article"]:not([data-open]) .vol {
+    width: 94%;
+  }
+
+  /* .item raises it above the global "li *:last-child" margin reset. */
+  .item .group {
+    position: static;
+    margin-bottom: 10px;
+  }
+
+  .vol {
+    flex-direction: column;
+    height: 68px;
+  }
+
+  .item:not([data-open]) .vol:hover {
+    transform: none;
+  }
+
+  .item[data-open] .vol {
+    min-height: 0;
+  }
+
+  .spine {
+    flex-direction: row;
+    gap: 16px;
+    width: 100%;
+    height: 68px;
+    padding: 0 20px;
+    transition: height var(--move);
+  }
+
+  .item[data-open] .spine {
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+  }
+
+  .spineTitle {
+    font-size: 22px;
+    line-height: 1.15;
+    text-align: left;
+    white-space: normal;
+    writing-mode: horizontal-tb;
+  }
+
+  .leaf {
+    width: 100%;
+    padding: 36px 32px 32px;
+  }
+}
+
+/* ── phones: one column, with the drawing back where it falls in the text ── */
+
+@media (max-width: 760px) {
+  .leaf {
+    padding: 36px 24px 32px;
+  }
+
+  .heading {
+    font-size: 40px;
+  }
+
+  .spread {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .spread > * {
+    margin-top: 0;
+  }
+
+  .noteText {
+    display: contents;
+  }
+
+  .noteText > div {
+    font: 400 17px / 1.5 var(--serif);
+  }
+
+  .drawing {
+    order: 2;
+  }
+
+  .noteText > .after {
+    order: 3;
+  }
+
+  .source {
+    order: 4;
+  }
+}
+
+/* On first load and while the window is resized nothing slides: otherwise a
+   spine balloons as it crosses the breakpoint. */
+.shelf[data-settling],
+.shelf[data-settling] * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    transition: none !important;
+  }
+}

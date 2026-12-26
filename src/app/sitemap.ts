@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next"
 
-import { getPosts } from "../lib/content"
+import { getLibraryEntries, getPosts } from "../lib/content"
 import { absolute } from "../lib/site"
 
 // Only canonical, indexable URLs. The old per-photograph URLs are permanent
 // redirects into the lightbox and do not belong in a sitemap, and neither does
 // a frame that has no page of its own.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getPosts()
+  const [posts, library] = await Promise.all([getPosts(), getLibraryEntries()])
 
   const newest = posts.reduce<Date | undefined>((latest, post) => {
     if (!post.frontmatter.date) return latest
@@ -27,6 +27,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.9,
       lastModified: newest,
+    },
+    {
+      url: absolute("/antilibrary/"),
+      changeFrequency: "monthly",
+      priority: 0.6,
+      lastModified: library[0] ? new Date(library[0].date) : undefined,
     },
     {
       url: absolute("/photography/"),

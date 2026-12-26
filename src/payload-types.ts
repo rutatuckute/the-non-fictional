@@ -337,7 +337,7 @@ export interface Series {
   createdAt: string;
 }
 /**
- * The newest entry is shown beside the latest piece on Writings.
+ * Every entry stands on the shelf at /antilibrary/. The newest is also shown beside the latest piece on Writings.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "library".
@@ -345,35 +345,54 @@ export interface Series {
 export interface Library {
   id: number;
   /**
-   * The label above the entry.
+   * Sets the colour of its book on the shelf.
    */
-  kind: 'reading' | 'watching' | 'listening';
+  kind: 'note' | 'article' | 'book' | 'film' | 'music';
+  /**
+   * One of the Inquiries. Sets where it stands on the shelf.
+   */
+  theme: 'systems' | 'reality' | 'agency' | 'power' | 'connection' | 'memory';
+  /**
+   * Put _a word_ between underscores for italic, and [[words]] in double brackets to highlight them in orange.
+   */
+  title: string;
   /**
    * Where it was published, e.g. Aeon.
    */
-  source: string;
+  source?: string | null;
   /**
    * What it is, e.g. Essay. Optional.
    */
   format?: string | null;
-  title: string;
   /**
-   * The piece itself. The entry links here.
+   * The piece itself. Its page on the shelf links here.
    */
-  url: string;
+  url?: string | null;
   /**
    * The piece’s own description, as its publisher gives it.
    */
   standfirst?: string | null;
   author?: string | null;
   /**
-   * Your thoughts on it. Leave a blank line between paragraphs.
+   * For a note, the note itself; for anything else, your thoughts on it. Leave a blank line between paragraphs. _a word_ is italic, [[words]] are highlighted in orange. In a note, a paragraph that is only [drawing] marks where the drawing falls.
    */
   notes?: string | null;
   /**
-   * The newest entry is the one shown.
+   * A note’s picture: a path in the site’s public folder, e.g. /images/antilibrary/resolution-drawing.webp. It is kept in the repository rather than in Media, because uploads there are converted to JPEG and a drawing would lose its transparent ground.
+   */
+  drawing?: string | null;
+  /**
+   * What the drawing shows, for anyone who can’t see it.
+   */
+  drawingAlt?: string | null;
+  /**
+   * Orders the shelf, newest first. Shown as month and year.
    */
   addedAt: string;
+  /**
+   * Opens it on the shelf: /antilibrary/#address. Made from the title when left empty.
+   */
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -586,14 +605,18 @@ export interface SeriesSelect<T extends boolean = true> {
  */
 export interface LibrarySelect<T extends boolean = true> {
   kind?: T;
+  theme?: T;
+  title?: T;
   source?: T;
   format?: T;
-  title?: T;
   url?: T;
   standfirst?: T;
   author?: T;
   notes?: T;
+  drawing?: T;
+  drawingAlt?: T;
   addedAt?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }

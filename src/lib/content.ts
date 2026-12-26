@@ -489,20 +489,35 @@ export const getSeries = cache(async (): Promise<SeriesEntry[]> => {
     .sort(bySeriesOrder)
 })
 
+// One entry on the (Anti)library shelf. Titles and text keep their marks
+// (_italic_, [[highlighted]]); src/components/antilibrary/text.js sets them.
 export type LibraryEntry = {
-  kind: string
-  source: string
-  format: string | null
+  // The address on the shelf: /antilibrary/#id
+  id: string
+  type: 'note' | 'article' | 'book' | 'film' | 'music'
+  // An Inquiry, capitalised as the pages name it.
+  theme: string
+  // ISO date. Orders the shelf; shown as month and year.
+  date: string
   title: string
-  url: string
+  // A note: its paragraphs, split around the drawing if it has one.
+  body: { before: string[]; after: string[] } | null
+  drawing: { src: string; alt: string } | null
+  // Something read, watched or heard elsewhere.
+  source: string | null
+  format: string | null
+  url: string | null
   standfirst: string | null
   author: string | null
-  // Paragraphs, split on blank lines as they are typed in the panel.
-  notes: string[]
+  // The author's thoughts on it.
+  thoughts: string[]
 }
 
 type LibraryDoc = {
+  id?: number | string
   kind?: string | null
+  theme?: string | null
+  slug?: string | null
   source?: string | null
   format?: string | null
   title?: string | null
@@ -510,38 +525,68 @@ type LibraryDoc = {
   standfirst?: string | null
   author?: string | null
   notes?: string | null
+  drawing?: string | null
+  drawingAlt?: string | null
+  addedAt?: string | null
 }
 
-const KIND_LABEL: Record<string, string> = {
-  reading: 'Reading',
-  watching: 'Watching',
-  listening: 'Listening',
+const LIBRARY_TYPES = ['note', 'article', 'book', 'film', 'music'] as const
+
+// Paragraphs, split on blank lines as they are typed in the panel.
+const paragraphsOf = (text: string | null | undefined) =>
+  (text || '')
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+
+const DRAWING_MARK = /^\[drawing\]$/i
+
+const toLibraryEntry = (doc: LibraryDoc): LibraryEntry | null => {
+  const type = LIBRARY_TYPES.find((value) => value === doc.kind) || 'article'
+  if (!doc.title || !doc.addedAt) return null
+  // Anything but a note links out to the piece; without an address it has nowhere to go.
+  if (type !== 'note' && !doc.url) return null
+
+  const paragraphs = paragraphsOf(doc.notes)
+  const at = paragraphs.findIndex((paragraph) => DRAWING_MARK.test(paragraph))
+  const drawing = type === 'note' && doc.drawing ? { src: doc.drawing, alt: doc.drawingAlt || '' } : null
+
+  return {
+    id: doc.slug || String(doc.id),
+    type,
+    theme: doc.theme ? doc.theme[0].toUpperCase() + doc.theme.slice(1) : 'Reality',
+    date: doc.addedAt,
+    title: doc.title,
+    body:
+      type === 'note'
+        ? {
+            // Without a mark, the drawing follows the text.
+            before: at < 0 ? paragraphs : paragraphs.slice(0, at),
+            after: at < 0 ? [] : paragraphs.slice(at + 1),
+          }
+        : null,
+    drawing,
+    source: type === 'note' ? null : doc.source || null,
+    format: type === 'note' ? null : doc.format || null,
+    url: type === 'note' ? null : doc.url || null,
+    standfirst: type === 'note' ? null : doc.standfirst || null,
+    author: type === 'note' ? null : doc.author || null,
+    thoughts: type === 'note' ? [] : paragraphs.filter((paragraph) => !DRAWING_MARK.test(paragraph)),
+  }
 }
 
-// The (Anti)library shows one entry: the newest.
-export const getLibraryEntry = cache(async (): Promise<LibraryEntry | null> => {
+// Every entry, newest first. The shelf shows them all; Writings, the newest
+// and a small shelf of the eight newest.
+export const getLibraryEntries = cache(async (): Promise<LibraryEntry[]> => {
   const payload = await getClient()
   const { docs } = await payload.find({
     collection: 'library',
-    limit: 1,
+    pagination: false,
     sort: '-addedAt',
     depth: 0,
   })
 
-  const doc = docs[0] as unknown as LibraryDoc | undefined
-  if (!doc?.title || !doc.url) return null
-
-  return {
-    kind: KIND_LABEL[doc.kind || ''] || 'Reading',
-    source: doc.source || '',
-    format: doc.format || null,
-    title: doc.title,
-    url: doc.url,
-    standfirst: doc.standfirst || null,
-    author: doc.author || null,
-    notes: (doc.notes || '')
-      .split(/\n\s*\n/)
-      .map((paragraph) => paragraph.trim())
-      .filter(Boolean),
-  }
+  return (docs as unknown as LibraryDoc[])
+    .map(toLibraryEntry)
+    .filter((entry): entry is LibraryEntry => Boolean(entry))
 })

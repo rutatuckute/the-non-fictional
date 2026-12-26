@@ -54,5 +54,6 @@ export const revalidatePhotograph = (slug: unknown, previousSlug?: unknown): Pro
     ),
   )
 
-// The (Anti)library appears on Writings only.
-export const revalidateLibrary = (): Promise<void> => revalidate(['/blog'])
+// The (Anti)library has its own page, and its newest entry is on Writings.
+export const revalidateLibrary = (): Promise<void> =>
+  revalidate(['/blog', '/antilibrary', '/sitemap.xml'])
